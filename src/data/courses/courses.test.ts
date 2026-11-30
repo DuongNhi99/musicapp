@@ -169,3 +169,24 @@ describe('exercise data is musically consistent', () => {
     }
   });
 });
+
+import { checkFrettedChord } from '@/features/academy/chordCheck';
+
+describe('every chord shown or requested has a valid fingering', () => {
+  it('chord diagrams and play-chord targets resolve to voicings that pass the checker', () => {
+    for (const c of COURSES) {
+      for (const l of c.lessons) {
+        for (const b of l.blocks) {
+          const items: { symbol: string; surface: 'guitar' | 'ukulele' | 'bass' }[] = [];
+          if (b.type === 'chord-diagram') b.chords.forEach((symbol) => items.push({ symbol, surface: b.instrument }));
+          if (b.type === 'play-chord' && b.surface !== 'piano') items.push({ symbol: b.chord, surface: b.surface });
+          for (const { symbol, surface } of items) {
+            const v = fretChord(symbol, surface);
+            const r = checkFrettedChord(v.frets, SURFACE_TUNING[surface], symbol, surface === 'ukulele');
+            expect(r.ok, `${l.id}: ${symbol} on ${surface} → ${v.frets.join(',')} (${r.message})`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});

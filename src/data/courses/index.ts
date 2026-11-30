@@ -2,12 +2,13 @@ import { beginnerGuitar } from './beginnerGuitar';
 import { beginnerPiano } from './beginnerPiano';
 import { theoryBasics, ukuleleStarter } from './shortCourses';
 import { bassBasics, drumBasics } from './rhythmSection';
+import { intermediateGuitar } from './intermediateGuitar';
 import type { Course, Lesson } from './types';
 
 export * from './types';
 
 /** All Academy courses. Every course here is original sample content. */
-export const COURSES: Course[] = [beginnerGuitar, beginnerPiano, theoryBasics, ukuleleStarter, bassBasics, drumBasics];
+export const COURSES: Course[] = [beginnerGuitar, beginnerPiano, theoryBasics, ukuleleStarter, bassBasics, drumBasics, intermediateGuitar];
 
 const BY_ID = new Map(COURSES.map((c) => [c.id, c]));
 
