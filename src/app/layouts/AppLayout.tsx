@@ -1,0 +1,98 @@
+import { Suspense, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { Search, WifiOff, Volume2, VolumeX } from 'lucide-react';
+import { Sidebar } from '@/components/navigation/Sidebar';
+import { BottomNav } from '@/components/navigation/BottomNav';
+import { CommandPalette } from '@/components/navigation/CommandPalette';
+import { Logo } from '@/components/navigation/Logo';
+import { Toaster } from '@/components/feedback/toast';
+import { PageSkeleton } from '@/components/feedback/States';
+import { ErrorBoundary } from '@/app/providers/ErrorBoundary';
+import { UpdatePrompt } from '@/app/providers/UpdatePrompt';
+import { AudioStatusBanner } from '@/app/providers/AudioStatusBanner';
+import { Onboarding } from '@/features/onboarding/Onboarding';
+import { MiniPlayer } from '@/features/backing-tracks/MiniPlayer';
+import { audioEngine } from '@/services/audio/AudioEngine';
+import { useOnline } from '@/hooks/useMediaQuery';
+import { useAudio } from '@/stores/audioStore';
+import { cn } from '@/utils/cn';
+
+export function AppLayout() {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('musora-sidebar') === '1');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const location = useLocation();
+  const online = useOnline();
+  const muted = useAudio((s) => s.muted);
+  const setMuted = useAudio((s) => s.setMuted);
+
+  // Silence live instruments when navigating away (backing tracks keep playing by design).
+  useEffect(() => {
+    audioEngine.stopAll();
+    window.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const toggleSidebar = () => {
+    setCollapsed((c) => {
+      localStorage.setItem('musora-sidebar', c ? '0' : '1');
+      return !c;
+    });
+  };
+
+  return (
+    <div className="flex min-h-dvh">
+      <a href="#main" className="sr-only z-[100] rounded-lg bg-amber px-3 py-2 font-bold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        Skip to content
+      </a>
+      <Sidebar collapsed={collapsed} onToggle={toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* mobile / tablet top bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-bg/90 px-4 pt-safe backdrop-blur md:hidden">
+          <Logo />
+          <div className="flex items-center gap-1">
+            {!online && (
+              <span className="mr-1 flex items-center gap-1 rounded-md bg-elevated px-2 py-1 text-[11px] font-semibold text-muted">
+                <WifiOff className="h-3.5 w-3.5" /> Offline
+              </span>
+            )}
+            <button type="button" aria-label={muted ? 'Unmute audio' : 'Mute audio'} onClick={() => setMuted(!muted)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </button>
+            <button type="button" aria-label="Search" onClick={() => setPaletteOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+              <Search className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+        {!online && (
+          <div className="hidden items-center justify-center gap-2 border-b border-line bg-elevated px-4 py-1.5 text-xs font-semibold text-muted md:flex" role="status">
+            <WifiOff className="h-3.5 w-3.5" /> You're offline — instruments, theory tools and saved lessons still work. Backing tracks play only if saved offline.
+          </div>
+        )}
+        <AudioStatusBanner />
+        <main id="main" className={cn('mx-auto w-full max-w-[1400px] flex-1 px-4 pb-40 pt-4 sm:px-6 sm:pt-6 md:pb-28 lg:px-8')}>
+          <ErrorBoundary key={location.pathname}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      </div>
+      <MiniPlayer />
+      <BottomNav />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <UpdatePrompt />
+      <Onboarding />
+      <Toaster />
+    </div>
+  );
+}

@@ -1,0 +1,228 @@
+import Dexie, { type EntityTable } from 'dexie';
+
+export type ActivityKind =
+  | 'piano'
+  | 'guitar'
+  | 'bass'
+  | 'drums'
+  | 'ukulele'
+  | 'synth'
+  | 'tuner'
+  | 'metronome'
+  | 'rhythm'
+  | 'sheet'
+  | 'theory'
+  | 'ear-training'
+  | 'lesson'
+  | 'backing-track';
+
+export interface PracticeSession {
+  id?: number;
+  startedAt: number;
+  endedAt: number;
+  /** local date YYYY-MM-DD */
+  day: string;
+  /** seconds of *active* practice (real note/beat activity), not wall time on page */
+  seconds: number;
+  activity: ActivityKind;
+}
+
+export interface LessonProgress {
+  lessonId: string;
+  courseId: string;
+  status: 'started' | 'completed';
+  /** quiz/exercise score 0..1 when measured */
+  score?: number;
+  completedAt?: number;
+  updatedAt: number;
+}
+
+export interface CourseState {
+  courseId: string;
+  lastLessonId: string;
+  updatedAt: number;
+}
+
+export interface SavedRecording {
+  id?: number;
+  name: string;
+  instrument: string;
+  preset: string;
+  events: { t: number; type: 'on' | 'off'; midi: number; velocity?: number }[];
+  duration: number;
+  createdAt: number;
+}
+
+export interface DrumPattern {
+  id?: number;
+  name: string;
+  bpm: number;
+  steps: number;
+  swing: number;
+  /** voice id → array of step velocities (0 = off) */
+  grid: Record<string, number[]>;
+  createdAt: number;
+}
+
+export interface SavedChord {
+  symbol: string;
+  createdAt: number;
+}
+
+export interface SavedProgression {
+  id?: number;
+  name: string;
+  key: string;
+  mode: 'major' | 'minor';
+  bpm: number;
+  chords: string[];
+  romans: string[];
+  genre: string;
+  createdAt: number;
+}
+
+export interface PracticeItem {
+  id?: number;
+  type: 'chord' | 'scale' | 'progression' | 'lesson' | 'track';
+  ref: string;
+  label: string;
+  done: boolean;
+  createdAt: number;
+}
+
+export interface EarTrainingResult {
+  id?: number;
+  mode: string;
+  difficulty: string;
+  correct: number;
+  total: number;
+  bestStreak: number;
+  day: string;
+  createdAt: number;
+}
+
+export interface RhythmResult {
+  id?: number;
+  exerciseId: string;
+  bpm: number;
+  /** fraction of hits within the tolerance window */
+  accuracy: number;
+  /** mean signed offset in ms (negative = early) */
+  meanOffsetMs: number;
+  hits: number;
+  misses: number;
+  day: string;
+  createdAt: number;
+}
+
+export interface TrackFavorite {
+  trackId: string;
+  createdAt: number;
+}
+
+export interface TrackPlay {
+  id?: number;
+  trackId: string;
+  playedAt: number;
+}
+
+export interface Playlist {
+  id?: number;
+  name: string;
+  trackIds: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface UnlockedAchievement {
+  id: string;
+  unlockedAt: number;
+}
+
+export interface KV {
+  key: string;
+  value: unknown;
+}
+
+export const DB_SCHEMA_VERSION = 1;
+
+export class MusoraDB extends Dexie {
+  kv!: EntityTable<KV, 'key'>;
+  practiceSessions!: EntityTable<PracticeSession, 'id'>;
+  lessonProgress!: EntityTable<LessonProgress, 'lessonId'>;
+  courseState!: EntityTable<CourseState, 'courseId'>;
+  recordings!: EntityTable<SavedRecording, 'id'>;
+  drumPatterns!: EntityTable<DrumPattern, 'id'>;
+  savedChords!: EntityTable<SavedChord, 'symbol'>;
+  savedProgressions!: EntityTable<SavedProgression, 'id'>;
+  practiceItems!: EntityTable<PracticeItem, 'id'>;
+  earTraining!: EntityTable<EarTrainingResult, 'id'>;
+  rhythmResults!: EntityTable<RhythmResult, 'id'>;
+  trackFavorites!: EntityTable<TrackFavorite, 'trackId'>;
+  trackHistory!: EntityTable<TrackPlay, 'id'>;
+  playlists!: EntityTable<Playlist, 'id'>;
+  achievements!: EntityTable<UnlockedAchievement, 'id'>;
+
+  constructor() {
+    super('musora');
+    this.version(DB_SCHEMA_VERSION).stores({
+      kv: '&key',
+      practiceSessions: '++id, startedAt, day, activity',
+      lessonProgress: '&lessonId, courseId, status, updatedAt',
+      courseState: '&courseId, updatedAt',
+      recordings: '++id, instrument, createdAt',
+      drumPatterns: '++id, name, createdAt',
+      savedChords: '&symbol, createdAt',
+      savedProgressions: '++id, createdAt',
+      practiceItems: '++id, type, ref, createdAt',
+      earTraining: '++id, mode, day, createdAt',
+      rhythmResults: '++id, exerciseId, day, createdAt',
+      trackFavorites: '&trackId, createdAt',
+      trackHistory: '++id, trackId, playedAt',
+      playlists: '++id, name, createdAt',
+      achievements: '&id, unlockedAt',
+    });
+  }
+}
+
+export const db = new MusoraDB();
+
+export function localDay(ts = Date.now()): string {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/* ---------------- export / import ---------------- */
+
+export interface ExportBundle {
+  app: 'musora';
+  schemaVersion: number;
+  exportedAt: string;
+  tables: Record<string, unknown[]>;
+}
+
+export async function exportAllData(): Promise<ExportBundle> {
+  const tables: Record<string, unknown[]> = {};
+  for (const t of db.tables) tables[t.name] = await t.toArray();
+  return { app: 'musora', schemaVersion: DB_SCHEMA_VERSION, exportedAt: new Date().toISOString(), tables };
+}
+
+export async function importAllData(bundle: unknown, mode: 'replace' | 'merge' = 'replace'): Promise<void> {
+  const b = bundle as ExportBundle;
+  if (!b || b.app !== 'musora' || typeof b.tables !== 'object') throw new Error('This file is not a MUSORA export.');
+  if (b.schemaVersion > DB_SCHEMA_VERSION) throw new Error('This export comes from a newer version of MUSORA.');
+  await db.transaction('rw', db.tables, async () => {
+    for (const t of db.tables) {
+      const rows = b.tables[t.name];
+      if (!Array.isArray(rows)) continue;
+      if (mode === 'replace') await t.clear();
+      await t.bulkPut(rows);
+    }
+  });
+}
+
+export async function resetAllData(): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    for (const t of db.tables) await t.clear();
+  });
+}

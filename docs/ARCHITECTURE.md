@@ -1,0 +1,34 @@
+# MUSORA architecture
+
+## Layers
+
+| Layer | Location | Rule |
+| --- | --- | --- |
+| Music theory (pure, tested) | `src/utils/music/` | No DOM, no audio. Letter-based spelling (`transposeName`, `scaleNotes`, `buildChord`). MIDI numbers are canonical pitch (C4 = 60). |
+| Audio services | `src/services/audio/` | One `audioEngine` singleton (one AudioContext via Tone.js). Never `new AudioContext()` in features. |
+| Other services | `src/services/{midi,notation,pitch,storage,practice,backing-tracks}` | Framework-free classes/functions. |
+| State | `src/stores/` + feature-local Zustand stores | Global: `useSettings`, `useAudio`. Feature stores live in their feature folder. |
+| Persistence | `src/services/storage/db.ts` (Dexie) | Typed tables, versioned schema. Add tables by bumping `version()` — never edit an existing version's schema. |
+| UI kit | `src/components/{ui,feedback,navigation,music}` | Reuse before creating new primitives. |
+| Features | `src/features/<feature>/` | Pages are default exports, lazily routed in `src/app/router/routes.tsx`. |
+
+## Audio rules
+
+- `audioEngine.start()` must run from a user gesture. `installAudioUnlock()` does it on the first pointer/key event; call `useAudio.getState().ensureStarted()` again in Play handlers.
+- Instruments: `useInstrument(presetId)` (hook) or `createInstrument(presetId)` → `Instrument` with `noteOn(midi, vel, time?)`, `noteOff(midi, time?)`, `playNote(midi, dur, time?, vel?)`, `playChord(midis, dur, time?, vel?, spreadSec)`, `setSustain`, `setVolume(db)`, `releaseAll()`, `dispose()`. Presets: `grand-piano` (real samples), `electric-piano`, `organ`, `synth`, `strings`, `acoustic-guitar`, `electric-guitar`, `nylon-guitar`, `bass-guitar`, `ukulele`.
+- Drums: `new DrumKit()` → `trigger(voiceId, velocity, time?)`. Metronome clicks: `new ClickVoice(sound)` → `click(time, 'accent'|'beat'|'sub')`.
+- **Timing**: schedule on the audio clock. Use `LookaheadScheduler` (worker-driven, schedules a window ahead with `audioEngine.now()` times). Never use `setInterval`/`setTimeout` as the musical clock. Visual sync: `audioEngine.drawAt(time, cb)` or compare `audioEngine.now()` inside `requestAnimationFrame`.
+- Live instruments are silenced on route change by `AppLayout` (`audioEngine.stopAll()`); features must also dispose their nodes on unmount.
+- Backing-track playback intentionally persists across routes (mini player).
+
+## Practice tracking
+
+`usePracticeActivity(kind)` on a page declares the activity. Time only accrues while real musical activity occurs (every `Instrument` note calls `audioEngine.markActivity`; features with no notes — tuner, metronome, track playback — call `practiceTracker.markActivity()` while running). Never fake practice time or accuracy.
+
+## Keyboard shortcuts
+
+Use `useGlobalKeys({ onDown, onUp })` — it ignores typing in inputs, modifier combos, key repeat and open modals.
+
+## Honesty rules
+
+No fake data, fake waveform, fake stems, fake scores, fake sync. Placeholders must be visibly labelled. Sample content is tagged with `<SampleTag/>`.
