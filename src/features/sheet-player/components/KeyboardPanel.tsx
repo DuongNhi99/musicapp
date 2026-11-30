@@ -1,4 +1,6 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
+import { ArrowDownToLine } from 'lucide-react';
+import { cn } from '@/utils/cn';
 import { PianoKeyboard, type KeyTone } from '@/components/music/PianoKeyboard';
 import { Kbd } from '@/components/ui/display';
 import { midiToName } from '@/utils/music/notes';
@@ -15,9 +17,13 @@ interface KeyboardPanelProps {
   onNoteOn: (midi: number, velocity: number) => void;
   onNoteOff: (midi: number) => void;
   focusMidi?: number;
+  /** falling-note view rendered above the keys (aligned to them) */
+  falling?: ReactNode;
+  fallingOn: boolean;
+  onToggleFalling: () => void;
 }
 
-export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi }: KeyboardPanelProps) {
+export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi, falling, fallingOn, onToggleFalling }: KeyboardPanelProps) {
   const hints = useMemo(() => {
     const m = new Map<number, string>();
     Object.entries(SHEET_KEYS).forEach(([k, off]) => m.set(baseMidi + off, k.toUpperCase()));
@@ -37,11 +43,19 @@ export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, h
             <span className="h-3 w-3 rounded-sm bg-[var(--c-key-white-pressed)]" aria-hidden /> You pressed
           </span>
         </div>
+        <button
+          type="button"
+          onClick={onToggleFalling}
+          aria-pressed={fallingOn}
+          className={cn('inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold', fallingOn ? 'border-amber/40 bg-amber-soft text-amber' : 'border-line bg-elevated text-muted hover:text-fg')}
+        >
+          <ArrowDownToLine className="h-3.5 w-3.5" /> Falling notes
+        </button>
         <span className="hidden items-center gap-1 sm:flex">
           Keys <Kbd>A</Kbd>–<Kbd>K</Kbd> from <span className="font-mono">{midiToName(baseMidi)}</span> · <Kbd>Z</Kbd>/<Kbd>X</Kbd> octave
         </span>
       </div>
-      <PianoKeyboard startMidi={startMidi} endMidi={endMidi} highlights={highlights} activeNotes={activeNotes} keyHints={hints} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={150} minWhiteWidth={30} focusMidi={focusMidi} />
+      <PianoKeyboard startMidi={startMidi} endMidi={endMidi} highlights={highlights} activeNotes={activeNotes} keyHints={hints} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={150} minWhiteWidth={30} focusMidi={focusMidi} above={falling} />
     </section>
   );
 });

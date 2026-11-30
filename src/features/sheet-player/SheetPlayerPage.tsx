@@ -25,6 +25,7 @@ import { PianoRollView } from './components/PianoRollView';
 import { TransportBar } from './components/TransportBar';
 import { PracticePanel } from './components/PracticePanel';
 import { KeyboardPanel, SHEET_KEYS } from './components/KeyboardPanel';
+import { FallingNotes } from './components/FallingNotes';
 import { FretboardPanel } from './components/FretboardPanel';
 import { ScorePicker } from './components/ScorePicker';
 
@@ -79,7 +80,12 @@ export default function SheetPlayerPage() {
   const [prefs, setPrefs] = useState<SheetPrefs>(() => {
     const p = loadPrefs();
     if (p.zoom === DEFAULT_PREFS.zoom && typeof window !== 'undefined' && window.innerWidth < 640) p.zoom = 0.65;
-    return p;
+    // deep link from the Piano studio: /sheet?view=falling
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'falling') {
+      p.showFalling = true;
+      p.showKeyboard = true;
+    }
+    return { ...DEFAULT_PREFS, ...p };
   });
   const [loaded, setLoaded] = useState<LoadedScore | null>(null);
   const [busy, setBusy] = useState(false);
@@ -324,6 +330,7 @@ export default function SheetPlayerPage() {
     status.waitingFor?.forEach((midi) => m.set(midi, 'green'));
     return m;
   }, [view.sounding, settings.transpose, userSet, status.waitingFor]);
+  const userTrackSet = useMemo(() => new Set(settings.userTracks), [settings.userTracks]);
   const [kbLo, kbHi] = useMemo(() => keyboardRange(score ?? undefined, settings.transpose), [score, settings.transpose]);
   const focusMidi = status.waitingFor?.[0] ?? view.sounding[0]?.midi;
 
@@ -445,7 +452,19 @@ export default function SheetPlayerPage() {
               )}
 
               {prefs.showKeyboard && (
-                <KeyboardPanel startMidi={kbLo} endMidi={kbHi} highlights={highlights} activeNotes={pressed} baseMidi={baseMidi} onNoteOn={noteOn} onNoteOff={noteOff} focusMidi={focusMidi} />
+                <KeyboardPanel
+                  startMidi={kbLo}
+                  endMidi={kbHi}
+                  highlights={highlights}
+                  activeNotes={pressed}
+                  baseMidi={baseMidi}
+                  onNoteOn={noteOn}
+                  onNoteOff={noteOff}
+                  focusMidi={focusMidi}
+                  fallingOn={prefs.showFalling}
+                  onToggleFalling={() => setPrefs((p) => ({ ...p, showFalling: !p.showFalling }))}
+                  falling={prefs.showFalling ? <FallingNotes engine={engine} startMidi={kbLo} endMidi={kbHi} transpose={settings.transpose} userTracks={userTrackSet} /> : undefined}
+                />
               )}
               {score.hasTab && <FretboardPanel tuning={tabTuning} sounding={view.sounding} transpose={settings.transpose} />}
             </div>

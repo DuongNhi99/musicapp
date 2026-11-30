@@ -12,6 +12,8 @@ export interface SheetPrefs {
   follow: boolean;
   zoom: number;
   showKeyboard: boolean;
+  /** falling-note view above the keyboard */
+  showFalling: boolean;
 }
 
 const KEY = 'musora-sheet-prefs';
@@ -29,6 +31,7 @@ export const DEFAULT_PREFS: SheetPrefs = {
   follow: true,
   zoom: 0.85,
   showKeyboard: true,
+  showFalling: false,
 };
 
 export function loadPrefs(): SheetPrefs {

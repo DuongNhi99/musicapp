@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { isBlackKey, midiToName, pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
 
@@ -27,9 +27,37 @@ export interface PianoKeyboardProps {
   /** scroll so this midi note is in view */
   focusMidi?: number;
   ariaLabel?: string;
+  /** content drawn above the keys inside the same horizontal scroll area (e.g. falling notes) */
+  above?: ReactNode;
 }
 
 const BLACK_OFFSETS: Record<number, number> = { 1: -0.1, 3: 0.1, 6: -0.12, 8: 0, 10: 0.12 };
+
+export interface KeyRect {
+  /** left edge, 0..1 of the keyboard width */
+  left: number;
+  /** width, 0..1 of the keyboard width */
+  width: number;
+  black: boolean;
+}
+
+/** Horizontal geometry of every key, shared by the keyboard and overlays drawn above it. */
+export function keyGeometry(startMidi: number, endMidi: number): Map<number, KeyRect> {
+  const whites: number[] = [];
+  for (let m = startMidi; m <= endMidi; m++) if (!isBlackKey(m)) whites.push(m);
+  const n = whites.length || 1;
+  const out = new Map<number, KeyRect>();
+  whites.forEach((m, i) => out.set(m, { left: i / n, width: 1 / n, black: false }));
+  for (let m = startMidi; m <= endMidi; m++) {
+    if (!isBlackKey(m)) continue;
+    const wi = whites.indexOf(m - 1);
+    if (wi < 0) continue;
+    const centre = (wi + 1 + BLACK_OFFSETS[m % 12]) / n;
+    const w = (1 / n) * 0.6;
+    out.set(m, { left: centre - w / 2, width: w, black: true });
+  }
+  return out;
+}
 
 const TONE_WHITE: Record<KeyTone, string> = {
   amber: 'bg-[var(--c-key-white-pressed)]',
@@ -67,6 +95,7 @@ export const PianoKeyboard = memo(function PianoKeyboard({
   showMinimap = true,
   focusMidi,
   ariaLabel = 'Piano keyboard',
+  above,
 }: PianoKeyboardProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, number>());
@@ -171,6 +200,11 @@ export const PianoKeyboard = memo(function PianoKeyboard({
     <div className={cn('w-full', className)}>
       {showMinimap && <Minimap scrollRef={scrollRef} whites={whites} />}
       <div ref={scrollRef} className="scroll-x rounded-b-xl" role="group" aria-label={ariaLabel}>
+        {above && (
+          <div className="relative mx-auto" style={{ minWidth: nWhite * minWhiteWidth }}>
+            {above}
+          </div>
+        )}
         <div
           className="touch-none-select relative mx-auto select-none"
           style={{ minWidth: nWhite * minWhiteWidth, height }}
