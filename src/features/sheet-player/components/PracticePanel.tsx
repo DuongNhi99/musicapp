@@ -1,4 +1,6 @@
-import { RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { RotateCcw, Sparkles, Target } from 'lucide-react';
+import { SIGHT_LEVELS, type SightLevel } from '@/services/notation/sightReading';
 import { measureLabel } from '@/services/notation/repeats';
 import { Panel } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -31,9 +33,14 @@ interface PracticePanelProps {
   preset: InstrumentPresetId;
   onPreset: (p: InstrumentPresetId) => void;
   loadState: LoadState;
+  onSightReading: (level: SightLevel) => void;
+  /** level of the currently loaded generated piece, if any */
+  sightLevel?: SightLevel;
 }
 
-export function PracticePanel({ settings: s, onChange, onMode, measures, currentMeasure, tracks, originalBpm, effectiveBpm, status, onResetStats, preset, onPreset, loadState }: PracticePanelProps) {
+export function PracticePanel({ settings: s, onChange, onMode, measures, currentMeasure, tracks, originalBpm, effectiveBpm, status, onResetStats, preset, onPreset, loadState, onSightReading, sightLevel }: PracticePanelProps) {
+  const [level, setLevel] = useState<SightLevel>(sightLevel ?? 1);
+  const ch = status.challenge;
   const measureOptions = measures.map((m) => ({ value: String(m.index), label: measureLabel(m) }));
   const hands = tracks.filter((t) => t.hand);
   const grandOnly = hands.length === 2 && tracks.length === 2;
@@ -60,11 +67,34 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
           label="Practice mode"
           value={s.mode}
           onChange={onMode}
-          fullWidth
+          columns={3}
           size="sm"
           options={(Object.keys(MODE_INFO) as PracticeMode[]).map((m) => ({ value: m, label: MODE_INFO[m].label, title: MODE_INFO[m].help }))}
         />
         <p className="mt-2 text-xs text-muted">{MODE_INFO[s.mode].help}</p>
+        {s.challenge && (
+          <div className="mt-3 rounded-lg border border-blue/30 bg-blue-soft p-2.5 text-xs" aria-live="polite">
+            <p className="flex items-center gap-1.5 font-semibold text-fg">
+              <Target className="h-3.5 w-3.5 text-blue" />
+              {!s.userTracks.length
+                ? 'Choose which part you play below.'
+                : status.state === 'stopped' || status.state === 'paused'
+                  ? ch.expected
+                    ? `Last run: ${Math.round(ch.accuracy * 100)}% — press Play for a new run`
+                    : 'Press Play and play your part in time.'
+                  : `Accuracy ${ch.expected ? Math.round(ch.accuracy * 100) : 0}%`}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular text-muted">
+              <span>Hits {ch.hits}/{ch.expected}</span>
+              <span>Missed {ch.misses}</span>
+              <span>Wrong/off-time {ch.wrong}</span>
+              {ch.hits > 0 && <span title="Negative = early">{ch.meanOffsetMs >= 0 ? '+' : ''}{Math.round(ch.meanOffsetMs)} ms avg</span>}
+              <button type="button" onClick={onResetStats} className="ml-auto inline-flex items-center gap-1 font-sans font-semibold text-muted hover:text-fg">
+                <RotateCcw className="h-3 w-3" /> Reset
+              </button>
+            </div>
+          </div>
+        )}
         {s.waitForNotes && (
           <div className="mt-3 rounded-lg border border-green/30 bg-green-soft p-2.5 text-xs">
             {status.waitingFor ? (
@@ -122,7 +152,7 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
             ))}
           </div>
         )}
-        <p className="mt-2 text-xs text-muted">Parts you play are muted in the audio{s.waitForNotes ? ' and are what Wait mode listens for.' : '. Turn on Wait mode to be checked.'}</p>
+        <p className="mt-2 text-xs text-muted">Parts you play are muted in the audio{s.waitForNotes ? ' and are what Wait mode listens for.' : s.challenge ? ' and are scored in real time by Challenge mode.' : '. Use Wait or Challenge mode to be checked.'}</p>
       </Panel>
 
       <Panel title="Tempo">
@@ -194,7 +224,14 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
         </div>
       </Panel>
 
-      <p className="px-1 text-xs text-subtle">Coming later: graded challenges and sight-reading drills. Wait mode's first-try score above is the honest accuracy measure for now.</p>
+      <Panel title="Sight reading" action={<Sparkles className="h-4 w-4 text-subtle" />}>
+        <p className="text-xs text-muted">Generates a brand-new melody you have never seen, then opens it in Wait mode (or Challenge, if selected) so every note you play is checked.</p>
+        <Select className="mt-2" label="Difficulty" value={String(level)} onChange={(v) => setLevel(Number(v) as SightLevel)} options={SIGHT_LEVELS.map((l) => ({ value: String(l.level), label: l.label }))} />
+        <p className="mt-1 text-xs text-subtle">{SIGHT_LEVELS.find((l) => l.level === level)?.description}</p>
+        <Button className="mt-2 w-full" variant={sightLevel ? 'primary' : 'secondary'} icon={<Sparkles className="h-4 w-4" />} onClick={() => onSightReading(level)}>
+          {sightLevel ? 'Next exercise' : 'New sight-reading exercise'}
+        </Button>
+      </Panel>
     </div>
   );
 }

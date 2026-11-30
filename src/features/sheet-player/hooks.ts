@@ -1,3 +1,4 @@
+import { EMPTY_CHALLENGE } from './engine/ChallengeScorer';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { beatPosition, soundingAt } from '@/services/notation/timeline';
 import type { PlaybackNote, PlaybackScore } from '@/services/notation/types';
@@ -18,7 +19,7 @@ export function useSheetEngine(score: PlaybackScore | null): SheetPlaybackEngine
   return engine;
 }
 
-const IDLE_STATUS: EngineStatus = { state: 'stopped', waitingFor: null, waitHits: [], stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 }, endedAt: null };
+const IDLE_STATUS: EngineStatus = { state: 'stopped', waitingFor: null, waitHits: [], stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 }, challenge: EMPTY_CHALLENGE, endedAt: null };
 export function useEngineStatus(engine: SheetPlaybackEngine | null): EngineStatus {
   const subscribe = useCallback((cb: () => void) => (engine ? engine.subscribe(cb) : () => undefined), [engine]);
   return useSyncExternalStore(subscribe, () => (engine ? engine.status : IDLE_STATUS));

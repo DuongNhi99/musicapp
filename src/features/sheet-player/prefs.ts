@@ -1,7 +1,7 @@
 
 /** Tiny persisted preferences (localStorage; every access guarded). */
 
-export type PracticeMode = 'listen' | 'follow' | 'slow' | 'loop' | 'wait';
+export type PracticeMode = 'listen' | 'follow' | 'slow' | 'loop' | 'wait' | 'challenge';
 
 export interface SheetPrefs {
   lastSampleId: string;

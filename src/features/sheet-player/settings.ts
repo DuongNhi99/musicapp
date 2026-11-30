@@ -14,6 +14,8 @@ export interface PlayerSettings {
   /** track keys the user plays (muted in the audio) */
   userTracks: string[];
   waitForNotes: boolean;
+  /** real-time scoring of the user's part (Challenge mode) */
+  challenge: boolean;
 }
 
 export interface TrackOption {
@@ -51,26 +53,31 @@ export const MODE_INFO: Record<PracticeMode, { label: string; help: string }> = 
   slow: { label: 'Slow', help: 'Same as Follow at 60 % speed. Adjust the speed slider any time.' },
   loop: { label: 'Loop', help: 'Repeats the A–B measure range. Pick the range below or click measures.' },
   wait: { label: 'Wait', help: 'Playback stops at each of your notes until you play the right pitches on the keyboard below (or your computer keys).' },
+  challenge: { label: 'Challenge', help: 'Play your part in time while the rest plays on — no waiting. Each note is scored for pitch and timing (±150 ms).' },
 };
 
 /** Applying a mode is a preset over the individual settings, which stay editable. */
 export function applyMode(mode: PracticeMode, s: PlayerSettings, ctx: { currentMeasure: number; measureCount: number; tracks: TrackOption[] }): Partial<PlayerSettings> {
   switch (mode) {
     case 'listen':
-      return { mode, follow: false, waitForNotes: false, loopOn: false, speed: s.mode === 'slow' ? 1 : s.speed };
+      return { mode, challenge: false, follow: false, waitForNotes: false, loopOn: false, speed: s.mode === 'slow' ? 1 : s.speed };
     case 'follow':
-      return { mode, follow: true, waitForNotes: false, loopOn: false, speed: s.mode === 'slow' ? 1 : s.speed };
+      return { mode, challenge: false, follow: true, waitForNotes: false, loopOn: false, speed: s.mode === 'slow' ? 1 : s.speed };
     case 'slow':
-      return { mode, follow: true, waitForNotes: false, speed: 0.6 };
+      return { mode, challenge: false, follow: true, waitForNotes: false, speed: 0.6 };
     case 'loop': {
       const from = Math.min(ctx.currentMeasure, ctx.measureCount - 1);
       const keep = s.loop.to > s.loop.from && s.loop.to < ctx.measureCount;
-      return { mode, follow: true, waitForNotes: false, loopOn: true, loop: keep ? s.loop : { from, to: Math.min(ctx.measureCount - 1, from + 1) } };
+      return { mode, challenge: false, follow: true, waitForNotes: false, loopOn: true, loop: keep ? s.loop : { from, to: Math.min(ctx.measureCount - 1, from + 1) } };
     }
     case 'wait': {
       // the user must play something: default to every track if none chosen
       const userTracks = s.userTracks.length ? s.userTracks : ctx.tracks.map((t) => t.key);
-      return { mode, follow: true, waitForNotes: true, userTracks, loopOn: s.loopOn };
+      return { mode, challenge: false, follow: true, waitForNotes: true, userTracks, loopOn: s.loopOn };
+    }
+    case 'challenge': {
+      const userTracks = s.userTracks.length ? s.userTracks : ctx.tracks.map((t) => t.key);
+      return { mode, challenge: true, follow: true, waitForNotes: false, userTracks, loopOn: s.loopOn, speed: s.mode === 'slow' ? 1 : s.speed };
     }
   }
 }

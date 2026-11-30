@@ -1,6 +1,7 @@
 import { parseMusicXml } from '@/services/notation/musicxml';
 import { midiToPlaybackScore } from '@/services/midi/midiToPlaybackScore';
 import type { PlaybackScore } from '@/services/notation/types';
+import { generateSightReading, type SightLevel } from '@/services/notation/sightReading';
 import type { SampleScore } from './catalog';
 import { fromBase64, type RecentImport } from './prefs';
 
@@ -10,7 +11,7 @@ export interface LoadedScore {
   score: PlaybackScore;
   /** MusicXML for the notation renderer; null for MIDI (piano roll only) */
   xml: string | null;
-  origin: { kind: 'sample'; sample: SampleScore } | { kind: 'import'; name: string };
+  origin: { kind: 'sample'; sample: SampleScore } | { kind: 'import'; name: string } | { kind: 'generated'; name: string; level: SightLevel };
 }
 
 export class ImportError extends Error {}
@@ -30,6 +31,13 @@ export async function loadSample(sample: SampleScore): Promise<LoadedScore> {
   const xml = await res.text();
   const score = parseMusicXml(xml);
   return { id: sample.id, score, xml, origin: { kind: 'sample', sample } };
+}
+
+/** A freshly generated sight-reading melody (new seed each call). */
+export function loadSightReading(level: SightLevel): LoadedScore {
+  const seed = Math.floor(Math.random() * 1e9);
+  const p = generateSightReading(level, seed);
+  return { id: `sight:${level}:${seed}`, score: parseMusicXml(p.xml), xml: p.xml, origin: { kind: 'generated', name: p.title, level } };
 }
 
 export type ImportedRaw = { kind: 'musicxml'; data: string } | { kind: 'midi'; data: ArrayBuffer };

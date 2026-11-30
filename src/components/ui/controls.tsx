@@ -138,6 +138,7 @@ export function Segmented<T extends string | number>({
   size = 'md',
   className,
   fullWidth,
+  columns,
 }: {
   label: string;
   value: T;
@@ -146,9 +147,16 @@ export function Segmented<T extends string | number>({
   size?: 'sm' | 'md';
   className?: string;
   fullWidth?: boolean;
+  /** lay options out on a grid with this many columns (wraps instead of scrolling) */
+  columns?: number;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-elevated p-1 no-scrollbar', fullWidth && 'flex w-full', className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn(columns ? 'grid w-full gap-1 rounded-xl border border-line bg-elevated p-1' : 'inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-elevated p-1 no-scrollbar', !columns && fullWidth && 'flex w-full', className)}
+      style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (

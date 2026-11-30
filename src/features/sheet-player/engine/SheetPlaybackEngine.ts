@@ -3,6 +3,7 @@ import { LookaheadScheduler } from '@/services/audio/LookaheadScheduler';
 import { ClickVoice } from '@/services/audio/ClickVoice';
 import type { Instrument } from '@/services/audio/instruments/Instrument';
 import { practiceTracker } from '@/services/practice/practiceTracker';
+import { ChallengeScorer, EMPTY_CHALLENGE, type ChallengeSummary } from './ChallengeScorer';
 import { TempoMap, clickUnit, measureIndexAt } from '@/services/notation/timeline';
 import { trackKey, type PlaybackNote, type PlaybackScore } from '@/services/notation/types';
 
@@ -22,6 +23,8 @@ export interface PlaybackOptions {
   /** tracks (`part:staff`) the user plays: muted in the audio and, in wait mode, the notes to wait for */
   userTracks: ReadonlySet<string>;
   waitForNotes: boolean;
+  /** score the user's part in real time (no waiting) */
+  challenge: boolean;
 }
 
 export interface WaitStats {
@@ -39,6 +42,8 @@ export interface EngineStatus {
   /** expected notes already played in the current wait */
   waitHits: number[];
   stats: WaitStats;
+  /** live Challenge-mode results */
+  challenge: ChallengeSummary;
   /** set once when playback reaches the end of the score */
   endedAt: number | null;
 }
@@ -76,6 +81,7 @@ export const DEFAULT_OPTIONS: PlaybackOptions = {
   loop: null,
   userTracks: new Set(),
   waitForNotes: false,
+  challenge: false,
 };
 
 /**
@@ -104,8 +110,9 @@ export class SheetPlaybackEngine {
   private pendingWait: (WaitPoint & { time: number; hits: Set<number>; wrong: number }) | null = null;
   private endTime: number | null = null;
   private recentPresses: { midi: number; time: number }[] = [];
+  private scorer = new ChallengeScorer();
 
-  private _status: EngineStatus = { state: 'stopped', waitingFor: null, waitHits: [], stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 }, endedAt: null };
+  private _status: EngineStatus = { state: 'stopped', waitingFor: null, waitHits: [], stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 }, challenge: EMPTY_CHALLENGE, endedAt: null };
   private listeners = new Set<() => void>();
   private disposed = false;
 
@@ -191,6 +198,11 @@ export class SheetPlaybackEngine {
     if (this.disposed) return;
     const st = this._status.state;
     if (st === 'playing' || st === 'countin' || st === 'waiting') return;
+    if (st === 'stopped' && this.opts.challenge) {
+      // a Challenge run starts fresh from Stop; Pause→Play continues the same run
+      this.scorer.reset();
+      this._status = { ...this._status, challenge: EMPTY_CHALLENGE };
+    }
     let from = this.restBeat;
     const loop = this.loopBeats();
     if (loop && (from < loop[0] - EPS || from >= loop[1] - EPS)) from = loop[0];
@@ -252,12 +264,19 @@ export class SheetPlaybackEngine {
   }
 
   resetStats() {
-    this.setStatus({ stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 } });
+    this.scorer.reset();
+    this.setStatus({ stats: { prompts: 0, cleanHits: 0, wrongNotes: 0 }, challenge: EMPTY_CHALLENGE });
   }
 
   /** Live input from the on-screen / computer keyboard (already sounded by the caller). */
   userNoteOn(midi: number) {
     const now = audioEngine.now();
+    if (this.opts.challenge && (this._status.state === 'playing' || this._status.state === 'countin')) {
+      // the player reacts to what they *hear*, which reaches them outputLatency late
+      this.scorer.press(midi, now - audioEngine.outputLatency);
+      this.scorer.sweep(now);
+      this.setStatus({ challenge: this.scorer.summary() });
+    }
     this.recentPresses.push({ midi, time: now });
     if (this.recentPresses.length > 24) this.recentPresses.shift();
     const w = this.pendingWait;
@@ -315,6 +334,8 @@ export class SheetPlaybackEngine {
 
   /** Stop scheduling and silence; does not change state. */
   private halt() {
+    this.scorer.dropFuture(audioEngine.now());
+    if (this.opts.challenge) this._status = { ...this._status, challenge: this.scorer.summary() };
     this.scheduler.stop();
     this.instrument?.releaseAll();
     this.segments = [];
@@ -352,6 +373,7 @@ export class SheetPlaybackEngine {
     const st = this._status.state;
     if (st === 'countin' && this.segments[0] && now >= this.segments[0].time) this.setStatus({ state: 'playing' });
     if (st !== 'waiting') practiceTracker.markActivity();
+    if (this.opts.challenge && this.scorer.sweep(now)) this.setStatus({ challenge: this.scorer.summary() });
 
     // count-in clicks
     if (this.countInClicks.length) {
@@ -431,7 +453,13 @@ export class SheetPlaybackEngine {
     while (this.noteIdx < notes.length && notes[this.noteIdx].startBeat < toBeat - EPS) {
       const n = notes[this.noteIdx++];
       if (n.startBeat < fromBeat - EPS) continue;
-      if (!inst || user.has(trackKey(n))) continue;
+      if (user.has(trackKey(n))) {
+        // the user's part is silent; in Challenge mode it becomes the timing targets
+        const m = n.midi + tr;
+        if (this.opts.challenge && m >= 0 && m <= 127) this.scorer.addTarget(m, Math.max(this.timeAt(seg, n.startBeat), now));
+        continue;
+      }
+      if (!inst) continue;
       const t = this.timeAt(seg, n.startBeat);
       const endBeat = Math.min(n.startBeat + n.durationBeats, hardEnd);
       const dur = Math.max(0.05, this.timeAt(seg, endBeat) - t - 0.01);

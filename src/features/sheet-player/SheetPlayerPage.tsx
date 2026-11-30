@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { SightLevel } from '@/services/notation/sightReading';
 import { FileMusic, Keyboard, ListMusic, ZoomIn, ZoomOut } from 'lucide-react';
 import { PageHeader, Badge, SampleTag } from '@/components/ui/display';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -15,7 +16,7 @@ import { MusicXmlError } from '@/services/notation/musicxml';
 import { trackKey, type PlaybackScore } from '@/services/notation/types';
 import { isBlackKey } from '@/utils/music/notes';
 import { SAMPLE_SCORES, type SampleScore } from './catalog';
-import { ImportError, loadFile, loadRecentImport, loadSample, type LoadedScore } from './loadScore';
+import { ImportError, loadFile, loadRecentImport, loadSample, type LoadedScore, loadSightReading } from './loadScore';
 import { DEFAULT_PREFS, forgetImport, loadPrefs, loadRecent, rememberImport, savePrefs, type PracticeMode, type RecentImport, type SheetPrefs } from './prefs';
 import { applyMode, scoreTracks, type PlayerSettings } from './settings';
 import { useEngineStatus, usePlayhead, useSheetEngine } from './hooks';
@@ -49,6 +50,7 @@ function initialSettings(p: SheetPrefs): PlayerSettings {
     loop: { from: 0, to: 1 },
     userTracks: [],
     waitForNotes: p.mode === 'wait',
+    challenge: p.mode === 'challenge',
   };
 }
 
@@ -123,6 +125,17 @@ export default function SheetPlayerPage() {
     }
   }, [loaded]);
 
+  // Sight reading: a brand-new melody each time, opened in Wait mode (or kept in Challenge)
+  const newSightReading = useCallback(
+    (level: SightLevel) => {
+      void open(
+        () => loadSightReading(level),
+        () => setSettings((s) => (s.challenge ? { ...s, follow: true } : { ...s, mode: 'wait', waitForNotes: true, challenge: false, follow: true, loopOn: false })),
+      );
+    },
+    [open],
+  );
+
   const pickSample = useCallback(
     (s: SampleScore) => {
       void open(() => loadSample(s), () => setPrefs((p) => ({ ...p, lastSampleId: s.id })));
@@ -160,7 +173,7 @@ export default function SheetPlayerPage() {
       tempoOverride: null,
       transpose: 0,
       loop: { from: 0, to: Math.min(n - 1, 1) },
-      userTracks: s.waitForNotes ? t.map((x) => x.key) : [],
+      userTracks: s.waitForNotes || s.challenge ? t.map((x) => x.key) : [],
     }));
   }, [score]);
 
@@ -181,6 +194,7 @@ export default function SheetPlayerPage() {
       loop: settings.loopOn ? settings.loop : null,
       userTracks: new Set(settings.userTracks),
       waitForNotes: settings.waitForNotes,
+      challenge: settings.challenge,
     });
   }, [engine, settings]);
 
@@ -195,9 +209,12 @@ export default function SheetPlayerPage() {
     if (!status.endedAt || status.endedAt === lastEnded.current) return;
     lastEnded.current = status.endedAt;
     const st = status.stats;
-    if (settings.waitForNotes && st.prompts > 0) toast.success('Finished!', `${st.cleanHits}/${st.prompts} played right first time · ${st.wrongNotes} wrong notes`);
+    const ch = status.challenge;
+    if (settings.challenge && ch.expected > 0) {
+      toast.success(`Challenge: ${Math.round(ch.accuracy * 100)}%`, `${ch.hits}/${ch.expected} notes on time · ${ch.misses} missed · ${ch.wrong} wrong/off-time · avg ${Math.round(ch.meanAbsOffsetMs)} ms off`);
+    } else if (settings.waitForNotes && st.prompts > 0) toast.success('Finished!', `${st.cleanHits}/${st.prompts} played right first time · ${st.wrongNotes} wrong notes`);
     else toast.info('Finished', 'Playback reached the end of the score.');
-  }, [status.endedAt, status.stats, settings.waitForNotes]);
+  }, [status.endedAt, status.stats, status.challenge, settings.waitForNotes, settings.challenge]);
 
   /* ---------------- actions ---------------- */
 
@@ -366,7 +383,7 @@ export default function SheetPlayerPage() {
                   <h2 className="truncate text-base font-bold text-fg sm:text-lg">{score.title}</h2>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                     {score.composer && <span className="truncate">{score.composer}</span>}
-                    {origin?.kind === 'sample' ? <SampleTag /> : <Badge tone="amber">Imported</Badge>}
+                    {origin?.kind === 'sample' ? <SampleTag /> : origin?.kind === 'generated' ? <Badge tone="blue">Generated sight-reading</Badge> : <Badge tone="amber">Imported</Badge>}
                     {origin?.kind === 'sample' && <Badge>{origin.sample.license}</Badge>}
                     <Badge>{score.source === 'midi' ? 'MIDI' : 'MusicXML'}</Badge>
                     {score.measures[0] && (
@@ -445,6 +462,8 @@ export default function SheetPlayerPage() {
                 effectiveBpm={effectiveBpm}
                 status={status}
                 onResetStats={() => engine.resetStats()}
+                onSightReading={newSightReading}
+                sightLevel={origin?.kind === 'generated' ? origin.level : undefined}
                 preset={preset}
                 onPreset={setPreset}
                 loadState={loadState}
