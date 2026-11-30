@@ -38,7 +38,7 @@ export default function ChordLibraryPage() {
   const favorites = useLiveQuery(() => db.savedChords.toArray(), []);
   const favSet = useMemo(() => new Set(favorites?.map((f) => f.symbol)), [favorites]);
   const { instrument: piano } = useInstrument('grand-piano');
-  const { instrument: guitar } = useInstrument(view === 'ukulele' ? 'ukulele' : 'acoustic-guitar');
+  const { instrument: guitar } = useInstrument(view === 'ukulele' ? 'ukulele' : 'nylon-guitar');
 
   const chords: Chord[] = useMemo(() => {
     const q = query.trim();

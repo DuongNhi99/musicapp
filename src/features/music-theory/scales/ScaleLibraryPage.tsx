@@ -68,7 +68,7 @@ export default function ScaleLibraryPage() {
   const [current, setCurrent] = useState<number | null>(null);
   const [position, setPosition] = useState(0); // guitar position window start fret
   const schedRef = useRef<LookaheadScheduler | null>(null);
-  const { instrument } = useInstrument(view === 'guitar' ? 'acoustic-guitar' : 'grand-piano');
+  const { instrument } = useInstrument(view === 'guitar' ? 'nylon-guitar' : 'grand-piano');
 
   const scale = SCALE_BY_ID[scaleId];
   const notes = scaleNotes(root, scaleId);

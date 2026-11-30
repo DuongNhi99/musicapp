@@ -6,7 +6,7 @@ import { melodyEvents, strumEvents } from './shapes';
  * Standard tuning E2 A2 D3 G3 B3 E4 = MIDI 40 45 50 55 59 64 (string 0 = low E).
  */
 
-const G = 'acoustic-guitar' as const;
+const G = 'nylon-guitar' as const;
 const EG = 'electric-guitar' as const;
 
 export const intermediateGuitar: Course = course({

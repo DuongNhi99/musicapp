@@ -7,7 +7,7 @@ import { fretChordMidi, melodyEvents, notes, strumEvents } from './shapes';
  * String indices in this file: 0 = low E (6th string) … 5 = high e (1st string).
  */
 
-const P = 'acoustic-guitar' as const;
+const P = 'nylon-guitar' as const;
 
 export const beginnerGuitar: Course = course({
   id: 'guitar-beginner',

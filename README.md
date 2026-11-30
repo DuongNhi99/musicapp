@@ -19,6 +19,7 @@ Asset scripts (outputs are committed, re-run only to regenerate):
 | Script | Output |
 | --- | --- |
 | `npm run fetch:samples` | `public/samples/piano/*.mp3` — Salamander Grand Piano subset (CC-BY 3.0) |
+| `node scripts/fetch-guitar-samples.mjs` | `public/samples/guitar-nylon/*.mp3` — Univ. of Iowa MIS classical guitar via tonejs-instruments (CC-BY 3.0) |
 | `npm run gen:tracks` | `public/audio/tracks/**` — original backing tracks + stems (see `public/audio/tracks/LICENSE.md`) |
 | `npm run gen:icons` | `public/icons/*.png` — PWA icons rasterised from the logo |
 | `node scripts/generate-sheet-samples.mjs` | `public/sheet/*` — sample MusicXML/MIDI scores |
@@ -66,7 +67,7 @@ Key decisions:
 
 - **One AudioContext** (Tone.js) owned by `audioEngine`; instruments route into one master bus with a limiter. Audio unlocks on the first user gesture. The app shell only talks to a Tone-free `audioBus`, so Tone.js loads on first use / first audio page (initial JS ≈ 154 KB gzipped).
 - **Timing comes from the audio clock.** Everything rhythmic (metronome, sequencer, strumming, recorder playback, sheet playback, progressions, backing-track metronome) uses a look-ahead scheduler whose timer runs in a Web Worker so background tabs don't stall it. UI is synchronised with `Tone.Draw`/`requestAnimationFrame` reading the audio clock — never the other way round.
-- **Real timbres without huge downloads:** the grand piano uses real samples (2 MB, precached). Guitars/bass/ukulele use a Karplus–Strong physical model rendered once into buffers and played through a sampler (pitch-accurate fractional delay). Electric piano (FM), organ (additive), strings/synth (subtractive) and the drum kit are synthesized.
+- **Real timbres without huge downloads:** the grand piano (2 MB) and the nylon/classical guitar (2.2 MB) use real recordings, precached for offline use. Steel-string/electric guitar, bass and ukulele use a Karplus–Strong physical model rendered once into buffers and played through a sampler (pitch-accurate fractional delay). Electric piano (FM), organ (additive), strings/synth (subtractive) and the drum kit are synthesized.
 - **Correct theory:** notes are spelled by letter + accidental (`F# major` contains `E#`, `Eb minor` contains `Cb`). Chord fingerings are generated for any chord and tuning by a constraint search (≤ 4-fret span, playable fingering incl. barre detection).
 - **Honest numbers:** practice time only accrues during real musical activity; XP and badges are derived from stored data; rhythm accuracy is measured from input timestamps mapped to the audio output clock (`getOutputTimestamp`) with optional per-device calibration.
 - **Persistence:** Dexie/IndexedDB for sessions, lesson progress, recordings, drum patterns, saved chords/progressions, practice list, ear-training & rhythm results, track favourites/history/playlists, achievements. `localStorage` holds only small UI preferences (mirrored into IndexedDB so backups include them).
@@ -91,7 +92,7 @@ Current Chrome/Edge, Firefox and Safari (desktop & mobile). Requirements: Web Au
 
 ## Known limitations
 
-- Guitar, bass and ukulele are physically modelled, not sampled; they sound plausible but not like a studio recording. The piano falls back to an FM synth while samples load or if they fail.
+- The nylon guitar is sampled; steel-string/electric guitar, bass and ukulele are physically modelled (no verifiably free-licensed multi-samples were found for them — see `public/samples/CREDITS.md`). Sampled instruments fall back to synthesis while loading or if the samples are unavailable.
 - Chord fingerings are algorithmic suggestions (standard tuning shapes match the familiar open chords), not a curated chord book.
 - The tuner is monophonic: pluck one string at a time.
 - Rhythm feedback accuracy depends on device input/output latency; calibrate on each device (especially Bluetooth audio).
@@ -104,5 +105,6 @@ Current Chrome/Edge, Firefox and Safari (desktop & mobile). Requirements: Web Au
 ## Licenses of bundled content
 
 - Piano samples: Salamander Grand Piano V3 by Alexander Holm, CC-BY 3.0 (via the Tone.js audio repository).
+- Nylon guitar samples: University of Iowa Electronic Music Studios, *Musical Instrument Samples* (“may be … used for any projects, without restrictions”), edited by Nicholaus P. Brosowsky in *tonejs-instruments*, CC-BY 3.0. Full credits: `public/samples/CREDITS.md`.
 - Backing tracks, drum grooves, exercises, lesson content and original sheet-music exercises: created for this project.
 - Public-domain melodies used in lessons/sheet samples are credited in place (e.g. Beethoven's “Ode to Joy”).

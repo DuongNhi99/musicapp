@@ -16,7 +16,7 @@ import { StaffView } from './StaffView';
  * plays). One column per eighth note; the sounding column is highlighted.
  */
 export function TabView({ block }: { block: TabBlock }) {
-  const preset = block.instrument === 'guitar' ? 'acoustic-guitar' : block.instrument === 'bass' ? 'bass-guitar' : 'ukulele';
+  const preset = block.instrument === 'guitar' ? 'nylon-guitar' : block.instrument === 'bass' ? 'bass-guitar' : 'ukulele';
   const { instrument } = useBankInstrument(preset);
   const player = useSequencePlayer();
   const tuning = SURFACE_TUNING[block.instrument];

@@ -86,7 +86,7 @@ export function VideoPlaceholderView({ block }: { block: VideoPlaceholderBlock }
 }
 
 export function ChordDiagramView({ block }: { block: ChordDiagramBlock }) {
-  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'acoustic-guitar' : 'ukulele');
+  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'nylon-guitar' : 'ukulele');
   const shapes = useMemo(() => block.chords.map((c) => ({ symbol: c, voicing: fretChord(c, block.instrument) })), [block]);
   const names = SURFACE_STRING_NAMES[block.instrument];
   return (
@@ -144,7 +144,7 @@ export function PianoDiagramView({ block }: { block: PianoDiagramBlock }) {
 }
 
 export function FretboardDiagramView({ block }: { block: FretboardDiagramBlock }) {
-  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'acoustic-guitar' : block.instrument === 'bass' ? 'bass-guitar' : 'ukulele');
+  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'nylon-guitar' : block.instrument === 'bass' ? 'bass-guitar' : 'ukulele');
   const marks = useMemo(() => {
     const m = new Map<string, FretMark>();
     block.marks.forEach((x) => m.set(posKey(x.string, x.fret), { tone: x.tone ?? 'amber', label: x.label }));

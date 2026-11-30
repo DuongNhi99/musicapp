@@ -14,7 +14,7 @@ export default function GuitarPage() {
       <FrettedStudio
         kind="guitar"
         instrumentId="guitar"
-        presets={['acoustic-guitar', 'electric-guitar', 'nylon-guitar']}
+        presets={['nylon-guitar', 'acoustic-guitar', 'electric-guitar']}
         defaultTuning="guitar-standard"
         tuningGroups={['guitar']}
         fretOptions={[12, 15, 19, 22, 24]}

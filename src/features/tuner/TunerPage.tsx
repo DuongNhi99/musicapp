@@ -52,7 +52,7 @@ export default function TunerPage() {
   const [tunedStrings, setTunedStrings] = useState<Set<number>>(new Set());
   const trackerRef = useRef<PitchTracker | null>(null);
   const inTuneSince = useRef<{ idx: number; t: number } | null>(null);
-  const { instrument: refTone } = useInstrument(mode === 'bass' ? 'bass-guitar' : mode === 'ukulele' ? 'ukulele' : 'acoustic-guitar');
+  const { instrument: refTone } = useInstrument(mode === 'bass' ? 'bass-guitar' : mode === 'ukulele' ? 'ukulele' : 'nylon-guitar');
 
   // keep tuning consistent with mode
   const tuningOptions = mode === 'chromatic' ? [] : MODE_TUNINGS[mode].flatMap((g) => tuningsFor(g));

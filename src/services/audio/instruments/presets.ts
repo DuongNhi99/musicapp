@@ -33,7 +33,7 @@ export const PRESET_META: Record<InstrumentPresetId, PresetMeta> = {
   ...Object.fromEntries(KEYBOARD_PRESETS.map((p) => [p.id, p])),
   'acoustic-guitar': { id: 'acoustic-guitar', name: 'Acoustic Guitar', engine: 'Karplus–Strong physical model' },
   'electric-guitar': { id: 'electric-guitar', name: 'Clean Electric', engine: 'Karplus–Strong physical model' },
-  'nylon-guitar': { id: 'nylon-guitar', name: 'Nylon Guitar', engine: 'Karplus–Strong physical model' },
+  'nylon-guitar': { id: 'nylon-guitar', name: 'Nylon Guitar (sampled)', engine: 'Sampled (Univ. of Iowa MIS classical guitar, via tonejs-instruments, CC-BY)' },
   'bass-guitar': { id: 'bass-guitar', name: 'Electric Bass', engine: 'Karplus–Strong physical model' },
   ukulele: { id: 'ukulele', name: 'Ukulele', engine: 'Karplus–Strong physical model' },
 } as Record<InstrumentPresetId, PresetMeta>;
@@ -60,6 +60,9 @@ function fallbackKeys(): Tone.PolySynth {
     volume: -10,
   });
 }
+
+/** Recorded nylon-guitar notes (one every minor third, E2–D5). */
+const NYLON_SAMPLE_NOTES = ['E2', 'G2', 'A#2', 'C#3', 'E3', 'G3', 'A#3', 'C#4', 'E4', 'G4', 'A#4', 'C#5', 'D5'];
 
 const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, number]; filter: number; send: number; volume: number }> = {
   'acoustic-guitar': { model: { brightness: 0.75, sustain: 0.996, pickPosition: 0.18, duration: 3.2, damping: 0.08 }, range: [38, 90], filter: 5200, send: 0.18, volume: -2 },
@@ -139,9 +142,29 @@ export function createInstrument(id: InstrumentPresetId): Instrument {
       const vibrato = new Tone.Vibrato({ frequency: 5, depth: 0.04 });
       return new Instrument({ id, name: meta.name, source: synth, chain: [filter, vibrato], reverbSend: 0.35 });
     }
+    case 'nylon-guitar': {
+      // real recordings, with the physical model as fallback while loading / if unavailable
+      const cfg = PLUCK_MODELS[id];
+      let resolveLoad!: () => void;
+      let rejectLoad!: (e: unknown) => void;
+      const loaded = new Promise<void>((res, rej) => {
+        resolveLoad = res;
+        rejectLoad = rej;
+      });
+      const sampler = new Tone.Sampler({
+        urls: Object.fromEntries(NYLON_SAMPLE_NOTES.map((n) => [n, `${n.replace('#', 's')}.mp3`])),
+        baseUrl: '/samples/guitar-nylon/',
+        release: 0.6,
+        attack: 0,
+        volume: -2,
+        onload: () => resolveLoad(),
+        onerror: (e) => rejectLoad(e),
+      });
+      const fallback = new Tone.Sampler({ urls: renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3), release: 0.35, attack: 0, volume: cfg.volume });
+      return new Instrument({ id, name: meta.name, source: sampler, fallback, loaded, reverbSend: 0.16, maxPolyphony: 16 });
+    }
     case 'acoustic-guitar':
     case 'electric-guitar':
-    case 'nylon-guitar':
     case 'bass-guitar':
     case 'ukulele': {
       const cfg = PLUCK_MODELS[id];
