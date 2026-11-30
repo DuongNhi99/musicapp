@@ -12,7 +12,7 @@ import { db, localDay, type ActivityKind } from '@/services/storage/db';
  */
 const TICK = 5;
 const IDLE_GRACE = 20;
-const FLUSH_EVERY = 30;
+const FLUSH_EVERY = 10;
 
 type Listener = (liveSeconds: number) => void;
 

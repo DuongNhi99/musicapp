@@ -1,0 +1,47 @@
+import { memo, useMemo } from 'react';
+import { PianoKeyboard, type KeyTone } from '@/components/music/PianoKeyboard';
+import { Kbd } from '@/components/ui/display';
+import { midiToName } from '@/utils/music/notes';
+
+/** Computer-keyboard → semitone offset from the base C. L is reserved for the loop shortcut. */
+export const SHEET_KEYS: Record<string, number> = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13 };
+
+interface KeyboardPanelProps {
+  startMidi: number;
+  endMidi: number;
+  highlights: ReadonlyMap<number, KeyTone>;
+  activeNotes: ReadonlySet<number>;
+  baseMidi: number;
+  onNoteOn: (midi: number, velocity: number) => void;
+  onNoteOff: (midi: number) => void;
+  focusMidi?: number;
+}
+
+export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi }: KeyboardPanelProps) {
+  const hints = useMemo(() => {
+    const m = new Map<number, string>();
+    Object.entries(SHEET_KEYS).forEach(([k, off]) => m.set(baseMidi + off, k.toUpperCase()));
+    return m;
+  }, [baseMidi]);
+  return (
+    <section className="card p-3 sm:p-4" aria-label="Piano keyboard">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-[#9fdcf8]" aria-hidden /> Playback
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-[#a7e8bd]" aria-hidden /> Your notes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-[var(--c-key-white-pressed)]" aria-hidden /> You pressed
+          </span>
+        </div>
+        <span className="hidden items-center gap-1 sm:flex">
+          Keys <Kbd>A</Kbd>–<Kbd>K</Kbd> from <span className="font-mono">{midiToName(baseMidi)}</span> · <Kbd>Z</Kbd>/<Kbd>X</Kbd> octave
+        </span>
+      </div>
+      <PianoKeyboard startMidi={startMidi} endMidi={endMidi} highlights={highlights} activeNotes={activeNotes} keyHints={hints} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={150} minWhiteWidth={30} focusMidi={focusMidi} />
+    </section>
+  );
+});

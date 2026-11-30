@@ -61,6 +61,8 @@ export interface DrumPattern {
   swing: number;
   /** voice id → array of step velocities (0 = off) */
   grid: Record<string, number[]>;
+  /** per-step timing offset as a fraction of a step (-0.5..0.5); absent = quantized */
+  offsets?: Record<string, number[]>;
   createdAt: number;
 }
 
@@ -77,6 +79,8 @@ export interface SavedProgression {
   bpm: number;
   chords: string[];
   romans: string[];
+  /** beats per chord (supports half-bar chords); absent = one bar each */
+  beats?: number[];
   genre: string;
   createdAt: number;
 }

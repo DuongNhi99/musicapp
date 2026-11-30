@@ -1,10 +1,11 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Compass, Layers, SlidersHorizontal, ListMusic, Ear, BookOpen } from 'lucide-react';
 import { SubNav } from '@/components/ui/display';
 import { usePracticeActivity } from '@/hooks/usePracticeActivity';
 
 export default function TheoryLayout() {
-  usePracticeActivity('theory');
+  const { pathname } = useLocation();
+  usePracticeActivity(pathname.startsWith('/theory/ear-training') ? 'ear-training' : 'theory');
   return (
     <div>
       <SubNav

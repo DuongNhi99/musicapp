@@ -1,5 +1,27 @@
-import { PageHeader } from '@/components/ui/display';
+import { useEffect } from 'react';
+import { usePracticeActivity } from '@/hooks/usePracticeActivity';
+import { useSettings } from '@/stores/settingsStore';
+import { StudioHeader } from '../shared/StudioHeader';
+import { FrettedStudio } from '../shared/FrettedStudio';
 
 export default function UkulelePage() {
-  return <PageHeader title="Ukulele" subtitle="Coming together…" />;
+  usePracticeActivity('ukulele');
+  const setSetting = useSettings((s) => s.set);
+  useEffect(() => setSetting('lastInstrumentRoute', '/studio/ukulele'), [setSetting]);
+  return (
+    <div>
+      <StudioHeader title="Ukulele" subtitle="Re-entrant G C E A by default. Chord shapes are generated for the selected tuning." />
+      <FrettedStudio
+        kind="ukulele"
+        instrumentId="ukulele"
+        presets={['ukulele', 'nylon-guitar']}
+        defaultTuning="ukulele-standard"
+        tuningGroups={['ukulele']}
+        fretOptions={[12, 15, 18]}
+        defaultFrets={12}
+        withChords
+        quickChords={['C', 'G', 'Am', 'F', 'D', 'Em', 'A', 'G7', 'C7', 'Dm']}
+      />
+    </div>
+  );
 }

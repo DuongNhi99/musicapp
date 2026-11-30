@@ -46,6 +46,14 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/audio\//],
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // web fonts: cache so typography works offline (falls back to system fonts otherwise)
+            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: { cacheName: 'musora-fonts', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
       },
       devOptions: { enabled: false },
     }),

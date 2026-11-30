@@ -1,5 +1,183 @@
-import { PageHeader } from '@/components/ui/display';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { User, Flame, Clock, BookOpen, Trophy, Settings as SettingsIcon } from 'lucide-react';
+import { useProgress } from '@/hooks/useProgress';
+import { useSettings } from '@/stores/settingsStore';
+import { db, localDay } from '@/services/storage/db';
+import { XP_RULES } from '@/services/practice/progress';
+import { COURSES } from '@/data/courses';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { PageHeader, ProgressBar, Stat, Badge } from '@/components/ui/display';
+import { ButtonLink } from '@/components/ui/Button';
+import { PageSkeleton } from '@/components/feedback/States';
+import { formatDuration, formatRelative } from '@/utils/format';
+import { BadgeTile } from '../dashboard/BadgeIcon';
+
+const WEEKS = 16;
 
 export default function ProfilePage() {
-  return <PageHeader title="Profile" subtitle="Coming together…" />;
+  const progress = useProgress();
+  const s = useSettings();
+  const unlocks = useLiveQuery(() => db.achievements.toArray(), []);
+  const lessons = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  const ear = useLiveQuery(() => db.earTraining.orderBy('createdAt').reverse().limit(5).toArray(), []);
+  const perDay = useLiveQuery(async () => {
+    const m = new Map<string, number>();
+    (await db.practiceSessions.toArray()).forEach((x) => m.set(x.day, (m.get(x.day) ?? 0) + x.seconds));
+    return m;
+  }, []);
+  const unlockDate = new Map(unlocks?.map((u) => [u.id, u.unlockedAt]));
+  const done = new Set(lessons?.filter((l) => l.status === 'completed').map((l) => l.lessonId));
+
+  // calendar: WEEKS columns × 7 rows, ending this week
+  const cells = useMemo(() => {
+    const today = new Date();
+    const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (6 - today.getDay()));
+    return Array.from({ length: WEEKS * 7 }, (_, i) => {
+      const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (WEEKS * 7 - 1 - i));
+      const day = localDay(d.getTime());
+      return { day, future: d > today, seconds: perDay?.get(day) ?? 0, date: d };
+    });
+  }, [perDay]);
+
+  if (!progress) return <PageSkeleton />;
+  const goal = progress.goalSeconds;
+  const level = (sec: number) => (sec === 0 ? 0 : sec < goal * 0.34 ? 1 : sec < goal * 0.67 ? 2 : sec < goal ? 3 : 4);
+
+  return (
+    <div>
+      <PageHeader
+        title={s.displayName || 'Your profile'}
+        subtitle={`${s.skillLevel} · focus: ${s.focusInstrument} · all data stays on this device`}
+        icon={<User className="h-5 w-5" />}
+        actions={
+          <ButtonLink to="/settings" icon={<SettingsIcon className="h-4 w-4" />}>
+            Settings
+          </ButtonLink>
+        }
+      />
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Stat label="Level" value={progress.level} hint={`${progress.xp} XP total`} icon={<Trophy className="h-3.5 w-3.5" />} />
+        <Stat label="Streak" value={`${progress.streak} d`} hint={`best ${progress.bestStreak} d`} icon={<Flame className="h-3.5 w-3.5" />} />
+        <Stat label="Practice" value={formatDuration(progress.totalSeconds)} hint={`${formatDuration(progress.weekSeconds)} this week`} icon={<Clock className="h-3.5 w-3.5" />} />
+        <Stat label="Lessons" value={progress.lessonsCompleted} hint="completed" icon={<BookOpen className="h-3.5 w-3.5" />} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Card>
+            <CardHeader title="Practice calendar" subtitle={`Last ${WEEKS} weeks · darker = closer to your ${Math.round(goal / 60)}-minute goal`} />
+            <CardBody>
+              <div className="scroll-x">
+                <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, 14px)` }} role="img" aria-label={`Practice calendar: ${progress.activeDays.size} active days`}>
+                  {cells.map((c) => (
+                    <div
+                      key={c.day}
+                      title={`${c.date.toLocaleDateString()}: ${c.seconds ? formatDuration(c.seconds) : 'no practice'}`}
+                      className="h-[14px] w-[14px] rounded-[3px]"
+                      style={{ background: c.future ? 'transparent' : level(c.seconds) === 0 ? 'var(--c-elevated-2)' : 'var(--c-amber)', opacity: c.future ? 0 : [1, 0.3, 0.5, 0.75, 1][level(c.seconds)] }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="mt-2 flex items-center gap-1 text-[10px] text-subtle" aria-hidden>
+                Less
+                {[0, 1, 2, 3, 4].map((l) => (
+                  <span key={l} className="h-3 w-3 rounded-[3px]" style={{ background: l === 0 ? 'var(--c-elevated-2)' : 'var(--c-amber)', opacity: [1, 0.3, 0.5, 0.75, 1][l] }} />
+                ))}
+                More
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Course progress" />
+            <CardBody className="space-y-3">
+              {COURSES.map((c) => {
+                const n = c.lessons.filter((l) => done.has(l.id)).length;
+                return (
+                  <Link key={c.id} to={`/learn/${c.id}`} className="block rounded-lg p-1 hover:bg-elevated">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                      <span className="truncate font-semibold">{c.title}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted">
+                        {n}/{c.lessons.length}
+                      </span>
+                    </div>
+                    <ProgressBar value={n} max={c.lessons.length} tone={n === c.lessons.length ? 'green' : 'amber'} size="sm" label={`${c.title} progress`} />
+                  </Link>
+                );
+              })}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Time by activity" />
+            <CardBody>
+              {progress.byActivity.length === 0 ? (
+                <p className="text-sm text-muted">No practice logged yet.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {progress.byActivity.map((a) => (
+                    <li key={a.activity}>
+                      <div className="mb-1 flex justify-between text-sm">
+                        <span className="capitalize">{a.activity.replace('-', ' ')}</span>
+                        <span className="font-mono text-xs text-muted">{formatDuration(a.seconds)}</span>
+                      </div>
+                      <ProgressBar value={a.seconds} max={progress.byActivity[0].seconds} size="sm" label={a.activity} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardBody>
+          </Card>
+        </div>
+
+        <div className="space-y-4">
+          <Card>
+            <CardHeader title="Achievements" subtitle={`${progress.badges.filter((b) => b.unlocked).length} of ${progress.badges.length}`} />
+            <CardBody className="space-y-2">
+              {progress.badges.map((b) => (
+                <div key={b.id}>
+                  <BadgeTile badge={b} />
+                  {b.unlocked && unlockDate.get(b.id) && <p className="mt-0.5 pl-12 text-[10px] text-subtle">Unlocked {formatRelative(unlockDate.get(b.id)!)}</p>}
+                </div>
+              ))}
+            </CardBody>
+          </Card>
+          <Card>
+            <CardHeader title="How XP works" />
+            <CardBody>
+              <ul className="space-y-1 text-sm text-muted">
+                <li>+{XP_RULES.perPracticeMinute} XP per minute of active practice</li>
+                <li>+{XP_RULES.perLesson} XP per completed lesson</li>
+                <li>+{XP_RULES.perEarCorrect} XP per correct ear-training answer</li>
+                <li>+{XP_RULES.perRhythmPass} XP per rhythm exercise at ≥ 80%</li>
+                <li>+{XP_RULES.perGoalDay} XP for each day you hit your goal</li>
+              </ul>
+            </CardBody>
+          </Card>
+          {!!ear?.length && (
+            <Card>
+              <CardHeader title="Recent ear training" />
+              <CardBody>
+                <ul className="space-y-1.5 text-sm">
+                  {ear.map((e) => (
+                    <li key={e.id} className="flex justify-between gap-2">
+                      <span className="capitalize">
+                        {e.mode} <Badge>{e.difficulty}</Badge>
+                      </span>
+                      <span className="font-mono text-xs text-muted">
+                        {e.correct}/{e.total} · {formatRelative(e.createdAt)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CardBody>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }

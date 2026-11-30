@@ -1,0 +1,92 @@
+import { Link } from 'react-router-dom';
+import { Heart, ListPlus, Pause, Play, Layers, Disc3 } from 'lucide-react';
+import { Badge } from '@/components/ui/display';
+import { IconButton } from '@/components/ui/Button';
+import type { BackingTrack } from '@/services/backing-tracks/types';
+import { formatKey, formatTime, formatTimeSignature } from '@/services/backing-tracks/timing';
+import { cn } from '@/utils/cn';
+import { useBackingTrackPlayer } from '../useBackingTrackPlayer';
+import { toggleFavorite } from '../useTrackLibrary';
+import { TrackCover } from './TrackCover';
+import { OfflineBadge } from './OfflineControls';
+
+export function StemsBadge({ track }: { track: BackingTrack }) {
+  return track.stems.length ? (
+    <Badge tone="amber" className="gap-1">
+      <Layers className="h-3 w-3" /> {track.stems.length} stems
+    </Badge>
+  ) : (
+    <Badge>
+      <Disc3 className="h-3 w-3" /> Full mix only
+    </Badge>
+  );
+}
+
+export function TrackCard({ track, favorite, onAddToPlaylist, reason, queue }: { track: BackingTrack; favorite: boolean; onAddToPlaylist: (t: BackingTrack) => void; reason?: string; queue?: string[] }) {
+  const currentId = useBackingTrackPlayer((s) => s.track?.id);
+  const isPlaying = useBackingTrackPlayer((s) => s.isPlaying);
+  const status = useBackingTrackPlayer((s) => s.status);
+  const open = useBackingTrackPlayer((s) => s.open);
+  const togglePlay = useBackingTrackPlayer((s) => s.togglePlay);
+  const isCurrent = currentId === track.id;
+  const playingThis = isCurrent && isPlaying;
+
+  return (
+    <article className={cn('card group flex flex-col overflow-hidden transition-colors', isCurrent && 'ring-1 ring-amber/50')}>
+      <div className="relative">
+        <Link to={`/backing-tracks/${track.id}`} aria-label={`${track.title} details`}>
+          <TrackCover track={track} rounded="rounded-none" className="w-full" label={false} />
+        </Link>
+        <button
+          type="button"
+          onClick={() => (isCurrent ? void togglePlay() : void open(track.id, { autoplay: true, queue }))}
+          aria-label={playingThis ? `Pause ${track.title}` : `Play ${track.title}`}
+          className="absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-amber text-[#1a1204] shadow-lg transition-transform hover:scale-105 active:scale-95"
+        >
+          {isCurrent && status === 'loading' ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#1a1204] border-t-transparent" /> : playingThis ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
+        </button>
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+          <OfflineBadge trackId={track.id} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <Link to={`/backing-tracks/${track.id}`} className="block truncate font-bold text-fg hover:text-amber">
+              {track.title}
+            </Link>
+            <p className="truncate text-xs text-muted">
+              {track.genre} · {track.mood}
+            </p>
+          </div>
+          <div className="-mr-1 -mt-1 flex shrink-0">
+            <IconButton size="sm" label={favorite ? 'Remove from favorites' : 'Add to favorites'} active={favorite} onClick={() => void toggleFavorite(track.id)}>
+              <Heart className={cn('h-4 w-4', favorite && 'fill-current')} />
+            </IconButton>
+            <IconButton size="sm" label="Add to playlist" onClick={() => onAddToPlaylist(track)}>
+              <ListPlus className="h-4 w-4" />
+            </IconButton>
+          </div>
+        </div>
+        <dl className="grid grid-cols-4 gap-1 text-center">
+          {[
+            ['Key', formatKey(track).replace(' major', '').replace(' minor', 'm')],
+            ['BPM', String(track.bpm)],
+            ['Time', formatTimeSignature(track)],
+            ['Len', formatTime(track.durationSec)],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-lg bg-elevated px-1 py-1.5">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-subtle">{k}</dt>
+              <dd className="font-mono text-xs font-semibold text-fg">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-auto flex flex-wrap items-center gap-1">
+          <StemsBadge track={track} />
+          <Badge tone={track.difficulty === 'Easy' ? 'green' : track.difficulty === 'Medium' ? 'blue' : 'red'}>{track.difficulty}</Badge>
+          {reason && <span className="truncate text-[11px] text-subtle">{reason}</span>}
+        </div>
+      </div>
+    </article>
+  );
+}

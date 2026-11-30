@@ -1,5 +1,485 @@
-import { PageHeader } from '@/components/ui/display';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FileMusic, Keyboard, ListMusic, ZoomIn, ZoomOut } from 'lucide-react';
+import { PageHeader, Badge, SampleTag } from '@/components/ui/display';
+import { Button, IconButton } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { ErrorState, LoadingBlock } from '@/components/feedback/States';
+import { toast } from '@/components/feedback/toast';
+import type { KeyTone } from '@/components/music/PianoKeyboard';
+import { useInstrument } from '@/hooks/useInstrument';
+import { useGlobalKeys } from '@/hooks/useKeyboard';
+import { usePracticeActivity } from '@/hooks/usePracticeActivity';
+import { useAudio } from '@/stores/audioStore';
+import type { InstrumentPresetId } from '@/services/audio/instruments/presets';
+import { MusicXmlError } from '@/services/notation/musicxml';
+import { trackKey, type PlaybackScore } from '@/services/notation/types';
+import { isBlackKey } from '@/utils/music/notes';
+import { SAMPLE_SCORES, type SampleScore } from './catalog';
+import { ImportError, loadFile, loadRecentImport, loadSample, type LoadedScore } from './loadScore';
+import { DEFAULT_PREFS, forgetImport, loadPrefs, loadRecent, rememberImport, savePrefs, type PracticeMode, type RecentImport, type SheetPrefs } from './prefs';
+import { applyMode, scoreTracks, type PlayerSettings } from './settings';
+import { useEngineStatus, usePlayhead, useSheetEngine } from './hooks';
+import { NotationView } from './components/NotationView';
+import { PianoRollView } from './components/PianoRollView';
+import { TransportBar } from './components/TransportBar';
+import { PracticePanel } from './components/PracticePanel';
+import { KeyboardPanel, SHEET_KEYS } from './components/KeyboardPanel';
+import { FretboardPanel } from './components/FretboardPanel';
+import { ScorePicker } from './components/ScorePicker';
+
+function defaultPresetFor(loaded: LoadedScore): InstrumentPresetId {
+  if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'guitar') return 'acoustic-guitar';
+  if (loaded.score.hasTab) return 'acoustic-guitar';
+  const prog = loaded.score.parts[0]?.program;
+  if (prog !== undefined && prog >= 24 && prog <= 31) return 'acoustic-guitar';
+  if (prog !== undefined && prog >= 32 && prog <= 39) return 'bass-guitar';
+  return 'grand-piano';
+}
+
+function initialSettings(p: SheetPrefs): PlayerSettings {
+  return {
+    mode: p.mode,
+    speed: p.mode === 'slow' ? 0.6 : p.speed,
+    tempoOverride: null,
+    transpose: 0,
+    countIn: p.countIn,
+    metronome: p.metronome,
+    follow: p.follow,
+    loopOn: p.mode === 'loop',
+    loop: { from: 0, to: 1 },
+    userTracks: [],
+    waitForNotes: p.mode === 'wait',
+  };
+}
+
+function errorMessage(e: unknown): string {
+  if (e instanceof ImportError || e instanceof MusicXmlError) return e.message;
+  if (e instanceof Error) return e.message;
+  return 'Something went wrong while opening the score.';
+}
+
+/** Keyboard range covering the score (C to C, at least three octaves). */
+function keyboardRange(score: PlaybackScore | undefined, transpose: number): [number, number] {
+  if (!score || !score.notes.length) return [48, 84];
+  let lo = Math.min(...score.notes.map((n) => n.midi)) + transpose;
+  let hi = Math.max(...score.notes.map((n) => n.midi)) + transpose;
+  lo = Math.max(21, Math.floor(Math.min(lo, 60 - 12) / 12) * 12);
+  hi = Math.min(108, Math.ceil((Math.max(hi, 72) + 1) / 12) * 12);
+  while (hi - lo < 36 && hi < 108) hi += 12;
+  while (isBlackKey(lo)) lo--;
+  while (isBlackKey(hi)) hi++;
+  return [lo, hi];
+}
 
 export default function SheetPlayerPage() {
-  return <PageHeader title="Sheet Player" subtitle="Coming together…" />;
+  usePracticeActivity('sheet');
+
+  const [prefs, setPrefs] = useState<SheetPrefs>(() => {
+    const p = loadPrefs();
+    if (p.zoom === DEFAULT_PREFS.zoom && typeof window !== 'undefined' && window.innerWidth < 640) p.zoom = 0.65;
+    return p;
+  });
+  const [loaded, setLoaded] = useState<LoadedScore | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [recent, setRecent] = useState<RecentImport[]>(loadRecent);
+  const [settings, setSettings] = useState<PlayerSettings>(() => initialSettings(prefs));
+  const [preset, setPreset] = useState<InstrumentPresetId>('grand-piano');
+  const [pressed, setPressed] = useState<ReadonlySet<number>>(() => new Set());
+  const [baseMidi, setBaseMidi] = useState(60);
+
+  const { instrument, loadState } = useInstrument(preset);
+  const score = loaded?.score ?? null;
+  const engine = useSheetEngine(score);
+  const status = useEngineStatus(engine);
+  const view = usePlayhead(engine);
+  const tracks = useMemo(() => (score ? scoreTracks(score) : []), [score]);
+  const measureCount = score?.measures.length ?? 0;
+
+  /* ---------------- loading ---------------- */
+
+  const loadSeq = useRef(0);
+  const open = useCallback(async (job: () => Promise<LoadedScore> | LoadedScore, after?: (l: LoadedScore) => void) => {
+    const seq = ++loadSeq.current;
+    setBusy(true);
+    setError(null);
+    try {
+      const l = await job();
+      if (seq !== loadSeq.current) return;
+      setRenderError(null);
+      setLoaded(l);
+      setPreset(defaultPresetFor(l));
+      setPickerOpen(false);
+      after?.(l);
+    } catch (e) {
+      if (seq !== loadSeq.current) return;
+      const msg = errorMessage(e);
+      toast.error('Could not open score', msg);
+      setError((prev) => (loaded ? prev : msg));
+    } finally {
+      if (seq === loadSeq.current) setBusy(false);
+    }
+  }, [loaded]);
+
+  const pickSample = useCallback(
+    (s: SampleScore) => {
+      void open(() => loadSample(s), () => setPrefs((p) => ({ ...p, lastSampleId: s.id })));
+    },
+    [open],
+  );
+
+  // first load: last used sample (or the first one)
+  const didInit = useRef(false);
+  useEffect(() => {
+    if (didInit.current) return;
+    didInit.current = true;
+    const s = SAMPLE_SCORES.find((x) => x.id === prefs.lastSampleId) ?? SAMPLE_SCORES[0];
+    pickSample(s);
+  }, [pickSample, prefs.lastSampleId]);
+
+  const importFile = useCallback(
+    (f: File) => {
+      void open(async () => {
+        const { loaded: l, raw } = await loadFile(f);
+        setRecent(rememberImport(f.name, raw.kind, raw.data));
+        return l;
+      });
+    },
+    [open],
+  );
+
+  // reset score-dependent settings when a new score arrives
+  useEffect(() => {
+    if (!score) return;
+    const n = score.measures.length;
+    const t = scoreTracks(score);
+    setSettings((s) => ({
+      ...s,
+      tempoOverride: null,
+      transpose: 0,
+      loop: { from: 0, to: Math.min(n - 1, 1) },
+      userTracks: s.waitForNotes ? t.map((x) => x.key) : [],
+    }));
+  }, [score]);
+
+  /* ---------------- engine wiring ---------------- */
+
+  useEffect(() => {
+    engine?.setInstrument(instrument);
+  }, [engine, instrument]);
+
+  useEffect(() => {
+    if (!engine) return;
+    engine.setOptions({
+      speed: settings.speed,
+      tempoOverride: settings.tempoOverride,
+      transpose: settings.transpose,
+      countInBars: settings.countIn,
+      metronome: settings.metronome,
+      loop: settings.loopOn ? settings.loop : null,
+      userTracks: new Set(settings.userTracks),
+      waitForNotes: settings.waitForNotes,
+    });
+  }, [engine, settings]);
+
+  // persist light preferences
+  useEffect(() => {
+    savePrefs({ ...prefs, mode: settings.mode, speed: settings.speed, countIn: settings.countIn, metronome: settings.metronome, follow: settings.follow });
+  }, [prefs, settings.mode, settings.speed, settings.countIn, settings.metronome, settings.follow]);
+
+  // end-of-score summary (wait mode gives an honest accuracy figure)
+  const lastEnded = useRef<number | null>(null);
+  useEffect(() => {
+    if (!status.endedAt || status.endedAt === lastEnded.current) return;
+    lastEnded.current = status.endedAt;
+    const st = status.stats;
+    if (settings.waitForNotes && st.prompts > 0) toast.success('Finished!', `${st.cleanHits}/${st.prompts} played right first time · ${st.wrongNotes} wrong notes`);
+    else toast.info('Finished', 'Playback reached the end of the score.');
+  }, [status.endedAt, status.stats, settings.waitForNotes]);
+
+  /* ---------------- actions ---------------- */
+
+  const patch = useCallback((p: Partial<PlayerSettings>) => setSettings((s) => ({ ...s, ...p })), []);
+
+  const onMode = useCallback(
+    (mode: PracticeMode) => {
+      setSettings((s) => ({ ...s, ...applyMode(mode, s, { currentMeasure: view.measureIndex, measureCount: Math.max(1, measureCount), tracks }) }));
+      if (mode === 'wait') setPrefs((p) => ({ ...p, showKeyboard: true }));
+    },
+    [view.measureIndex, measureCount, tracks],
+  );
+
+  const togglePlay = useCallback(async () => {
+    if (!engine) return;
+    const st = engine.status.state;
+    if (st === 'playing' || st === 'countin' || st === 'waiting') {
+      engine.pause();
+      return;
+    }
+    const ok = await useAudio.getState().ensureStarted();
+    if (!ok) {
+      toast.error('Audio is blocked', 'Tap anywhere on the page and try again.');
+      return;
+    }
+    void engine.play();
+  }, [engine]);
+
+  const toggleLoop = useCallback(() => {
+    setSettings((s) => {
+      if (s.loopOn) return { ...s, loopOn: false, mode: s.mode === 'loop' ? 'follow' : s.mode };
+      const valid = s.loop.to >= s.loop.from && s.loop.to < measureCount;
+      const from = view.measureIndex;
+      return { ...s, loopOn: true, loop: valid && s.loop.to > s.loop.from ? s.loop : { from, to: Math.min(measureCount - 1, from + 1) } };
+    });
+  }, [measureCount, view.measureIndex]);
+
+  const seekMeasure = useCallback((i: number) => engine?.seekMeasure(i), [engine]);
+
+  // live input (on-screen keyboard and computer keys)
+  const noteOn = useCallback(
+    (midi: number, velocity = 0.8) => {
+      void useAudio.getState().ensureStarted();
+      instrument?.noteOn(midi, velocity);
+      engine?.userNoteOn(midi);
+      setPressed((p) => new Set(p).add(midi));
+    },
+    [instrument, engine],
+  );
+  const noteOff = useCallback(
+    (midi: number) => {
+      instrument?.noteOff(midi);
+      setPressed((p) => {
+        const n = new Set(p);
+        n.delete(midi);
+        return n;
+      });
+    },
+    [instrument],
+  );
+
+  const heldKeys = useRef(new Map<string, number>());
+  useGlobalKeys({
+    onDown: (e) => {
+      const target = e.target as HTMLElement | null;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        void togglePlay();
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (target?.tagName === 'INPUT') return; // let focused sliders handle arrows
+        e.preventDefault();
+        engine?.stepMeasure(e.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === 'l') {
+        toggleLoop();
+        return;
+      }
+      if (k === 'z' || k === 'x') {
+        setBaseMidi((b) => Math.max(24, Math.min(96, b + (k === 'z' ? -12 : 12))));
+        return;
+      }
+      const off = SHEET_KEYS[k];
+      if (off === undefined || heldKeys.current.has(k)) return;
+      const midi = baseMidi + off;
+      heldKeys.current.set(k, midi);
+      noteOn(midi, 0.75);
+    },
+    onUp: (e) => {
+      const k = e.key.toLowerCase();
+      const midi = heldKeys.current.get(k);
+      if (midi === undefined) return;
+      heldKeys.current.delete(k);
+      noteOff(midi);
+    },
+  });
+
+  /* ---------------- derived view data ---------------- */
+
+  const userSet = useMemo(() => new Set(settings.userTracks), [settings.userTracks]);
+  const highlights = useMemo(() => {
+    const m = new Map<number, KeyTone>();
+    for (const n of view.sounding) m.set(n.midi + settings.transpose, userSet.has(trackKey(n)) ? 'green' : 'blue');
+    status.waitingFor?.forEach((midi) => m.set(midi, 'green'));
+    return m;
+  }, [view.sounding, settings.transpose, userSet, status.waitingFor]);
+  const [kbLo, kbHi] = useMemo(() => keyboardRange(score ?? undefined, settings.transpose), [score, settings.transpose]);
+  const focusMidi = status.waitingFor?.[0] ?? view.sounding[0]?.midi;
+
+  const effectiveBpm = engine ? engine.tempo.bpmAt(score?.measures[view.measureIndex]?.startBeat ?? 0) * engine.rate : 120;
+  const tabTuning = useMemo(() => score?.parts.flatMap((p) => p.staves).find((s) => s.tuning)?.tuning ?? [40, 45, 50, 55, 59, 64], [score]);
+  const currentChord = useMemo(() => {
+    if (!score?.chords.length || !engine) return null;
+    const m = score.measures[view.measureIndex];
+    if (!m) return null;
+    const beat = m.startBeat + (view.beat - 1) * (m.lengthBeats / Math.max(1, view.beatsInMeasure));
+    let c: string | null = null;
+    for (const ch of score.chords) {
+      if (ch.beat <= beat + 1e-6) c = ch.text;
+      else break;
+    }
+    return c;
+  }, [score, engine, view.measureIndex, view.beat, view.beatsInMeasure]);
+
+  const origin = loaded?.origin;
+  const showNotation = !!loaded?.xml && !renderError;
+  const zoom = prefs.zoom;
+  const setZoom = (z: number) => setPrefs((p) => ({ ...p, zoom: Math.round(Math.max(0.5, Math.min(1.5, z)) * 100) / 100 }));
+
+  return (
+    <div>
+      <PageHeader
+        title="Sheet Player"
+        icon={<FileMusic className="h-5 w-5" />}
+        subtitle="Read along, slow down, loop and play your part — with real audio-clock timing."
+        actions={
+          <Button icon={<ListMusic className="h-4 w-4" />} onClick={() => setPickerOpen(true)}>
+            Scores & import
+          </Button>
+        }
+      />
+
+      {!loaded && busy && <LoadingBlock label="Opening score…" />}
+      {!loaded && !busy && error && (
+        <ErrorState
+          title="Couldn't open a score"
+          description={error}
+          action={
+            <Button variant="primary" onClick={() => setPickerOpen(true)}>
+              Choose a score
+            </Button>
+          }
+        />
+      )}
+
+      {loaded && engine && score && (
+        <>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="flex min-w-0 flex-col gap-3">
+              {/* score header */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="truncate text-base font-bold text-fg sm:text-lg">{score.title}</h2>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                    {score.composer && <span className="truncate">{score.composer}</span>}
+                    {origin?.kind === 'sample' ? <SampleTag /> : <Badge tone="amber">Imported</Badge>}
+                    {origin?.kind === 'sample' && <Badge>{origin.sample.license}</Badge>}
+                    <Badge>{score.source === 'midi' ? 'MIDI' : 'MusicXML'}</Badge>
+                    {score.measures[0] && (
+                      <Badge>
+                        <span className="font-mono">
+                          {score.measures[view.measureIndex]?.timeSig.join('/') ?? score.measures[0].timeSig.join('/')}
+                        </span>
+                      </Badge>
+                    )}
+                    {currentChord && (
+                      <Badge tone="blue">
+                        Chord <span className="font-mono">{currentChord}</span>
+                      </Badge>
+                    )}
+                    {busy && <Badge tone="amber">Loading…</Badge>}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <IconButton label="Zoom out" size="sm" onClick={() => setZoom(zoom - 0.1)} disabled={zoom <= 0.5}>
+                    <ZoomOut className="h-4 w-4" />
+                  </IconButton>
+                  <span className="w-10 text-center font-mono text-xs tabular text-muted">{Math.round(zoom * 100)}%</span>
+                  <IconButton label="Zoom in" size="sm" onClick={() => setZoom(zoom + 0.1)} disabled={zoom >= 1.5}>
+                    <ZoomIn className="h-4 w-4" />
+                  </IconButton>
+                  <IconButton label={prefs.showKeyboard ? 'Hide keyboard' : 'Show keyboard'} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
+                    <Keyboard className="h-4 w-4" />
+                  </IconButton>
+                </div>
+              </div>
+
+              {score.warnings.length > 0 && (
+                <ul className="rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-xs text-muted">
+                  {score.warnings.map((w) => (
+                    <li key={w}>• {w}</li>
+                  ))}
+                </ul>
+              )}
+
+              {showNotation ? (
+                <NotationView
+                  xml={loaded.xml!}
+                  engine={engine}
+                  zoom={zoom}
+                  follow={settings.follow}
+                  loop={settings.loopOn ? settings.loop : null}
+                  onMeasureClick={seekMeasure}
+                  onRenderError={setRenderError}
+                  className="h-[52vh] min-h-[280px] lg:h-[calc(100dvh-24rem)] lg:min-h-[360px]"
+                />
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <p className="text-xs text-muted">
+                    <span className="font-semibold text-fg">Piano roll</span> —{' '}
+                    {renderError ? `the notation couldn't be drawn (${renderError}). Playback is unaffected.` : 'MIDI files contain no notation (no clefs, spelling or rhythm engraving), so notes are shown as bars over time.'}
+                  </p>
+                  <PianoRollView engine={engine} loop={settings.loopOn ? settings.loop : null} onMeasureClick={seekMeasure} zoom={zoom / 0.85} />
+                </div>
+              )}
+
+              {prefs.showKeyboard && (
+                <KeyboardPanel startMidi={kbLo} endMidi={kbHi} highlights={highlights} activeNotes={pressed} baseMidi={baseMidi} onNoteOn={noteOn} onNoteOff={noteOff} focusMidi={focusMidi} />
+              )}
+              {score.hasTab && <FretboardPanel tuning={tabTuning} sounding={view.sounding} transpose={settings.transpose} />}
+            </div>
+
+            <aside className="min-w-0">
+              <PracticePanel
+                settings={settings}
+                onChange={patch}
+                onMode={onMode}
+                measures={score.measures}
+                currentMeasure={view.measureIndex}
+                tracks={tracks}
+                originalBpm={engine.tempo.initialBpm}
+                effectiveBpm={effectiveBpm}
+                status={status}
+                onResetStats={() => engine.resetStats()}
+                preset={preset}
+                onPreset={setPreset}
+                loadState={loadState}
+              />
+            </aside>
+          </div>
+
+          <TransportBar
+            view={view}
+            measureCount={measureCount}
+            bpm={effectiveBpm}
+            loopOn={settings.loopOn}
+            metronome={settings.metronome}
+            onToggle={() => void togglePlay()}
+            onStop={() => engine.stop()}
+            onRestart={() => engine.seek(0)}
+            onStep={(d) => engine.stepMeasure(d)}
+            onSeekMeasure={seekMeasure}
+            onToggleLoop={toggleLoop}
+            onToggleMetronome={() => patch({ metronome: !settings.metronome })}
+          />
+        </>
+      )}
+
+      <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title="Scores & import" size="lg">
+        <ScorePicker
+          currentId={loaded?.id}
+          recent={recent}
+          busy={busy}
+          onPickSample={pickSample}
+          onImportFile={importFile}
+          onOpenRecent={(r) => void open(() => loadRecentImport(r))}
+          onForgetRecent={(id) => setRecent(forgetImport(id))}
+        />
+      </Modal>
+    </div>
+  );
 }

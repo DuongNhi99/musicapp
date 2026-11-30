@@ -22,7 +22,7 @@ export function ChordDiagram({
   const rows = 5;
   const gap = 20;
   const fretH = 24;
-  const padX = 22;
+  const padX = 30;
   const top = title ? 46 : 28;
   const width = padX * 2 + gap * (n - 1);
   const height = top + fretH * rows + (stringNames ? 22 : 8);

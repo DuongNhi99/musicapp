@@ -1,0 +1,44 @@
+import { beginnerGuitar } from './beginnerGuitar';
+import { beginnerPiano } from './beginnerPiano';
+import { theoryBasics, ukuleleStarter } from './shortCourses';
+import type { Course, Lesson } from './types';
+
+export * from './types';
+
+/** All Academy courses. Every course here is original sample content. */
+export const COURSES: Course[] = [beginnerGuitar, beginnerPiano, theoryBasics, ukuleleStarter];
+
+const BY_ID = new Map(COURSES.map((c) => [c.id, c]));
+
+export function getCourse(id: string): Course | undefined {
+  return BY_ID.get(id);
+}
+
+export function getLesson(courseId: string, lessonId: string): Lesson | undefined {
+  return getCourse(courseId)?.lessons.find((l) => l.id === lessonId);
+}
+
+export function lessonIndex(courseId: string, lessonId: string): number {
+  return getCourse(courseId)?.lessons.findIndex((l) => l.id === lessonId) ?? -1;
+}
+
+export function nextLesson(courseId: string, lessonId: string): Lesson | undefined {
+  const c = getCourse(courseId);
+  const i = lessonIndex(courseId, lessonId);
+  return c && i >= 0 ? c.lessons[i + 1] : undefined;
+}
+
+export function prevLesson(courseId: string, lessonId: string): Lesson | undefined {
+  const c = getCourse(courseId);
+  const i = lessonIndex(courseId, lessonId);
+  return c && i > 0 ? c.lessons[i - 1] : undefined;
+}
+
+export const INSTRUMENT_LABEL: Record<Course['instrument'], string> = {
+  guitar: 'Guitar',
+  piano: 'Piano',
+  theory: 'Theory',
+  ukulele: 'Ukulele',
+  bass: 'Bass',
+  drums: 'Drums',
+};

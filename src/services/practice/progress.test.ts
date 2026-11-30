@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { computeProgress, levelForXp, xpForLevel } from './progress';
+import type { PracticeSession } from '@/services/storage/db';
+
+const day = (offset: number) => {
+  const d = new Date(2026, 10, 30 + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const session = (offset: number, seconds: number): PracticeSession => ({ startedAt: 0, endedAt: 0, day: day(offset), seconds, activity: 'piano' });
+const NOW = new Date(2026, 10, 30, 12).getTime();
+
+describe('progress', () => {
+  it('counts streaks of consecutive active days', () => {
+    const p = computeProgress({ sessions: [session(0, 300), session(-1, 120), session(-2, 90), session(-4, 600)], lessons: [], ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0 }, NOW);
+    expect(p.streak).toBe(3);
+    expect(p.bestStreak).toBe(3);
+    expect(p.todaySeconds).toBe(300);
+    expect(p.goalMetToday).toBe(true);
+  });
+  it('keeps a streak alive if today has no practice yet', () => {
+    const p = computeProgress({ sessions: [session(-1, 120), session(-2, 90)], lessons: [], ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0 }, NOW);
+    expect(p.streak).toBe(2);
+  });
+  it('maps xp to levels', () => {
+    expect(xpForLevel(1)).toBe(0);
+    expect(xpForLevel(2)).toBe(100);
+    expect(levelForXp(99)).toBe(1);
+    expect(levelForXp(100)).toBe(2);
+    expect(levelForXp(650)).toBe(4);
+  });
+});

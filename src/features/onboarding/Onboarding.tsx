@@ -1,3 +1,136 @@
+import { useState } from 'react';
+import * as Tone from 'tone';
+import { useNavigate } from 'react-router-dom';
+import { Piano, Guitar, Drum, Mic, GraduationCap, Volume2, ArrowRight, Check } from 'lucide-react';
+import { useSettings, type FocusInstrument, type SkillLevel } from '@/stores/settingsStore';
+import { useAudio } from '@/stores/audioStore';
+import { audioEngine } from '@/services/audio/AudioEngine';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { Slider, TextInput } from '@/components/ui/controls';
+import { cn } from '@/utils/cn';
+
+const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }[] = [
+  { value: 'piano', label: 'Piano', icon: Piano },
+  { value: 'guitar', label: 'Guitar', icon: Guitar },
+  { value: 'bass', label: 'Bass', icon: Guitar },
+  { value: 'ukulele', label: 'Ukulele', icon: Guitar },
+  { value: 'drums', label: 'Drums', icon: Drum },
+  { value: 'voice', label: 'Voice', icon: Mic },
+];
+const LEVELS: SkillLevel[] = ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
+
+/** First-run setup: name, instrument, level, goal, and an audio check. */
 export function Onboarding() {
-  return null;
+  const done = useSettings((s) => s.onboardingDone);
+  const patch = useSettings((s) => s.patch);
+  const ensureStarted = useAudio((s) => s.ensureStarted);
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [focus, setFocus] = useState<FocusInstrument>('piano');
+  const [level, setLevel] = useState<SkillLevel>('Beginner');
+  const [goal, setGoal] = useState(15);
+  const [heard, setHeard] = useState(false);
+
+  if (done) return null;
+
+  const finish = (dest?: string) => {
+    patch({ displayName: name.trim(), focusInstrument: focus, skillLevel: level, dailyGoalMinutes: goal, onboardingDone: true, lastInstrumentRoute: focus === 'drums' ? '/studio/drums' : focus === 'voice' || focus === 'other' ? '/studio/piano' : `/studio/${focus}` });
+    if (dest) navigate(dest);
+  };
+
+  const testSound = async () => {
+    const ok = await ensureStarted();
+    if (!ok) return;
+    const synth = new Tone.PolySynth(Tone.Synth, { envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 0.6 }, volume: -12 }).connect(audioEngine.master);
+    const t = Tone.now();
+    ['C4', 'E4', 'G4', 'C5'].forEach((n, i) => synth.triggerAttackRelease(n, 0.3, t + i * 0.12));
+    window.setTimeout(() => synth.dispose(), 2000);
+    setHeard(true);
+  };
+
+  const steps = [
+    <div key="0" className="space-y-4">
+      <p className="text-sm text-muted">MUSORA is a practice studio that runs entirely in your browser: playable instruments, a tuner, metronome, sheet music, theory tools, backing tracks and starter courses. Your data stays on this device.</p>
+      <TextInput label="What should we call you? (optional)" value={name} onChange={setName} placeholder="Your name" />
+    </div>,
+    <div key="1" className="space-y-4">
+      <div>
+        <p className="mb-2 text-sm font-semibold">Main instrument</p>
+        <div className="grid grid-cols-3 gap-2">
+          {INSTRUMENTS.map((i) => (
+            <button key={i.value} type="button" onClick={() => setFocus(i.value)} aria-pressed={focus === i.value} className={cn('flex flex-col items-center gap-1 rounded-xl border p-3 text-sm font-semibold', focus === i.value ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
+              <i.icon className="h-5 w-5" />
+              {i.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-semibold">Experience</p>
+        <div className="flex flex-wrap gap-1.5">
+          {LEVELS.map((l) => (
+            <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className={cn('h-8 rounded-lg border px-3 text-xs font-bold', level === l ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>,
+    <div key="2" className="space-y-4">
+      <Slider label="Daily practice goal" value={goal} min={5} max={60} step={5} onChange={setGoal} format={(v) => `${v} min`} />
+      <p className="text-xs text-muted">Only active practice counts — time when you're actually playing notes, running the metronome, tuning or training. Leaving a page open doesn't.</p>
+      <div className="rounded-xl border border-line bg-elevated p-3">
+        <p className="text-sm font-semibold">Sound check</p>
+        <p className="mb-2 text-xs text-muted">Browsers block audio until you interact. Tap to enable and hear a short chord.</p>
+        <Button onClick={testSound} icon={heard ? <Check className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />} variant={heard ? 'blue' : 'secondary'}>
+          {heard ? 'Audio enabled' : 'Play test sound'}
+        </Button>
+      </div>
+    </div>,
+  ];
+
+  const titles = ['Welcome to MUSORA', 'What do you play?', 'Set your daily goal'];
+  const last = step === steps.length - 1;
+
+  return (
+    <Modal
+      open
+      onClose={() => finish()}
+      title={titles[step]}
+      footer={
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex gap-1" aria-label={`Step ${step + 1} of ${steps.length}`}>
+            {steps.map((_, i) => (
+              <span key={i} className={cn('h-1.5 w-6 rounded-full', i <= step ? 'bg-amber' : 'bg-elevated-2')} />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {step > 0 && (
+              <Button variant="ghost" onClick={() => setStep(step - 1)}>
+                Back
+              </Button>
+            )}
+            {last ? (
+              <>
+                <Button onClick={() => finish('/learn')} icon={<GraduationCap className="h-4 w-4" />}>
+                  Browse courses
+                </Button>
+                <Button variant="primary" onClick={() => finish(focus === 'voice' || focus === 'other' ? '/tuner' : focus === 'drums' ? '/studio/drums' : `/studio/${focus}`)}>
+                  Start playing
+                </Button>
+              </>
+            ) : (
+              <Button variant="primary" icon={<ArrowRight className="h-4 w-4" />} onClick={() => setStep(step + 1)}>
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
+      }
+    >
+      {steps[step]}
+    </Modal>
+  );
 }
