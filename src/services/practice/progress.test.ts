@@ -21,6 +21,14 @@ describe('progress', () => {
     const p = computeProgress({ sessions: [session(-1, 120), session(-2, 90)], lessons: [], ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0 }, NOW);
     expect(p.streak).toBe(2);
   });
+  it('awards XP for passed lesson exercises', () => {
+    const ex = (best: number) => ({ kind: 'follow-notes' as const, best, last: best, attempts: 1, updatedAt: 0 });
+    const p = computeProgress(
+      { sessions: [], lessons: [{ lessonId: 'a', courseId: 'c', status: 'started', updatedAt: 0, exercises: { '1': ex(0.9), '2': ex(0.5) } }], ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0 },
+      NOW,
+    );
+    expect(p.xp).toBe(5);
+  });
   it('maps xp to levels', () => {
     expect(xpForLevel(1)).toBe(0);
     expect(xpForLevel(2)).toBe(100);

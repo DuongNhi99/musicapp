@@ -9,6 +9,7 @@ import { localDay } from '@/services/storage/db';
 export const XP_RULES = {
   perPracticeMinute: 2,
   perLesson: 50,
+  perExercisePass: 5, // lesson exercise with best score ≥ 80%
   perEarCorrect: 2,
   perRhythmPass: 10, // attempt with ≥ 80% accuracy
   perGoalDay: 20,
@@ -122,8 +123,9 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const lessonsCompleted = input.lessons.filter((l) => l.status === 'completed').length;
   const earCorrect = input.ear.reduce((a, r) => a + r.correct, 0);
   const rhythmPasses = input.rhythm.filter((r) => r.accuracy >= 0.8).length;
+  const exercisePasses = input.lessons.reduce((a, l) => a + Object.values(l.exercises ?? {}).filter((e) => e.best >= 0.8).length, 0);
 
-  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + goalDays * XP_RULES.perGoalDay;
+  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay;
   const level = levelForXp(xp);
 
   const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'synth'].includes(s.activity)).map((s) => s.activity));

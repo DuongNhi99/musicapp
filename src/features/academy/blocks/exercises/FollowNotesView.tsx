@@ -19,7 +19,7 @@ import { Feedback, LoadBadge, ProgressDots, StopwatchBadge, useStopwatch } from 
  * string/fret that produces it) advances. Wrong notes are counted as misses.
  * Challenge mode hides the highlight and shows only the note name, timed.
  */
-export function FollowNotesView({ block, challenge = false }: { block: FollowNotesBlock; challenge?: boolean }) {
+export function FollowNotesView({ block, challenge = false, onResult }: { block: FollowNotesBlock; challenge?: boolean; onResult?: (r: { score: number; seconds?: number }) => void }) {
   const { instrument, loadState } = useBankInstrument(block.preset);
   const player = useSequencePlayer();
   const preferFlats = useSettings((s) => s.preferFlats);
@@ -50,7 +50,10 @@ export function FollowNotesView({ block, challenge = false }: { block: FollowNot
     if (midi === targets[i].midi) {
       setFlash({ midi, ok: true, key });
       setIndex(i + 1);
-      if (i + 1 >= targets.length) sw.stop();
+      if (i + 1 >= targets.length) {
+        sw.stop();
+        onResult?.({ score: targets.length / (targets.length + misses), seconds: sw.elapsed });
+      }
     } else {
       setFlash({ midi, ok: false, key });
       setMisses((m) => m + 1);

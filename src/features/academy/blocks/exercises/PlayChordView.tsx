@@ -22,7 +22,7 @@ import { Feedback, LoadBadge, StopwatchBadge, useStopwatch } from './ExerciseBit
  * again to mute; checked with checkFrettedChord (chord tones only, all tones
  * present, root in the bass). Correct input is detected automatically.
  */
-export function PlayChordView({ block, challenge = false }: { block: PlayChordBlock; challenge?: boolean }) {
+export function PlayChordView({ block, challenge = false, onResult }: { block: PlayChordBlock; challenge?: boolean; onResult?: (r: { score: number; seconds?: number }) => void }) {
   const { instrument, loadState } = useBankInstrument(block.preset);
   const chord = useMemo(() => parseChordSymbol(block.chord), [block.chord]);
   const fretted = block.surface !== 'piano';
@@ -46,6 +46,8 @@ export function PlayChordView({ block, challenge = false }: { block: PlayChordBl
       setSolved(true);
       setResult(r);
       sw.stop();
+      // detected automatically: score drops with each failed manual check
+      onResult?.({ score: 1 / (1 + checks), seconds: sw.elapsed });
     } else if (!r.ok && result) setResult(null);
   };
 
@@ -73,6 +75,7 @@ export function PlayChordView({ block, challenge = false }: { block: PlayChordBl
     if (r.ok) {
       setSolved(true);
       sw.stop();
+      onResult?.({ score: 1 / (1 + checks), seconds: sw.elapsed });
     }
   };
 

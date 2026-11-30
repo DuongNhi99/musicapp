@@ -27,12 +27,28 @@ export interface PracticeSession {
   activity: ActivityKind;
 }
 
+export interface ExerciseRecord {
+  kind: 'listen-repeat' | 'follow-notes' | 'play-chord';
+  /** best measured score 0..1 */
+  best: number;
+  /** most recent score 0..1 */
+  last: number;
+  /** best score achieved in Challenge mode (no hints) */
+  challengeBest?: number;
+  attempts: number;
+  /** fastest completion in seconds (stopwatch) */
+  bestSeconds?: number;
+  updatedAt: number;
+}
+
 export interface LessonProgress {
   lessonId: string;
   courseId: string;
   status: 'started' | 'completed';
-  /** quiz/exercise score 0..1 when measured */
+  /** quiz (assessment) score 0..1 when measured */
   score?: number;
+  /** interactive exercise results keyed by block index within the lesson (non-indexed field) */
+  exercises?: Record<string, ExerciseRecord>;
   completedAt?: number;
   updatedAt: number;
 }

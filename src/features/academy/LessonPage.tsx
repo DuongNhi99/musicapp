@@ -11,7 +11,7 @@ import { blocksForMode, getCourse, getLesson, lessonIndex, nextLesson, prevLesso
 import { InstrumentBankProvider } from './audio/InstrumentBank';
 import { BlockRenderer } from './blocks/BlockRenderer';
 import type { QuizResult } from './blocks/QuizView';
-import { markLessonComplete, markLessonIncomplete, markLessonOpened, saveAssessment } from './progressActions';
+import { markLessonComplete, markLessonIncomplete, markLessonOpened, saveAssessment, saveExerciseResult, type ExerciseResult } from './progressActions';
 import { useCourseProgress } from './useCourseProgress';
 import { MODE_META } from './academyUi';
 
@@ -83,6 +83,15 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
     [course.id, lesson.id],
   );
 
+  const onExerciseResult = useCallback(
+    (key: string) => (r: ExerciseResult) => {
+      saveExerciseResult(course.id, lesson.id, key, r)
+        .then(() => toast.success(`Exercise complete — ${Math.round(r.score * 100)}%`, r.challenge ? 'Challenge result saved.' : 'Result saved to your progress.'))
+        .catch(() => toast.error('Could not save your result'));
+    },
+    [course.id, lesson.id],
+  );
+
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted">
@@ -149,7 +158,15 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
 
       <div role="tabpanel" aria-label={MODE_META[mode].label} className="space-y-5">
         {blocks.map((b, i) => (
-          <BlockRenderer key={`${mode}-${i}`} block={b} challenge={mode === 'challenge'} onQuizResult={onQuizResult} bestScore={row?.score} />
+          <BlockRenderer
+            key={`${mode}-${i}`}
+            block={b}
+            challenge={mode === 'challenge'}
+            onQuizResult={onQuizResult}
+            bestScore={row?.score}
+            record={row?.exercises?.[exerciseKey(lesson, b, i)]}
+            onExerciseResult={onExerciseResult(exerciseKey(lesson, b, i))}
+          />
         ))}
       </div>
 
@@ -189,4 +206,10 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
       </footer>
     </div>
   );
+}
+
+/** Stable key for an exercise block: its index in the full lesson (modes only filter, preserving identity). */
+function exerciseKey(lesson: Lesson, block: Lesson['blocks'][number], fallback: number): string {
+  const idx = lesson.blocks.indexOf(block);
+  return idx >= 0 ? String(idx) : `${block.type}-${fallback}`;
 }

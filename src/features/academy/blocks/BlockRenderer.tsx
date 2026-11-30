@@ -1,4 +1,6 @@
 import type { LessonBlock } from '@/data/courses';
+import type { ExerciseRecord } from '@/services/storage/db';
+import type { ExerciseResult } from '../progressActions';
 import { AudioExampleView } from './AudioExampleView';
 import { QuizView, type QuizResult } from './QuizView';
 import { CalloutView, ChordDiagramView, FretboardDiagramView, ListView, PianoDiagramView, TextView, VideoPlaceholderView } from './StaticBlocks';
@@ -12,12 +14,31 @@ export function BlockRenderer({
   challenge,
   onQuizResult,
   bestScore,
+  record,
+  onExerciseResult,
 }: {
   block: LessonBlock;
   challenge?: boolean;
   onQuizResult?: (r: QuizResult) => void;
   bestScore?: number;
+  /** previous results for this exercise block */
+  record?: ExerciseRecord;
+  onExerciseResult?: (r: ExerciseResult) => void;
 }) {
+  const report = (kind: ExerciseResult['kind']) => (r: { score: number; seconds?: number }) => onExerciseResult?.({ kind, score: r.score, seconds: r.seconds, challenge: !!challenge });
+  const withRecord = (view: React.ReactNode) => (
+    <div>
+      {view}
+      {record && (
+        <p className="mt-1.5 px-1 text-xs text-muted">
+          Your best: <span className="font-mono font-semibold text-fg">{Math.round(record.best * 100)}%</span>
+          {record.challengeBest !== undefined && <> · challenge <span className="font-mono">{Math.round(record.challengeBest * 100)}%</span></>}
+          {record.bestSeconds !== undefined && <> · fastest <span className="font-mono">{record.bestSeconds.toFixed(1)}s</span></>}
+          {' '}· {record.attempts} {record.attempts === 1 ? 'completion' : 'completions'}
+        </p>
+      )}
+    </div>
+  );
   switch (block.type) {
     case 'text':
       return <TextView block={block} />;
@@ -40,11 +61,11 @@ export function BlockRenderer({
     case 'audio':
       return <AudioExampleView block={block} />;
     case 'listen-repeat':
-      return <ListenRepeatView block={block} challenge={challenge} />;
+      return withRecord(<ListenRepeatView block={block} challenge={challenge} onResult={report('listen-repeat')} />);
     case 'follow-notes':
-      return <FollowNotesView block={block} challenge={challenge} />;
+      return withRecord(<FollowNotesView block={block} challenge={challenge} onResult={report('follow-notes')} />);
     case 'play-chord':
-      return <PlayChordView block={block} challenge={challenge} />;
+      return withRecord(<PlayChordView block={block} challenge={challenge} onResult={report('play-chord')} />);
     case 'quiz':
       return <QuizView block={block} onResult={onQuizResult} bestScore={bestScore} />;
   }

@@ -29,7 +29,7 @@ const INITIAL: RunState = { heard: false, matched: 0, attempts: 0, failed: null,
  * note is compared (exact pitch) with the phrase in order — a wrong note ends
  * the attempt and the next note starts a new one from the beginning.
  */
-export function ListenRepeatView({ block, challenge = false }: { block: ListenRepeatBlock; challenge?: boolean }) {
+export function ListenRepeatView({ block, challenge = false, onResult }: { block: ListenRepeatBlock; challenge?: boolean; onResult?: (r: { score: number; seconds?: number }) => void }) {
   const { instrument, loadState } = useBankInstrument(block.preset);
   const player = useSequencePlayer();
   const preferFlats = useSettings((s) => s.preferFlats);
@@ -59,7 +59,10 @@ export function ListenRepeatView({ block, challenge = false }: { block: ListenRe
     if (midi === phrase[matched]) {
       matched += 1;
       const done = matched === phrase.length;
-      if (done) sw.stop();
+      if (done) {
+        sw.stop();
+        onResult?.({ score: 1 / Math.max(1, attempts), seconds: sw.elapsed });
+      }
       setRun({ heard: true, matched, attempts, failed: null, done });
     } else {
       setRun({ heard: true, matched: 0, attempts, failed: { at: matched, played: midi }, done: false });

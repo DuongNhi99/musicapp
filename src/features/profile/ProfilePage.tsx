@@ -151,6 +151,7 @@ export default function ProfilePage() {
               <ul className="space-y-1 text-sm text-muted">
                 <li>+{XP_RULES.perPracticeMinute} XP per minute of active practice</li>
                 <li>+{XP_RULES.perLesson} XP per completed lesson</li>
+                <li>+{XP_RULES.perExercisePass} XP per lesson exercise passed at ≥ 80%</li>
                 <li>+{XP_RULES.perEarCorrect} XP per correct ear-training answer</li>
                 <li>+{XP_RULES.perRhythmPass} XP per rhythm exercise at ≥ 80%</li>
                 <li>+{XP_RULES.perGoalDay} XP for each day you hit your goal</li>
