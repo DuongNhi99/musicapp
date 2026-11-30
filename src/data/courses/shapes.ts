@@ -4,16 +4,18 @@ import { nameToMidi, pitchClass } from '@/utils/music/notes';
 import { TUNING_BY_ID, tuningMidi } from '@/utils/music/tunings';
 import type { AudioEvent } from './types';
 
-export type FrettedSurface = 'guitar' | 'ukulele';
+export type FrettedSurface = 'guitar' | 'ukulele' | 'bass';
 
 export const SURFACE_TUNING: Record<FrettedSurface, number[]> = {
   guitar: tuningMidi(TUNING_BY_ID['guitar-standard']),
   ukulele: tuningMidi(TUNING_BY_ID['ukulele-standard']),
+  bass: tuningMidi(TUNING_BY_ID['bass-standard']),
 };
 
 export const SURFACE_STRING_NAMES: Record<FrettedSurface, string[]> = {
   guitar: ['E', 'A', 'D', 'G', 'B', 'E'],
   ukulele: ['G', 'C', 'E', 'A'],
+  bass: ['E', 'A', 'D', 'G'],
 };
 
 /**
@@ -22,6 +24,7 @@ export const SURFACE_STRING_NAMES: Record<FrettedSurface, string[]> = {
  * otherwise we fall back to its best-scored voicing.
  */
 const PREFERRED: Record<FrettedSurface, Record<string, string>> = {
+  bass: {},
   guitar: {
     Em: '0-2-2-0-0-0',
     Am: 'x-0-2-2-1-0',

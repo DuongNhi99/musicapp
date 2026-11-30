@@ -28,7 +28,7 @@ export interface PracticeSession {
 }
 
 export interface ExerciseRecord {
-  kind: 'listen-repeat' | 'follow-notes' | 'play-chord';
+  kind: 'listen-repeat' | 'follow-notes' | 'play-chord' | 'rhythm-tap';
   /** best measured score 0..1 */
   best: number;
   /** most recent score 0..1 */

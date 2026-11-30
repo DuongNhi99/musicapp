@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chordPitchClasses, parseChordSymbol } from '@/utils/music/chords';
 import { pitchClassOfMidi } from '@/utils/music/notes';
-import { COURSES, getCourse, getLesson, nextLesson, prevLesson, blocksForMode, deriveModes, COURSE_LEVELS, type LessonBlock } from './index';
+import { COURSES, getCourse, getLesson, nextLesson, prevLesson, blocksForMode, deriveModes, COURSE_LEVELS, isExerciseBlock, type LessonBlock } from './index';
 import { SURFACE_TUNING, fretChord, isPreferredShape, voicingMidi, strumEvents } from './shapes';
 
 const allBlocks = () => COURSES.flatMap((c) => c.lessons.flatMap((l) => l.blocks.map((b) => ({ c, l, b }))));
@@ -134,5 +134,38 @@ describe('chord shapes', () => {
     expect(ev[0].beat).toBe(0);
     expect(ev[6].beat).toBe(4);
     expect(ev[6].label).toBe('C');
+  });
+});
+
+
+describe('exercise data is musically consistent', () => {
+  const blocks = COURSES.flatMap((c) => c.lessons.flatMap((l) => l.blocks.map((b) => ({ c: c.id, l: l.id, b }))));
+  it('fretted follow-notes targets match their string/fret pitch', () => {
+    for (const { l, b } of blocks) {
+      if (b.type !== 'follow-notes' || b.surface === 'piano') continue;
+      for (const t of b.targets) {
+        if (t.string === undefined || t.fret === undefined) continue;
+        expect(SURFACE_TUNING[b.surface][t.string] + t.fret, `${l}: ${b.title}`).toBe(t.midi);
+      }
+    }
+  });
+  it('rhythm-tap onsets lie inside one 4/4 bar and are increasing', () => {
+    for (const { l, b } of blocks) {
+      if (b.type !== 'rhythm-tap') continue;
+      expect(b.onsets.every((o, i) => o >= 0 && o < 4 && (i === 0 || o > b.onsets[i - 1])), `${l}: ${b.title}`).toBe(true);
+    }
+  });
+  it('drum-groove rows have one character per step', () => {
+    for (const { l, b } of blocks) {
+      if (b.type !== 'drum-groove') continue;
+      for (const row of Object.values(b.rows)) expect(row!.length, `${l}: ${b.title}`).toBe(b.steps);
+    }
+  });
+  it('bass and drums courses exist with exercises', () => {
+    for (const inst of ['bass', 'drums']) {
+      const c = COURSES.find((x) => x.instrument === inst)!;
+      expect(c).toBeTruthy();
+      expect(c.lessons.some((l) => l.blocks.some(isExerciseBlock))).toBe(true);
+    }
   });
 });

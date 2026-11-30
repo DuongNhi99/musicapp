@@ -144,7 +144,7 @@ export function PianoDiagramView({ block }: { block: PianoDiagramBlock }) {
 }
 
 export function FretboardDiagramView({ block }: { block: FretboardDiagramBlock }) {
-  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'acoustic-guitar' : 'ukulele');
+  const { instrument } = useBankInstrument(block.instrument === 'guitar' ? 'acoustic-guitar' : block.instrument === 'bass' ? 'bass-guitar' : 'ukulele');
   const marks = useMemo(() => {
     const m = new Map<string, FretMark>();
     block.marks.forEach((x) => m.set(posKey(x.string, x.fret), { tone: x.tone ?? 'amber', label: x.label }));

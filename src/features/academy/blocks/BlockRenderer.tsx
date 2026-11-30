@@ -8,6 +8,8 @@ import { StaffBlockView, TabView } from './TabView';
 import { FollowNotesView } from './exercises/FollowNotesView';
 import { ListenRepeatView } from './exercises/ListenRepeatView';
 import { PlayChordView } from './exercises/PlayChordView';
+import { RhythmTapView } from './exercises/RhythmTapView';
+import { DrumGrooveView } from './DrumGrooveView';
 
 export function BlockRenderer({
   block,
@@ -66,6 +68,10 @@ export function BlockRenderer({
       return withRecord(<FollowNotesView block={block} challenge={challenge} onResult={report('follow-notes')} />);
     case 'play-chord':
       return withRecord(<PlayChordView block={block} challenge={challenge} onResult={report('play-chord')} />);
+    case 'drum-groove':
+      return <DrumGrooveView block={block} />;
+    case 'rhythm-tap':
+      return withRecord(<RhythmTapView block={block} challenge={challenge} onResult={report('rhythm-tap')} />);
     case 'quiz':
       return <QuizView block={block} onResult={onQuizResult} bestScore={bestScore} />;
   }

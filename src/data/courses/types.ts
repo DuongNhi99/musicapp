@@ -1,4 +1,5 @@
 import type { InstrumentPresetId } from '@/services/audio/instruments/presets';
+import type { DrumVoiceId } from '@/services/audio/instruments/DrumKit';
 
 /**
  * Course content model for the Academy. All lesson content is data: the lesson
@@ -25,7 +26,7 @@ export type LearningMode = 'watch' | 'listen-repeat' | 'practice' | 'follow-note
 export const LEARNING_MODES: LearningMode[] = ['watch', 'listen-repeat', 'practice', 'follow-notes', 'challenge', 'assessment'];
 
 /** Instrument surface an exercise is played on. */
-export type ExerciseSurface = 'piano' | 'guitar' | 'ukulele';
+export type ExerciseSurface = 'piano' | 'guitar' | 'ukulele' | 'bass';
 
 /* ---------------- blocks ---------------- */
 
@@ -87,7 +88,7 @@ export interface FretMarkSpec {
 export interface FretboardDiagramBlock {
   type: 'fretboard-diagram';
   title?: string;
-  instrument: 'guitar' | 'ukulele';
+  instrument: 'guitar' | 'ukulele' | 'bass';
   frets: number;
   marks: FretMarkSpec[];
   noteLabels?: 'none' | 'marked' | 'all';
@@ -107,7 +108,7 @@ export interface TabNote {
 export interface TabBlock {
   type: 'tab';
   title?: string;
-  instrument: 'guitar' | 'ukulele';
+  instrument: 'guitar' | 'ukulele' | 'bass';
   notes: TabNote[];
   bpm: number;
   caption?: string;
@@ -208,6 +209,35 @@ export interface PlayChordBlock {
   frets?: number;
 }
 
+/** A looping drum pattern played on the synthesized kit (step grid). */
+export interface DrumGrooveBlock {
+  type: 'drum-groove';
+  title: string;
+  description?: string;
+  bpm: number;
+  steps: 8 | 16;
+  /** per voice: 'X' accent, 'x' normal hit, '.' rest — one character per step */
+  rows: Partial<Record<DrumVoiceId, string>>;
+  swing?: number;
+  mode?: LearningMode;
+}
+
+/** Tap a rhythm in time; scored against the audio clock (latency-compensated). */
+export interface RhythmTapBlock {
+  type: 'rhythm-tap';
+  title: string;
+  instructions?: string;
+  bpm: number;
+  /** onsets within one 4/4 bar, in beats (0 ≤ x < 4) */
+  onsets: number[];
+  /** bars to play after the 1-bar count-in (default 2) */
+  bars?: number;
+  /** hit window in ms (default 100) */
+  windowMs?: number;
+  /** drum sound for the demo and tap feedback (default snare) */
+  voice?: DrumVoiceId;
+}
+
 export interface QuizQuestion {
   prompt: string;
   options: string[];
@@ -242,6 +272,8 @@ export type LessonBlock =
   | ListenRepeatBlock
   | FollowNotesBlock
   | PlayChordBlock
+  | DrumGrooveBlock
+  | RhythmTapBlock
   | QuizBlock;
 
 export type LessonBlockType = LessonBlock['type'];
@@ -271,9 +303,9 @@ export interface Course {
 
 /* ---------------- mode helpers ---------------- */
 
-const EXERCISE_TYPES: LessonBlockType[] = ['listen-repeat', 'follow-notes', 'play-chord'];
+const EXERCISE_TYPES: LessonBlockType[] = ['listen-repeat', 'follow-notes', 'play-chord', 'rhythm-tap'];
 
-export function isExerciseBlock(b: LessonBlock): b is ListenRepeatBlock | FollowNotesBlock | PlayChordBlock {
+export function isExerciseBlock(b: LessonBlock): b is ListenRepeatBlock | FollowNotesBlock | PlayChordBlock | RhythmTapBlock {
   return EXERCISE_TYPES.includes(b.type);
 }
 
@@ -287,7 +319,10 @@ export function blockMode(b: LessonBlock): LearningMode {
     case 'follow-notes':
       return 'follow-notes';
     case 'play-chord':
+    case 'rhythm-tap':
       return 'practice';
+    case 'drum-groove':
+      return b.mode ?? 'watch';
     case 'audio':
       return b.mode ?? 'watch';
     default:
