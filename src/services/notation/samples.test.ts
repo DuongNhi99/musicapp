@@ -20,7 +20,9 @@ describe('bundled sample scores', () => {
     for (const [file, xml] of entries) {
       const s = parseMusicXml(xml);
       expect(s.notes.length, file).toBeGreaterThan(8);
-      expect(s.measures.length, file).toBe(8 - (file.includes('guitar') ? 4 : 0));
+      // written bars (performance order may repeat some of them)
+      const written = new Set(s.measures.map((m) => m.writtenIndex ?? m.index));
+      expect(written.size, file).toBe(8 - (file.includes('guitar') ? 4 : 0));
       expect(s.warnings, file).toEqual([]);
       expect(s.tempos[0].bpm, file).toBeGreaterThan(40);
       expect(s.chords.length, file).toBeGreaterThan(0);
@@ -54,7 +56,10 @@ describe('bundled sample scores', () => {
   it('Minuet is in 3/4 and the guitar etude carries TAB', () => {
     const minuet = parseMusicXml(xmlFiles['/public/sheet/minuet-in-g.musicxml']);
     expect(minuet.measures[0].timeSig).toEqual([3, 4]);
-    expect(minuet.totalBeats).toBe(24);
+    // 8 written bars of 3/4, the whole section repeated (|: … :|) → 16 played bars
+    expect(minuet.totalBeats).toBe(48);
+    expect(minuet.measures.map((m) => m.writtenIndex)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(minuet.measures[8].pass).toBe(2);
     const g = parseMusicXml(xmlFiles['/public/sheet/guitar-arpeggio-etude.musicxml']);
     expect(g.hasTab).toBe(true);
     expect(g.notes.every((n) => n.tab && n.staff === 1)).toBe(true);

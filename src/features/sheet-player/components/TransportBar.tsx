@@ -39,7 +39,7 @@ export function TransportBar({ view, measureCount, bpm, loopOn, metronome, disab
           value={view.measureIndex}
           disabled={disabled}
           aria-label="Position (measure)"
-          aria-valuetext={`Measure ${view.measureNumber} of ${measureCount}`}
+          aria-valuetext={`Measure ${view.measureNumber}${view.pass > 1 ? ` (repeat, pass ${view.pass})` : ''} of ${view.writtenCount || measureCount}`}
           style={{ ['--fill' as string]: `${Math.min(100, view.progress * 100)}%` }}
           onChange={(e) => onSeekMeasure(Number(e.target.value))}
         />
@@ -48,7 +48,12 @@ export function TransportBar({ view, measureCount, bpm, loopOn, metronome, disab
             <div className="shrink-0 font-mono text-sm font-bold tabular text-fg sm:text-base">
               <span className="text-subtle">M</span>
               {view.measureNumber}
-              <span className="text-subtle">/{measureCount}</span>
+              <span className="text-subtle">/{view.writtenCount || measureCount}</span>
+              {view.pass > 1 && (
+                <span className="ml-1 rounded bg-blue-soft px-1 text-[11px] text-blue" title={`Repeat — pass ${view.pass}`}>
+                  ×{view.pass}
+                </span>
+              )}
               <span className="mx-1.5 text-subtle">·</span>
               <span className="text-subtle">B</span>
               {view.beat}

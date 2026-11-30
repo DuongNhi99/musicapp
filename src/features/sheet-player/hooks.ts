@@ -28,6 +28,10 @@ export interface PlayheadView {
   state: PlayState;
   measureIndex: number;
   measureNumber: string;
+  /** 1-based pass through a repeated section */
+  pass: number;
+  /** number of written (engraved) bars — differs from performance bars when repeats are unrolled */
+  writtenCount: number;
   beat: number;
   beatsInMeasure: number;
   countInLeft: number;
@@ -43,12 +47,13 @@ export interface PlayheadView {
  * re-renders React when something visible changes.
  */
 export function usePlayhead(engine: SheetPlaybackEngine | null): PlayheadView {
-  const [view, setView] = useState<PlayheadView>(() => ({ state: 'stopped', measureIndex: 0, measureNumber: '1', beat: 1, beatsInMeasure: 4, countInLeft: 0, progress: 0, sounding: [] }));
+  const [view, setView] = useState<PlayheadView>(() => ({ state: 'stopped', measureIndex: 0, measureNumber: '1', pass: 1, writtenCount: 0, beat: 1, beatsInMeasure: 4, countInLeft: 0, progress: 0, sounding: [] }));
   const sigRef = useRef('');
   useEffect(() => {
     if (!engine) return;
     let raf = 0;
     const score = engine.score;
+    const writtenCount = new Set(score.measures.map((m) => m.writtenIndex ?? m.index)).size;
     const frame = () => {
       const pos = engine.position();
       const bp = beatPosition(score, pos.beat);
@@ -57,7 +62,7 @@ export function usePlayhead(engine: SheetPlaybackEngine | null): PlayheadView {
       const sig = `${pos.state}|${bp.measureIndex}|${bp.beat}|${pos.countInLeft}|${Math.round(progress * 200)}|${sounding.map((n) => `${n.part}.${n.staff}.${n.midi}.${n.startBeat}`).join(',')}`;
       if (sig !== sigRef.current) {
         sigRef.current = sig;
-        setView({ state: pos.state, measureIndex: bp.measureIndex, measureNumber: bp.measureNumber, beat: bp.beat, beatsInMeasure: bp.beatsInMeasure, countInLeft: pos.countInLeft, progress, sounding });
+        setView({ state: pos.state, measureIndex: bp.measureIndex, measureNumber: bp.measureNumber, pass: score.measures[bp.measureIndex]?.pass ?? 1, writtenCount, beat: bp.beat, beatsInMeasure: bp.beatsInMeasure, countInLeft: pos.countInLeft, progress, sounding });
       }
       raf = requestAnimationFrame(frame);
     };

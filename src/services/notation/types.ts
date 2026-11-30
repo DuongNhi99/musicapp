@@ -39,6 +39,12 @@ export interface MeasureInfo {
   timeSig: [number, number];
   /** key signature as number of fifths (-7..7) */
   fifths: number;
+  /** written (engraved) measure index when repeats were unrolled; absent = same as `index` */
+  writtenIndex?: number;
+  /** start beat of the written measure; absent = same as `startBeat` */
+  writtenStartBeat?: number;
+  /** 1-based pass through a repeated section (absent/1 = first time) */
+  pass?: number;
 }
 
 export interface TempoEvent {

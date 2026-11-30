@@ -126,15 +126,16 @@ describe('parseMusicXml', () => {
     expect(s.chords).toEqual([{ beat: 0, measureIndex: 0, text: 'B♭maj7/D' }]);
   });
 
-  it('skips grace notes and reports friendly errors', () => {
+  it('plays grace notes, expands repeats and reports friendly errors', () => {
     const s = parseMusicXml(
       wrap(`<part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
         <note><grace/><pitch><step>B</step><octave>4</octave></pitch><voice>1</voice></note>${n('C', 5, 4)}
         <barline location="right"><repeat direction="backward"/></barline></measure></part>`),
     );
-    expect(s.notes).toHaveLength(1);
-    expect(s.warnings.join(' ')).toMatch(/Grace notes/);
-    expect(s.warnings.join(' ')).toMatch(/Repeats/);
+    // grace B4 + C5, played twice because of the end repeat
+    expect(s.notes.map((x) => x.midi)).toEqual([71, 72, 71, 72]);
+    expect(s.measures.map((m) => m.writtenIndex)).toEqual([0, 0]);
+    expect(s.totalBeats).toBe(8);
     expect(() => parseMusicXml('<score-timewise/>')).toThrow(MusicXmlError);
     expect(() => parseMusicXml('<html><body/></html>')).toThrow(/not a MusicXML/);
     expect(() => parseMusicXml('<score-partwise><part>')).toThrow(MusicXmlError);

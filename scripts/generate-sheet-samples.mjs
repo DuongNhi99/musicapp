@@ -127,6 +127,8 @@ function buildMusicXml(piece) {
     const ties = new Set();
     part.measures.forEach((staffTokens, mi) => {
       body += `<measure number="${mi + 1}">`;
+      // optional repeat section: piece.repeat = { from, to } (0-based measure indices)
+      if (piece.repeat && mi === piece.repeat.from && mi > 0) body += `<barline location="left"><bar-style>heavy-light</bar-style><repeat direction="forward"/></barline>`;
       if (mi === 0) {
         body += `<attributes><divisions>${DIV}</divisions><key><fifths>${fifths}</fifths></key><time><beats>${time[0]}</beats><beat-type>${time[1]}</beat-type></time>`;
         if (part.staves.length > 1) body += `<staves>${part.staves.length}</staves>`;
@@ -153,7 +155,9 @@ function buildMusicXml(piece) {
         body += r.xml;
         if (si < staffTokens.length - 1) body += `<backup><duration>${r.dur}</duration></backup>`;
       });
-      if (mi === part.measures.length - 1) body += `<barline location="right"><bar-style>light-heavy</bar-style></barline>`;
+      const repeatEnd = piece.repeat && mi === piece.repeat.to;
+      if (repeatEnd) body += `<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>`;
+      else if (mi === part.measures.length - 1) body += `<barline location="right"><bar-style>light-heavy</bar-style></barline>`;
       body += `</measure>`;
     });
     body += `</part>`;
@@ -239,6 +243,8 @@ const minuetInG = {
   rights: 'Public domain. Engraving CC0.',
   fifths: 1,
   time: [3, 4],
+  // the minuet's first section is repeated in the original
+  repeat: { from: 0, to: 7 },
   parts: [
     {
       id: 'P1',

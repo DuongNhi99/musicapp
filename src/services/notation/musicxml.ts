@@ -1,4 +1,5 @@
 import { child, descendants, kids, num, parseXml, path, text, type XmlEl } from './xml';
+import { expandRepeats, hasRepeats, type MeasureFlow } from './repeats';
 import type { ChordSymbol, MeasureInfo, PartInfo, PlaybackNote, PlaybackScore, StaffInfo, TabPosition, TempoEvent } from './types';
 
 /**
@@ -7,8 +8,10 @@ import type { ChordSymbol, MeasureInfo, PartInfo, PlaybackNote, PlaybackScore, S
  * Handles: divisions (incl. changes), duration, chord, rest, backup/forward,
  * ties (merged into one sounding note), multiple parts & staves, voices,
  * time & key signatures, <sound tempo>, metronome marks, dynamics → velocity,
- * <transpose>, grace notes (skipped), chord symbols (<harmony>), TAB
- * string/fret and staff tunings. Repeats are NOT expanded (played straight).
+ * <transpose>, grace notes (played as short ornaments before the beat), chord
+ * symbols (<harmony>), TAB string/fret and staff tunings. Repeat barlines and
+ * first/second endings are unrolled into performance order (see repeats.ts);
+ * D.C./D.S./Coda jumps are not followed and produce a warning.
  */
 
 export class MusicXmlError extends Error {}
@@ -39,6 +42,7 @@ interface PartMeasureData {
   number: string;
   timeSig?: [number, number];
   fifths?: number;
+  flow: MeasureFlow;
 }
 
 interface PartPass {
@@ -126,7 +130,16 @@ export function parseMusicXml(xml: string): PlaybackScore {
 
   if (!notes.length) warnings.add('No playable (pitched) notes were found.');
 
-  return {
+  const flow: MeasureFlow[] = measures.map((_, m) => {
+    const fs = passes.map((p) => p.measures[m]?.flow).filter((x): x is MeasureFlow => !!x);
+    return {
+      repeatForward: fs.some((x) => x.repeatForward) || undefined,
+      repeatBackward: Math.max(0, ...fs.map((x) => x.repeatBackward ?? 0)) || undefined,
+      ending: fs.find((x) => x.ending)?.ending,
+    };
+  });
+
+  const written: PlaybackScore = {
     title,
     composer,
     source: 'musicxml',
@@ -139,6 +152,7 @@ export function parseMusicXml(xml: string): PlaybackScore {
     hasTab: notes.some((n) => n.tab),
     warnings: [...warnings],
   };
+  return hasRepeats(flow) ? expandRepeats(written, flow) : written;
 }
 
 /* ------------------------------------------------------------------ */
@@ -166,9 +180,13 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
   let divisions = 1;
   let transpose = 0;
   let velocity = 0.66;
+  let activeEnding: number[] | undefined;
+  /** grace notes waiting for their principal note */
+  let pendingGrace: { midi: number; staff: number; voice: string; slash: boolean; chord: boolean }[] = [];
 
   kids(partEl, 'measure').forEach((measureEl, mi) => {
-    const md: PartMeasureData = { observed: 0, implicit: measureEl.getAttribute('implicit') === 'yes', number: measureEl.getAttribute('number') ?? String(mi + 1) };
+    const md: PartMeasureData = { observed: 0, implicit: measureEl.getAttribute('implicit') === 'yes', number: measureEl.getAttribute('number') ?? String(mi + 1), flow: { ending: activeEnding } };
+    let endingEndsHere = false;
     pass.measures.push(md);
     let pos = 0;
     let lastStart = 0;
@@ -243,6 +261,9 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
               pass.tempos.push({ measure: mi, offset: Math.max(0, pos + offset), bpm: pm * BEAT_UNIT[unit] * mult });
             }
           }
+          if (descendants(el, 'segno').length || descendants(el, 'coda').length || (sound && ['dacapo', 'dalsegno', 'tocoda', 'fine'].some((a) => sound.getAttribute(a)))) {
+            pass.warnings.add('D.C./D.S./Coda jumps are not followed — playback continues straight on.');
+          }
           const dyn = descendants(el, 'dynamics')[0];
           if (dyn) {
             const mark = kids(dyn)[0]?.tagName;
@@ -264,15 +285,41 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
           break;
         }
         case 'barline': {
-          if (child(el, 'repeat') || child(el, 'ending')) pass.warnings.add('Repeats and endings are played straight through (not expanded).');
+          const rpt = child(el, 'repeat');
+          if (rpt?.getAttribute('direction') === 'forward') md.flow.repeatForward = true;
+          if (rpt?.getAttribute('direction') === 'backward') md.flow.repeatBackward = Math.max(2, Number(rpt.getAttribute('times')) || 2);
+          const ending = child(el, 'ending');
+          if (ending) {
+            const type = ending.getAttribute('type');
+            const nums = (ending.getAttribute('number') ?? '1').split(/[^0-9]+/).map(Number).filter((n) => n > 0);
+            if (type === 'start') {
+              activeEnding = nums.length ? nums : [1];
+              md.flow.ending = activeEnding;
+            } else if (type === 'stop' || type === 'discontinue') {
+              md.flow.ending = md.flow.ending ?? (nums.length ? nums : activeEnding);
+              endingEndsHere = true;
+            }
+          }
+          if (child(el, 'segno') || child(el, 'coda')) pass.warnings.add('D.C./D.S./Coda jumps are not followed — playback continues straight on.');
           break;
         }
         case 'note': {
+          if (child(el, 'cue')) break;
           if (child(el, 'grace')) {
-            pass.warnings.add('Grace notes are shown but not played.');
+            const gp = child(el, 'pitch');
+            const gs = text(child(gp, 'step'));
+            const go = num(child(gp, 'octave'));
+            if (gp && gs && go !== undefined && STEP_PC[gs] !== undefined) {
+              pendingGrace.push({
+                midi: (go + 1) * 12 + STEP_PC[gs] + Math.round(num(child(gp, 'alter')) ?? 0) + transpose,
+                staff: num(child(el, 'staff')) ?? 1,
+                voice: text(child(el, 'voice')) ?? '1',
+                slash: child(el, 'grace')?.getAttribute('slash') === 'yes',
+                chord: !!child(el, 'chord'),
+              });
+            }
             break;
           }
-          if (child(el, 'cue')) break;
           const dur = (num(child(el, 'duration')) ?? 0) / divisions;
           const isChord = !!child(el, 'chord');
           const start = isChord ? lastStart : pos;
@@ -280,6 +327,20 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
             lastStart = pos;
             pos += dur;
             bump();
+          }
+          if (pendingGrace.length && !isChord) {
+            if (!child(el, 'rest')) {
+              // play graces as quick ornaments ending exactly on the principal note
+              const slashed = pendingGrace.every((g) => g.slash);
+              const gd = slashed ? 0.0625 : 0.125;
+              const groups = pendingGrace.filter((g) => !g.chord).length;
+              let k = -1;
+              for (const g of pendingGrace) {
+                if (!g.chord) k++;
+                pass.notes.push({ measure: mi, offset: start - (groups - k) * gd, dur: gd * 0.95, midi: g.midi, velocity: velocity * 0.85, staff: g.staff, voice: g.voice, tieStart: false, tieStop: false });
+              }
+            }
+            pendingGrace = [];
           }
           if (child(el, 'rest')) break;
           const pitch = child(el, 'pitch');
@@ -318,6 +379,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
           break;
       }
     }
+    if (endingEndsHere) activeEnding = undefined;
   });
 
   const list = [...staves.values()].sort((a, b) => a.number - b.number);
@@ -328,7 +390,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
 
 function mergeTies(raw: RawNote[], at: (m: number, o: number) => number, part: number): PlaybackNote[] {
   const sorted = raw
-    .map((r) => ({ r, start: at(r.measure, r.offset) }))
+    .map((r) => ({ r, start: Math.max(0, at(r.measure, r.offset)) }))
     .sort((a, b) => a.start - b.start || a.r.midi - b.r.midi);
   const out: PlaybackNote[] = [];
   /** open ties keyed by staff:midi */

@@ -1,4 +1,5 @@
 import { RotateCcw } from 'lucide-react';
+import { measureLabel } from '@/services/notation/repeats';
 import { Panel } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/display';
@@ -33,7 +34,7 @@ interface PracticePanelProps {
 }
 
 export function PracticePanel({ settings: s, onChange, onMode, measures, currentMeasure, tracks, originalBpm, effectiveBpm, status, onResetStats, preset, onPreset, loadState }: PracticePanelProps) {
-  const measureOptions = measures.map((m) => ({ value: String(m.index), label: `Bar ${m.number}` }));
+  const measureOptions = measures.map((m) => ({ value: String(m.index), label: measureLabel(m) }));
   const hands = tracks.filter((t) => t.hand);
   const grandOnly = hands.length === 2 && tracks.length === 2;
   const handValue = grandOnly

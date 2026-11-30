@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { OsmdRenderer } from '@/services/notation/OsmdRenderer';
 import type { SheetRenderer } from '@/services/notation/SheetRenderer';
 import { measureIndexAt } from '@/services/notation/timeline';
+import { writtenIndexOf, writtenStartOf } from '@/services/notation/repeats';
 import { LoadingBlock } from '@/components/feedback/States';
 import { cn } from '@/utils/cn';
 import type { SheetPlaybackEngine } from '../engine/SheetPlaybackEngine';
@@ -69,9 +70,17 @@ export const NotationView = memo(function NotationView({ xml, engine, zoom, foll
       const r = rendererRef.current;
       if (r) {
         const pos = engine.position();
-        r.setCursorToBeat(pos.beat);
-        const mi = measureIndexAt(engine.score.measures, pos.beat);
-        r.setHighlight({ current: mi, loop: live.current.loop });
+        // the engine works in performance order (repeats unrolled); the engraving is in written order
+        const measures = engine.score.measures;
+        const pm = measures[measureIndexAt(measures, pos.beat)];
+        const writtenBeat = pm ? writtenStartOf(pm) + (pos.beat - pm.startBeat) : pos.beat;
+        r.setCursorToBeat(writtenBeat);
+        const mi = pm ? writtenIndexOf(pm) : 0;
+        const lp = live.current.loop;
+        const wa = lp ? measures[lp.from] : undefined;
+        const wb = lp ? measures[lp.to] : undefined;
+        const loop = wa && wb ? { from: Math.min(writtenIndexOf(wa), writtenIndexOf(wb)), to: Math.max(writtenIndexOf(wa), writtenIndexOf(wb)) } : null;
+        r.setHighlight({ current: mi, loop });
         const active = pos.state === 'playing' || pos.state === 'waiting' || pos.state === 'countin';
         if (mi !== lastMeasure) {
           lastMeasure = mi;
@@ -109,7 +118,13 @@ export const NotationView = memo(function NotationView({ xml, engine, zoom, foll
     if (!r || !host || status !== 'ready') return;
     const rect = host.getBoundingClientRect();
     const mi = r.measureAtPoint(e.clientX - rect.left, e.clientY - rect.top);
-    if (mi !== null) live.current.onMeasureClick(mi);
+    if (mi === null) return;
+    // a written bar may be played several times: jump to the next occurrence after the playhead (else the first)
+    const measures = engine.score.measures;
+    const cur = measureIndexAt(measures, engine.position().beat);
+    const hits = measures.filter((m) => writtenIndexOf(m) === mi);
+    const target = hits.find((m) => m.index > cur) ?? hits[0];
+    if (target) live.current.onMeasureClick(target.index);
   };
 
   return (
