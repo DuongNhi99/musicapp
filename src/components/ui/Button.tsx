@@ -9,7 +9,7 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,transform] duration-150 select-none active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 whitespace-nowrap';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-amber text-[#1a1204] hover:brightness-110',
+  primary: 'bg-amber text-on-amber hover:brightness-110',
   secondary: 'bg-elevated text-fg hover:bg-elevated-2 border border-line',
   ghost: 'text-muted hover:text-fg hover:bg-elevated',
   outline: 'border border-line-strong text-fg hover:bg-elevated',

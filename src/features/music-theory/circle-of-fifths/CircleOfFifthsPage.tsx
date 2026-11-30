@@ -105,11 +105,11 @@ export default function CircleOfFifthsPage() {
                     onClick={() => select(k.index, 'major')}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), select(k.index, 'major'))}
                   />
-                  <text x={lp.x} y={lp.y - (k.majorAlt ? 6 : 0)} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMajor ? '#1a1204' : 'var(--c-text)'} style={{ font: '800 19px Manrope, sans-serif' }}>
+                  <text x={lp.x} y={lp.y - (k.majorAlt ? 6 : 0)} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMajor ? 'var(--c-on-amber)' : 'var(--c-text)'} style={{ font: '800 19px Manrope, sans-serif' }}>
                     {pretty(k.major)}
                   </text>
                   {k.majorAlt && (
-                    <text x={lp.x} y={lp.y + 13} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMajor ? '#1a1204' : 'var(--c-muted)'} style={{ font: '600 11px Manrope, sans-serif' }}>
+                    <text x={lp.x} y={lp.y + 13} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMajor ? 'var(--c-on-amber)' : 'var(--c-muted)'} style={{ font: '600 11px Manrope, sans-serif' }}>
                       {pretty(k.majorAlt)}
                     </text>
                   )}
@@ -124,7 +124,7 @@ export default function CircleOfFifthsPage() {
                     onClick={() => select(k.index, 'minor')}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), select(k.index, 'minor'))}
                   />
-                  <text x={lm.x} y={lm.y} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMinor ? '#04121a' : 'var(--c-muted)'} style={{ font: '700 13px Manrope, sans-serif' }}>
+                  <text x={lm.x} y={lm.y} textAnchor="middle" dominantBaseline="central" className="pointer-events-none" fill={selMinor ? 'var(--c-on-blue)' : 'var(--c-muted)'} style={{ font: '700 13px Manrope, sans-serif' }}>
                     {pretty(k.minor)}m
                   </text>
                 </g>

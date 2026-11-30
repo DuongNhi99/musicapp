@@ -41,9 +41,9 @@ export function TrackCard({ track, favorite, onAddToPlaylist, reason, queue }: {
           type="button"
           onClick={() => (isCurrent ? void togglePlay() : void open(track.id, { autoplay: true, queue }))}
           aria-label={playingThis ? `Pause ${track.title}` : `Play ${track.title}`}
-          className="absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-amber text-[#1a1204] shadow-lg transition-transform hover:scale-105 active:scale-95"
+          className="absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-amber text-on-amber shadow-lg transition-transform hover:scale-105 active:scale-95"
         >
-          {isCurrent && status === 'loading' ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#1a1204] border-t-transparent" /> : playingThis ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
+          {isCurrent && status === 'loading' ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-on-amber border-t-transparent" /> : playingThis ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
         </button>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1">
           <OfflineBadge trackId={track.id} />

@@ -15,7 +15,8 @@
     <title>MUSORA</title>
     <script>
       try {
-        var t = JSON.parse(localStorage.getItem('musora-prefs') || '{}').theme;
+        var p = JSON.parse(localStorage.getItem('musora-prefs') || '{}');
+        var t = (p.state && p.state.theme) || p.theme;
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>

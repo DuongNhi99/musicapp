@@ -134,7 +134,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
               className={cn(
                 'absolute top-0 flex h-full items-center overflow-hidden rounded-md border font-bold transition-colors',
                 compact ? 'justify-center px-0.5 text-[10px]' : 'px-1.5 text-xs',
-                active ? 'border-amber bg-amber text-[#1a1204]' : 'border-line bg-elevated text-muted',
+                active ? 'border-amber bg-amber text-on-amber' : 'border-line bg-elevated text-muted',
               )}
               style={{ left: `calc(${pct(s)} + 1px)`, width: `calc(${pct(e - s)} - 2px)` }}
               title={`${display(c.symbol)} · bar ${c.startBar + 1}`}
@@ -183,7 +183,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
 function Marker({ at, label }: { at: string; label: string }) {
   return (
     <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-amber" style={{ left: at }}>
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-amber px-1 font-mono text-[10px] font-extrabold text-[#1a1204]">{label}</span>
+      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-amber px-1 font-mono text-[10px] font-extrabold text-on-amber">{label}</span>
     </div>
   );
 }

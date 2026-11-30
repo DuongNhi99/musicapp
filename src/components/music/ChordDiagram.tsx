@@ -76,7 +76,7 @@ export function ChordDiagram({
           <g key={s}>
             {!inBarre && <circle cx={x(s)} cy={y(f)} r={8} fill="var(--c-amber)" />}
             {showFingers && finger && (
-              <text x={x(s)} y={y(f) + 3.8} textAnchor="middle" fill="#1a1204" style={{ font: '800 10px Manrope, sans-serif' }}>
+              <text x={x(s)} y={y(f) + 3.8} textAnchor="middle" fill="var(--c-on-amber)" style={{ font: '800 10px Manrope, sans-serif' }}>
                 {finger}
               </text>
             )}

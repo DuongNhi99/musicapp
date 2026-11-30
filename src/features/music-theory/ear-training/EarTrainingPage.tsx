@@ -366,7 +366,7 @@ function intro(mode: EarMode, d: Difficulty): string {
 function Feedback({ correct, reveal, onHear, onNext, playing }: { correct: boolean; reveal: string; onHear: () => void; onNext: () => void; playing: boolean }) {
   return (
     <div role="status" aria-live="polite" className={cn('mt-4 flex flex-wrap items-center gap-3 rounded-xl border p-3', correct ? 'border-green/40 bg-green-soft' : 'border-red/40 bg-red-soft')}>
-      <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', correct ? 'bg-green text-[#04140a]' : 'bg-red text-white')}>{correct ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}</div>
+      <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', correct ? 'bg-green text-on-green' : 'bg-red text-white')}>{correct ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}</div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold">{correct ? 'Correct!' : 'Not quite — listen to the answer'}</p>
         <p className="text-sm text-muted">{reveal}</p>

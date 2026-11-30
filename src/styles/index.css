@@ -16,6 +16,10 @@
   --c-subtle: #6f7a8c;
   --c-amber: #f59e0b;
   --c-amber-soft: rgb(245 158 11 / 0.14);
+  /* text/icon colour on solid accent fills */
+  --c-on-amber: #1a1204;
+  --c-on-blue: #04121a;
+  --c-on-green: #04140a;
   --c-blue: #38bdf8;
   --c-blue-soft: rgb(56 189 248 / 0.14);
   --c-green: #22c55e;
@@ -43,10 +47,14 @@
   --c-text: #131820;
   --c-muted: #556070;
   --c-subtle: #7d8796;
-  --c-amber: #c97a04;
-  --c-amber-soft: rgb(217 119 6 / 0.12);
-  --c-blue: #0284c7;
-  --c-blue-soft: rgb(2 132 199 / 0.1);
+  /* darker accents so text meets WCAG AA (≥ 4.5:1) on light surfaces */
+  --c-amber: #b45309;
+  --c-amber-soft: rgb(180 83 9 / 0.12);
+  --c-on-amber: #ffffff;
+  --c-on-blue: #ffffff;
+  --c-on-green: #ffffff;
+  --c-blue: #0369a1;
+  --c-blue-soft: rgb(3 105 161 / 0.1);
   --c-green: #15803d;
   --c-green-soft: rgb(21 128 61 / 0.1);
   --c-red: #dc2626;
@@ -74,6 +82,9 @@
   --color-subtle: var(--c-subtle);
   --color-amber: var(--c-amber);
   --color-amber-soft: var(--c-amber-soft);
+  --color-on-amber: var(--c-on-amber);
+  --color-on-blue: var(--c-on-blue);
+  --color-on-green: var(--c-on-green);
   --color-blue: var(--c-blue);
   --color-blue-soft: var(--c-blue-soft);
   --color-green: var(--c-green);

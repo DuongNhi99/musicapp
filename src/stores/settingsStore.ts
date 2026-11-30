@@ -69,11 +69,17 @@ export const useSettings = create<SettingsStore>()(
   ),
 );
 
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#10141C' : '#F4F6F9');
+}
+// apply the persisted theme at startup (not only when it changes)
+applyTheme(useSettings.getState().theme);
+
 // Mirror preferences into IndexedDB so they are included in data export/import.
 let mirrorTimer: number | undefined;
 useSettings.subscribe((s) => {
-  document.documentElement.dataset.theme = s.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'dark' ? '#10141C' : '#F4F6F9');
+  applyTheme(s.theme);
   window.clearTimeout(mirrorTimer);
   mirrorTimer = window.setTimeout(() => {
     const { set: _s, patch: _p, reset: _r, ...rest } = s;

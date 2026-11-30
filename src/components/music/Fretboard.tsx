@@ -187,11 +187,11 @@ function Cell({
   const label = mark?.label ?? name;
   const dot =
     tone === 'amber' || tone === 'root'
-      ? 'bg-amber text-[#1a1204]'
+      ? 'bg-amber text-on-amber'
       : tone === 'blue'
-        ? 'bg-blue text-[#04121a]'
+        ? 'bg-blue text-on-blue'
         : tone === 'green'
-          ? 'bg-green text-[#04140a]'
+          ? 'bg-green text-on-green'
           : 'bg-elevated-2 text-fg border border-line-strong';
   return (
     <button
@@ -219,7 +219,7 @@ function Cell({
         <span
           className={cn(
             'relative z-10 grid h-7 min-w-7 place-items-center rounded-full px-1 text-[10px] font-extrabold shadow transition-transform',
-            active ? 'scale-110 bg-amber text-[#1a1204] ring-2 ring-amber/40' : dot,
+            active ? 'scale-110 bg-amber text-on-amber ring-2 ring-amber/40' : dot,
             open && 'absolute right-1',
           )}
         >

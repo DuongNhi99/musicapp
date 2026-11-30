@@ -19,7 +19,7 @@ export function PlayPauseButton({ size = 'lg', className }: { size?: 'md' | 'lg'
       disabled={loading}
       aria-label={isPlaying ? 'Pause' : 'Play'}
       title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-      className={cn('grid shrink-0 place-items-center rounded-full bg-amber text-[#1a1204] shadow-lg transition-transform hover:brightness-110 active:scale-95 disabled:opacity-60', dims, className)}
+      className={cn('grid shrink-0 place-items-center rounded-full bg-amber text-on-amber shadow-lg transition-transform hover:brightness-110 active:scale-95 disabled:opacity-60', dims, className)}
     >
       {loading ? <Loader2 className={cn(icon, 'animate-spin')} /> : isPlaying ? <Pause className={icon} /> : <Play className={cn(icon, 'ml-0.5')} />}
     </button>

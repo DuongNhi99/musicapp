@@ -8,7 +8,7 @@ export function BadgeTile({ badge, compact }: { badge: Badge; compact?: boolean 
   const Icon = ICONS[badge.icon];
   return (
     <div className={cn('flex items-center gap-3 rounded-xl border p-2.5', badge.unlocked ? 'border-amber/30 bg-amber-soft' : 'border-line bg-elevated/60')} title={badge.description}>
-      <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', badge.unlocked ? 'bg-amber text-[#1a1204]' : 'bg-elevated-2 text-subtle')}>
+      <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', badge.unlocked ? 'bg-amber text-on-amber' : 'bg-elevated-2 text-subtle')}>
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">

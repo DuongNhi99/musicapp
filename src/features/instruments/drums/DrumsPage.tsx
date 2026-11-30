@@ -21,9 +21,9 @@ import { DrumSequencer, type SeqPattern } from './DrumSequencer';
 import { PRESET_PATTERNS, SEQ_VOICES, emptyPattern, resizePattern } from './patterns';
 
 const PAD_COLORS: Record<string, string> = {
-  amber: 'border-amber/40 data-[hit=true]:bg-amber data-[hit=true]:text-[#1a1204]',
-  blue: 'border-blue/40 data-[hit=true]:bg-blue data-[hit=true]:text-[#04121a]',
-  green: 'border-green/40 data-[hit=true]:bg-green data-[hit=true]:text-[#04140a]',
+  amber: 'border-amber/40 data-[hit=true]:bg-amber data-[hit=true]:text-on-amber',
+  blue: 'border-blue/40 data-[hit=true]:bg-blue data-[hit=true]:text-on-blue',
+  green: 'border-green/40 data-[hit=true]:bg-green data-[hit=true]:text-on-green',
   slate: 'border-line-strong data-[hit=true]:bg-fg data-[hit=true]:text-bg',
 };
 
@@ -228,7 +228,7 @@ export default function DrumsPage() {
                             )}
                             style={vel ? { opacity: 0.45 + vel * 0.55 } : undefined}
                           >
-                            {vel > 0 && Math.abs(off) > 0.02 && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[#1a1204]" style={{ left: `${50 + off * 80}%` }} aria-hidden />}
+                            {vel > 0 && Math.abs(off) > 0.02 && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-on-amber" style={{ left: `${50 + off * 80}%` }} aria-hidden />}
                           </button>
                         );
                       })}
