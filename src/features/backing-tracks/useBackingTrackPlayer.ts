@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useMiniPlayerFlag } from './miniPlayerFlag';
 import { useAudio } from '@/stores/audioStore';
 import { db } from '@/services/storage/db';
 import { backingTrackService, type EngineState, type LoopMode, type MetronomeOptions, type PlaybackPath } from '@/services/backing-tracks/BackingTrackService';
@@ -504,3 +505,9 @@ function updateMediaSession() {
     /* unsupported */
   }
 }
+
+// let the app shell know whether to mount the mini player
+useBackingTrackPlayer.subscribe((s) => {
+  const active = !!s.track;
+  if (useMiniPlayerFlag.getState().active !== active) useMiniPlayerFlag.setState({ active });
+});

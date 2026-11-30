@@ -14,6 +14,8 @@
 
 ## Audio rules
 
+- **Two layers.** `services/audio/audioBus.ts` is Tone-free: status, activity events, the live-instrument registry, mute intent, `gainToDb`, and `loadEngine()`. The app shell (layout, navigation, global stores, practice tracker) may import **only the bus**, which keeps Tone.js (~340 KB) out of the initial bundle. Feature pages import `audioEngine` from `AudioEngine.ts` directly; the engine attaches itself to the bus when its module loads.
+
 - `audioEngine.start()` must run from a user gesture. `installAudioUnlock()` does it on the first pointer/key event; call `useAudio.getState().ensureStarted()` again in Play handlers.
 - Instruments: `useInstrument(presetId)` (hook) or `createInstrument(presetId)` → `Instrument` with `noteOn(midi, vel, time?)`, `noteOff(midi, time?)`, `playNote(midi, dur, time?, vel?)`, `playChord(midis, dur, time?, vel?, spreadSec)`, `setSustain`, `setVolume(db)`, `releaseAll()`, `dispose()`. Presets: `grand-piano` (real samples), `electric-piano`, `organ`, `synth`, `strings`, `acoustic-guitar`, `electric-guitar`, `nylon-guitar`, `bass-guitar`, `ukulele`.
 - Drums: `new DrumKit()` → `trigger(voiceId, velocity, time?)`. Metronome clicks: `new ClickVoice(sound)` → `click(time, 'accent'|'beat'|'sub')`.

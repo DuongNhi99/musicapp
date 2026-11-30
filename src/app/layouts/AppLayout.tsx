@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Search, WifiOff, Volume2, VolumeX } from 'lucide-react';
 import { Sidebar } from '@/components/navigation/Sidebar';
@@ -11,13 +11,16 @@ import { ErrorBoundary } from '@/app/providers/ErrorBoundary';
 import { UpdatePrompt } from '@/app/providers/UpdatePrompt';
 import { AudioStatusBanner } from '@/app/providers/AudioStatusBanner';
 import { Onboarding } from '@/features/onboarding/Onboarding';
-import { MiniPlayer } from '@/features/backing-tracks/MiniPlayer';
-import { audioEngine } from '@/services/audio/AudioEngine';
+import { useMiniPlayerFlag } from '@/features/backing-tracks/miniPlayerFlag';
+import { audioBus } from '@/services/audio/audioBus';
 import { useOnline } from '@/hooks/useMediaQuery';
 import { useAudio } from '@/stores/audioStore';
 import { cn } from '@/utils/cn';
 
+const MiniPlayer = lazy(() => import('@/features/backing-tracks/MiniPlayer').then((m) => ({ default: m.MiniPlayer })));
+
 export function AppLayout() {
+  const miniActive = useMiniPlayerFlag((s) => s.active);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('musora-sidebar') === '1');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
@@ -27,7 +30,7 @@ export function AppLayout() {
 
   // Silence live instruments when navigating away (backing tracks keep playing by design).
   useEffect(() => {
-    audioEngine.stopAll();
+    audioBus.stopAll();
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
@@ -87,7 +90,11 @@ export function AppLayout() {
           </ErrorBoundary>
         </main>
       </div>
-      <MiniPlayer />
+      {miniActive && (
+        <Suspense fallback={null}>
+          <MiniPlayer />
+        </Suspense>
+      )}
       <BottomNav />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <UpdatePrompt />

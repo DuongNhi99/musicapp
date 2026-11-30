@@ -5,7 +5,7 @@ import { Moon, Search, Sun, CornerDownLeft, VolumeX, Volume2 } from 'lucide-reac
 import { NAV_ITEMS, QUICK_LINKS } from './navItems';
 import { useSettings } from '@/stores/settingsStore';
 import { useAudio } from '@/stores/audioStore';
-import { audioEngine } from '@/services/audio/AudioEngine';
+import { audioBus } from '@/services/audio/audioBus';
 import { cn } from '@/utils/cn';
 
 interface Command {
@@ -31,7 +31,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       ...[...NAV_ITEMS, ...QUICK_LINKS].map((n) => ({ id: n.to, label: n.label, hint: n.description, icon: n.icon, run: () => navigate(n.to) })),
       { id: 'theme', label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Appearance', icon: theme === 'dark' ? Sun : Moon, run: () => setSetting('theme', theme === 'dark' ? 'light' : 'dark') },
       { id: 'mute', label: muted ? 'Unmute audio' : 'Mute all audio', hint: 'Audio', icon: muted ? Volume2 : VolumeX, run: () => setMuted(!muted) },
-      { id: 'panic', label: 'Stop all sounding notes', hint: 'Audio panic', icon: VolumeX, run: () => audioEngine.stopAll() },
+      { id: 'panic', label: 'Stop all sounding notes', hint: 'Audio panic', icon: VolumeX, run: () => audioBus.stopAll() },
     ],
     [navigate, theme, setSetting, muted, setMuted],
   );

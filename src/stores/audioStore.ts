@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { audioEngine, gainToDb, type EngineStatus } from '@/services/audio/AudioEngine';
+import { audioBus, gainToDb, type EngineStatus } from '@/services/audio/audioBus';
 import { useSettings } from './settingsStore';
 
 interface AudioState {
@@ -12,24 +12,26 @@ interface AudioState {
 }
 
 export const useAudio = create<AudioState>((set) => ({
-  status: audioEngine.status,
-  error: audioEngine.error,
+  status: audioBus.status,
+  error: audioBus.error,
   muted: false,
   ensureStarted: async () => {
-    const ok = await audioEngine.start();
-    if (ok) audioEngine.setMasterVolume(gainToDb(useSettings.getState().masterVolume));
+    // the Tone.js engine is loaded on first use (kept out of the initial bundle)
+    const engine = await audioBus.loadEngine();
+    const ok = await engine.start();
+    if (ok) engine.setMasterVolume(gainToDb(useSettings.getState().masterVolume));
     return ok;
   },
   setMuted: (m) => {
-    audioEngine.setMuted(m);
+    audioBus.setMuted(m);
     set({ muted: m });
   },
 }));
 
-audioEngine.onStatus((status, error) => useAudio.setState({ status, error }));
+audioBus.onStatus((status, error) => useAudio.setState({ status, error }));
 
 useSettings.subscribe((s, prev) => {
-  if (s.masterVolume !== prev.masterVolume && audioEngine.isRunning) audioEngine.setMasterVolume(gainToDb(s.masterVolume));
+  if (s.masterVolume !== prev.masterVolume && audioBus.engine?.isRunning) audioBus.engine.setMasterVolume(gainToDb(s.masterVolume));
 });
 
 /** Unlock audio on the very first user gesture anywhere in the app. */

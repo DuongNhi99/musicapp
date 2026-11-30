@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import * as Tone from 'tone';
 import { useNavigate } from 'react-router-dom';
 import { Piano, Guitar, Drum, Mic, GraduationCap, Volume2, ArrowRight, Check } from 'lucide-react';
 import { useSettings, type FocusInstrument, type SkillLevel } from '@/stores/settingsStore';
 import { useAudio } from '@/stores/audioStore';
-import { audioEngine } from '@/services/audio/AudioEngine';
+import { audioBus } from '@/services/audio/audioBus';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Slider, TextInput } from '@/components/ui/controls';
@@ -43,7 +42,9 @@ export function Onboarding() {
   const testSound = async () => {
     const ok = await ensureStarted();
     if (!ok) return;
-    const synth = new Tone.PolySynth(Tone.Synth, { envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 0.6 }, volume: -12 }).connect(audioEngine.master);
+    // loaded on demand so Tone.js stays out of the initial bundle
+    const [Tone, engine] = await Promise.all([import('tone'), audioBus.loadEngine()]);
+    const synth = new Tone.PolySynth(Tone.Synth, { envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 0.6 }, volume: -12 }).connect(engine.master);
     const t = Tone.now();
     ['C4', 'E4', 'G4', 'C5'].forEach((n, i) => synth.triggerAttackRelease(n, 0.3, t + i * 0.12));
     window.setTimeout(() => synth.dispose(), 2000);

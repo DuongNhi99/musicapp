@@ -1,4 +1,4 @@
-import { audioEngine } from '@/services/audio/AudioEngine';
+import { audioBus } from '@/services/audio/audioBus';
 import { db, localDay, type ActivityKind } from '@/services/storage/db';
 
 /**
@@ -29,7 +29,7 @@ class PracticeTracker {
 
   init() {
     if (this.timer) return;
-    audioEngine.onActivity(() => this.markActivity());
+    audioBus.onActivity(() => this.markActivity());
     this.timer = window.setInterval(() => this.tick(), TICK * 1000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void this.flush();

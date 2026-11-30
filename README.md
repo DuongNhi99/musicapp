@@ -64,7 +64,7 @@ src/
 
 Key decisions:
 
-- **One AudioContext** (Tone.js) owned by `audioEngine`; instruments route into one master bus with a limiter. Audio unlocks on the first user gesture.
+- **One AudioContext** (Tone.js) owned by `audioEngine`; instruments route into one master bus with a limiter. Audio unlocks on the first user gesture. The app shell only talks to a Tone-free `audioBus`, so Tone.js loads on first use / first audio page (initial JS ≈ 154 KB gzipped).
 - **Timing comes from the audio clock.** Everything rhythmic (metronome, sequencer, strumming, recorder playback, sheet playback, progressions, backing-track metronome) uses a look-ahead scheduler whose timer runs in a Web Worker so background tabs don't stall it. UI is synchronised with `Tone.Draw`/`requestAnimationFrame` reading the audio clock — never the other way round.
 - **Real timbres without huge downloads:** the grand piano uses real samples (2 MB, precached). Guitars/bass/ukulele use a Karplus–Strong physical model rendered once into buffers and played through a sampler (pitch-accurate fractional delay). Electric piano (FM), organ (additive), strings/synth (subtractive) and the drum kit are synthesized.
 - **Correct theory:** notes are spelled by letter + accidental (`F# major` contains `E#`, `Eb minor` contains `Cb`). Chord fingerings are generated for any chord and tuning by a constraint search (≤ 4-fret span, playable fingering incl. barre detection).

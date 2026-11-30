@@ -1,16 +1,14 @@
 import * as Tone from 'tone';
+import { audioBus, gainToDb, type EngineStatus, type Releasable } from './audioBus';
 
-export type EngineStatus = 'idle' | 'starting' | 'running' | 'suspended' | 'error' | 'unsupported';
+export type { EngineStatus, Releasable };
+export { gainToDb };
 
 type Listener = (status: EngineStatus, error?: string) => void;
 type ActivityListener = (source: string) => void;
 
 export interface Disposable {
   dispose(): void;
-}
-
-export interface Releasable {
-  releaseAll(time?: number): void;
 }
 
 /**
@@ -21,12 +19,7 @@ export interface Releasable {
  * Browsers only allow audio after a user gesture, so `start()` must be called
  * from an event handler (the UI does this on first interaction).
  */
-class AudioEngine {
-  private _status: EngineStatus = 'idle';
-  private _error?: string;
-  private listeners = new Set<Listener>();
-  private activity = new Set<ActivityListener>();
-  private live = new Set<Releasable>();
+export class AudioEngine {
   private _master?: Tone.Volume;
   private _limiter?: Tone.Limiter;
   private _reverb?: Tone.Reverb;
@@ -34,8 +27,7 @@ class AudioEngine {
 
   constructor() {
     if (typeof window === 'undefined' || !(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext)) {
-      this._status = 'unsupported';
-      this._error = 'This browser does not support the Web Audio API.';
+      audioBus.setStatus('unsupported', 'This browser does not support the Web Audio API.');
       return;
     }
     // Low-latency context for live playing. Tone's default lookAhead (0.1s) is
@@ -46,18 +38,18 @@ class AudioEngine {
       /* keep default context */
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this._status === 'suspended') void this.resume();
+      if (document.visibilityState === 'visible' && audioBus.status === 'suspended') void this.resume();
     });
   }
 
-  get status() {
-    return this._status;
+  get status(): EngineStatus {
+    return audioBus.status;
   }
   get error() {
-    return this._error;
+    return audioBus.error;
   }
   get isRunning() {
-    return this._status === 'running';
+    return audioBus.status === 'running';
   }
 
   /** Master bus all instruments should connect to. */
@@ -65,6 +57,7 @@ class AudioEngine {
     if (!this._master) {
       this._limiter = new Tone.Limiter(-1).toDestination();
       this._master = new Tone.Volume(-6).connect(this._limiter);
+      this._master.mute = audioBus.muted;
     }
     return this._master;
   }
@@ -99,8 +92,8 @@ class AudioEngine {
   }
 
   async start(): Promise<boolean> {
-    if (this._status === 'unsupported') return false;
-    if (this._status === 'running' && Tone.getContext().state === 'running') return true;
+    if (audioBus.status === 'unsupported') return false;
+    if (audioBus.status === 'running' && Tone.getContext().state === 'running') return true;
     if (this.startPromise) return this.startPromise;
     this.setStatus('starting');
     this.startPromise = (async () => {
@@ -108,7 +101,7 @@ class AudioEngine {
         await Tone.start();
         void this.master; // build bus
         this.setStatus(Tone.getContext().state === 'running' ? 'running' : 'suspended');
-        return this._status === 'running';
+        return audioBus.status === 'running';
       } catch (e) {
         this.setStatus('error', e instanceof Error ? e.message : 'Audio could not be started.');
         return false;
@@ -138,34 +131,25 @@ class AudioEngine {
 
   /** Register a live instrument so `stopAll` can silence it. Returns an unregister fn. */
   register(r: Releasable): () => void {
-    this.live.add(r);
-    return () => this.live.delete(r);
+    return audioBus.register(r);
   }
 
   /** Release every sounding note on registered instruments (route changes, panic). */
   stopAll() {
-    this.live.forEach((r) => {
-      try {
-        r.releaseAll();
-      } catch {
-        /* ignore */
-      }
-    });
+    audioBus.stopAll();
   }
 
   onStatus(cb: Listener): () => void {
-    this.listeners.add(cb);
-    return () => this.listeners.delete(cb);
+    return audioBus.onStatus(cb);
   }
 
   /** Activity events power honest practice-time tracking (only counts real playing). */
   markActivity(source: string) {
-    this.activity.forEach((cb) => cb(source));
+    audioBus.markActivity(source);
   }
 
   onActivity(cb: ActivityListener): () => void {
-    this.activity.add(cb);
-    return () => this.activity.delete(cb);
+    return audioBus.onActivity(cb);
   }
 
   /** Schedule a UI callback to fire when the audio clock reaches `time`. */
@@ -174,15 +158,10 @@ class AudioEngine {
   }
 
   private setStatus(s: EngineStatus, error?: string) {
-    this._status = s;
-    this._error = error;
-    this.listeners.forEach((l) => l(s, error));
+    audioBus.setStatus(s, error);
   }
 }
 
 export const audioEngine = new AudioEngine();
+audioBus.attach(audioEngine);
 
-/** Convert 0..1 slider value to decibels (with -60 dB floor treated as silence). */
-export function gainToDb(v: number): number {
-  return v <= 0.001 ? -Infinity : 20 * Math.log10(v);
-}
