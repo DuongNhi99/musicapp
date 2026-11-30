@@ -90,7 +90,7 @@ Current Chrome/Edge, Firefox and Safari (desktop & mobile). Requirements: Web Au
 - Rhythm feedback accuracy depends on device input/output latency; calibrate on each device (especially Bluetooth audio).
 - Time-stretch/transposition of backing tracks uses granular synthesis and has audible artefacts at extreme settings (labelled in the UI).
 - Lessons include **placeholder video blocks, clearly labelled** — no video content ships with the sample courses. Exercise results (best, challenge best, fastest time, completions) and quiz scores are stored per lesson.
-- Sheet player: repeat barlines and 1st/2nd endings are expanded (the cursor follows each pass); D.C./D.S./Coda jumps are not followed (a warning is shown). Grace notes play as quick ornaments just before the beat. Percussion staves are skipped, transpose changes audio and Wait-mode targets but does not re-engrave the notation, compressed `.mxl` is not supported (export uncompressed MusicXML).
+- Sheet player: repeats, n-th endings and D.C./D.S./Segno/Coda/Fine navigation are expanded (the cursor follows each pass; after a D.C./D.S. repeats are not retaken and the last ending is played, per common convention). Grace notes play as quick ornaments just before the beat. Percussion staves are skipped, transpose changes audio and Wait-mode targets but does not re-engrave the notation, compressed `.mxl` is not supported (export uncompressed MusicXML).
 - Backing tracks are short (30–48 s) seamless loops; 5 of 8 are full-mix only and say so (no fake stem controls).
 - No cloud sync or accounts by design; use Export/Import in Settings to move data between devices.
 

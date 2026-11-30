@@ -28,6 +28,27 @@ describe('performanceOrder', () => {
     const flow: MeasureFlow[] = [{ repeatForward: true }, { repeatBackward: 2 }, { repeatForward: true }, { repeatBackward: 2 }];
     expect(order(flow)).toEqual([0, 1, 0, 1, 2, 3, 2, 3]);
   });
+  it('D.C. al Fine: back to the start, stop at Fine', () => {
+    // A1 A2(Fine) B1 B2(D.C.)
+    expect(order([{}, { fine: true }, {}, { daCapo: true }])).toEqual([0, 1, 2, 3, 0, 1]);
+  });
+  it('D.S. al Coda: back to the segno, jump at To Coda', () => {
+    // 0 | 1(segno) | 2(To Coda) | 3(D.S.) | 4(Coda) | 5
+    const flow: MeasureFlow[] = [{}, { segno: true }, { toCoda: true }, { dalSegno: true }, { codaStart: true }, {}];
+    expect(order(flow)).toEqual([0, 1, 2, 3, 1, 2, 4, 5]);
+  });
+  it('ignores Fine / To Coda before the jump', () => {
+    expect(order([{ fine: true }, {}])).toEqual([0, 1]);
+    expect(order([{ toCoda: true }, {}, { codaStart: true }])).toEqual([0, 1, 2]);
+  });
+  it('after D.C. repeats are not retaken and only the last volta plays', () => {
+    // |: 0 |1. 1 :|2. 2 | 3 D.C. al Fine (Fine at 2)
+    const flow: MeasureFlow[] = [{ repeatForward: true }, { ending: [1], repeatBackward: 2 }, { ending: [2], fine: true }, { daCapo: true }];
+    expect(order(flow)).toEqual([0, 1, 0, 2, 3, 0, 2]);
+  });
+  it('takes each D.C. only once', () => {
+    expect(order([{}, { daCapo: true }, {}])).toEqual([0, 1, 0, 1, 2]);
+  });
   it('treats a later :| without |: as repeating from after the previous section', () => {
     const flow: MeasureFlow[] = [{ repeatBackward: 2 }, {}, { repeatBackward: 2 }];
     expect(order(flow)).toEqual([0, 0, 1, 2, 1, 2]);
@@ -66,5 +87,36 @@ describe('MusicXML repeats & grace notes', () => {
   });
   it('keeps the tempo map valid after unrolling', () => {
     expect(score.tempos[0]).toEqual({ beat: 0, bpm: 120 });
+  });
+});
+
+const dir = (inner: string) => `<direction placement="above"><direction-type>${inner}</direction-type></direction>`;
+const dirSound = (inner: string, sound: string) => `<direction placement="above"><direction-type>${inner}</direction-type><sound ${sound}/></direction>`;
+const one = (n: number, step: string, extra = '') => bar(n, extra + note(step, 4, 2));
+const doc = (bars: string) => `<?xml version="1.0"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">${bars}</part></score-partwise>`;
+
+describe('MusicXML D.C. / D.S. navigation', () => {
+  it('follows D.S. al Coda from <sound> attributes and segno/coda signs', () => {
+    const xml = doc(
+      one(1, 'C') +
+        one(2, 'D', dirSound('<segno/>', 'segno="s1"')) +
+        one(3, 'E', dirSound('<words>To Coda</words>', 'tocoda="c1"')) +
+        one(4, 'F', dirSound('<words>D.S. al Coda</words>', 'dalsegno="s1"')) +
+        one(5, 'G', dirSound('<coda/>', 'coda="c1"')),
+    );
+    const s = parseMusicXml(xml);
+    expect(s.measures.map((m) => m.writtenIndex)).toEqual([0, 1, 2, 3, 1, 2, 4]);
+    expect(s.notes.map((n) => n.midi)).toEqual([60, 62, 64, 65, 62, 64, 67]);
+    expect(s.warnings).toEqual([]);
+  });
+  it('follows text-only "D.C. al Fine" / "Fine" markings', () => {
+    const xml = doc(one(1, 'C') + one(2, 'D', dir('<words>Fine</words>')) + one(3, 'E') + one(4, 'F', dir('<words>D.C. al Fine</words>')));
+    const s = parseMusicXml(xml);
+    expect(s.measures.map((m) => m.writtenIndex)).toEqual([0, 1, 2, 3, 0, 1]);
+  });
+  it('resolves two plain coda signs as jump point and target', () => {
+    const xml = doc(one(1, 'C') + one(2, 'D', dir('<coda/>')) + one(3, 'E', dir('<words>D.C.</words>')) + one(4, 'G', dir('<coda/>')));
+    const s = parseMusicXml(xml);
+    expect(s.measures.map((m) => m.writtenIndex)).toEqual([0, 1, 2, 0, 1, 3]);
   });
 });

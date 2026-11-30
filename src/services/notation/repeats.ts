@@ -1,6 +1,6 @@
 import type { ChordSymbol, MeasureInfo, PlaybackNote, PlaybackScore, TempoEvent } from './types';
 
-/** Repeat/volta information for one written measure (merged across parts). */
+/** Repeat/volta/navigation information for one written measure (merged across parts). */
 export interface MeasureFlow {
   /** `|:` at the start of the measure */
   repeatForward?: boolean;
@@ -8,6 +8,18 @@ export interface MeasureFlow {
   repeatBackward?: number;
   /** volta numbers this measure belongs to (e.g. [1] or [1, 2]); undefined = not inside an ending */
   ending?: number[];
+  /** segno sign at the start of this measure (target of D.S.) */
+  segno?: boolean;
+  /** the coda section starts at this measure (target of "To Coda") */
+  codaStart?: boolean;
+  /** "To Coda" at the end of this measure — taken only after a D.C./D.S. jump */
+  toCoda?: boolean;
+  /** "Fine" at the end of this measure — the piece ends here after a D.C./D.S. jump */
+  fine?: boolean;
+  /** D.C. (da capo) at the end of this measure */
+  daCapo?: boolean;
+  /** D.S. (dal segno) at the end of this measure */
+  dalSegno?: boolean;
 }
 
 export interface PlayStep {
@@ -20,20 +32,38 @@ export interface PlayStep {
 const MAX_STEPS = 4000;
 
 /**
- * Performance order for simple repeats and first/second (n-th) endings.
+ * Performance order for repeats, n-th endings and D.C./D.S. navigation.
  *
- * - `|:` marks the section start (the score start when absent).
- * - `:|` jumps back to the section start until it has been played `times`.
+ * - `|:` marks the section start (the score start when absent); `:|` jumps back
+ *   to it until the section has been played `times`.
  * - A measure inside an ending is played only on the passes listed for it.
- * D.C./D.S./Coda jumps are intentionally not handled (callers warn about them).
+ * - D.C. jumps to the start, D.S. to the (last preceding) segno — each once.
+ *   After such a jump, by common convention repeats are not taken again and
+ *   only the last ending of each volta group is played; "Fine" ends the piece
+ *   and "To Coda" jumps to the next coda section.
  */
 export function performanceOrder(flow: MeasureFlow[]): PlayStep[] {
   const out: PlayStep[] = [];
   const done = new Map<number, number>(); // backward barline → plays completed
+  const usedJumps = new Set<number>();
+  // highest volta number in each contiguous group of ending measures
+  const voltaMax: number[] = [];
+  for (let k = 0; k < flow.length; ) {
+    if (!flow[k]?.ending) {
+      k++;
+      continue;
+    }
+    let e = k;
+    let max = 0;
+    while (e < flow.length && flow[e]?.ending) max = Math.max(max, ...flow[e++].ending!);
+    for (let x = k; x < e; x++) voltaMax[x] = max;
+    k = e;
+  }
   let sectionStart = 0;
   let pass = 1;
   let i = 0;
   let arrivedByJump = false;
+  let afterJump = false;
   while (i < flow.length && out.length < MAX_STEPS) {
     const f = flow[i] ?? {};
     if (f.repeatForward && !arrivedByJump) {
@@ -41,12 +71,12 @@ export function performanceOrder(flow: MeasureFlow[]): PlayStep[] {
       pass = 1;
     }
     arrivedByJump = false;
-    if (f.ending && !f.ending.includes(pass)) {
+    if (f.ending && !f.ending.includes(afterJump ? voltaMax[i] : pass)) {
       i++;
       continue;
     }
     out.push({ measure: i, pass });
-    if (f.repeatBackward) {
+    if (f.repeatBackward && !afterJump) {
       const plays = done.get(i) ?? 1;
       if (plays < f.repeatBackward) {
         done.set(i, plays + 1);
@@ -55,14 +85,39 @@ export function performanceOrder(flow: MeasureFlow[]): PlayStep[] {
         arrivedByJump = true;
         continue;
       }
-      // section finished: following music starts a fresh section
       done.delete(i);
       pass = 1;
       sectionStart = i + 1;
     } else if (f.ending && !flow[i + 1]?.ending) {
-      // leaving the last volta of a section
       pass = 1;
       sectionStart = i + 1;
+    }
+    // navigation (evaluated after any repeat of this measure has been completed)
+    if (afterJump && f.fine) break;
+    if (afterJump && f.toCoda) {
+      const coda = flow.findIndex((x, j) => j > i && x?.codaStart);
+      if (coda >= 0) {
+        i = coda;
+        pass = 1;
+        sectionStart = coda;
+        arrivedByJump = true;
+        continue;
+      }
+    }
+    if ((f.daCapo || f.dalSegno) && !usedJumps.has(i)) {
+      usedJumps.add(i);
+      let target = 0;
+      if (f.dalSegno) {
+        target = -1;
+        for (let j = i; j >= 0; j--) if (flow[j]?.segno) { target = j; break; }
+        if (target < 0) target = Math.max(0, flow.findIndex((x) => x?.segno));
+      }
+      afterJump = true;
+      i = target;
+      pass = 1;
+      sectionStart = target;
+      arrivedByJump = true;
+      continue;
     }
     i++;
   }
@@ -70,7 +125,7 @@ export function performanceOrder(flow: MeasureFlow[]): PlayStep[] {
 }
 
 export function hasRepeats(flow: MeasureFlow[]): boolean {
-  return flow.some((f) => f && (f.repeatBackward || f.ending));
+  return flow.some((f) => f && (f.repeatBackward || f.ending || f.daCapo || f.dalSegno));
 }
 
 const EPS = 1e-6;

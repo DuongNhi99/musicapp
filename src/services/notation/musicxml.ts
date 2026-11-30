@@ -11,7 +11,8 @@ import type { ChordSymbol, MeasureInfo, PartInfo, PlaybackNote, PlaybackScore, S
  * <transpose>, grace notes (played as short ornaments before the beat), chord
  * symbols (<harmony>), TAB string/fret and staff tunings. Repeat barlines and
  * first/second endings are unrolled into performance order (see repeats.ts);
- * D.C./D.S./Coda jumps are not followed and produce a warning.
+ * D.C./D.S./Coda/Fine navigation (from <sound> attributes, segno/coda signs or
+ * the usual text markings) is followed as well.
  */
 
 export class MusicXmlError extends Error {}
@@ -43,6 +44,8 @@ interface PartMeasureData {
   timeSig?: [number, number];
   fifths?: number;
   flow: MeasureFlow;
+  /** a coda sign without explicit <sound> semantics (resolved by position later) */
+  codaSign?: boolean;
 }
 
 interface PartPass {
@@ -136,8 +139,16 @@ export function parseMusicXml(xml: string): PlaybackScore {
       repeatForward: fs.some((x) => x.repeatForward) || undefined,
       repeatBackward: Math.max(0, ...fs.map((x) => x.repeatBackward ?? 0)) || undefined,
       ending: fs.find((x) => x.ending)?.ending,
+      segno: fs.some((x) => x.segno) || undefined,
+      codaStart: fs.some((x) => x.codaStart) || undefined,
+      toCoda: fs.some((x) => x.toCoda) || undefined,
+      fine: fs.some((x) => x.fine) || undefined,
+      daCapo: fs.some((x) => x.daCapo) || undefined,
+      dalSegno: fs.some((x) => x.dalSegno) || undefined,
     };
   });
+  resolveCodaSigns(flow, measures.map((_, m) => passes.some((p) => p.measures[m]?.codaSign)));
+  if (flow.some((x) => x.dalSegno) && !flow.some((x) => x.segno)) warnings.add('D.S. found without a segno sign — jumping to the start instead.');
 
   const written: PlaybackScore = {
     title,
@@ -261,9 +272,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
               pass.tempos.push({ measure: mi, offset: Math.max(0, pos + offset), bpm: pm * BEAT_UNIT[unit] * mult });
             }
           }
-          if (descendants(el, 'segno').length || descendants(el, 'coda').length || (sound && ['dacapo', 'dalsegno', 'tocoda', 'fine'].some((a) => sound.getAttribute(a)))) {
-            pass.warnings.add('D.C./D.S./Coda jumps are not followed — playback continues straight on.');
-          }
+          readNavigation(md, sound, descendants(el, 'segno').length > 0, descendants(el, 'coda').length > 0, descendants(el, 'words').map((w) => text(w) ?? '').join(' '));
           const dyn = descendants(el, 'dynamics')[0];
           if (dyn) {
             const mark = kids(dyn)[0]?.tagName;
@@ -274,6 +283,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
           break;
         }
         case 'sound': {
+          readNavigation(md, el, false, false, '');
           const st = Number(el.getAttribute('tempo'));
           if (st > 0) pass.tempos.push({ measure: mi, offset: pos, bpm: st });
           break;
@@ -300,7 +310,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
               endingEndsHere = true;
             }
           }
-          if (child(el, 'segno') || child(el, 'coda')) pass.warnings.add('D.C./D.S./Coda jumps are not followed — playback continues straight on.');
+          readNavigation(md, undefined, !!child(el, 'segno'), !!child(el, 'coda'), '');
           break;
         }
         case 'note': {
@@ -487,4 +497,44 @@ function harmonyText(h: XmlEl): string | undefined {
   const bStep = text(child(bass, 'bass-step'));
   if (bStep) label += `/${bStep}${accidental(num(child(bass, 'bass-alter')))}`;
   return label;
+}
+
+/** Collect D.C./D.S./Segno/Coda/Fine information for a measure. */
+function readNavigation(md: PartMeasureData, sound: XmlEl | undefined, segnoSign: boolean, codaSign: boolean, words: string) {
+  const f = md.flow;
+  const has = (a: string) => !!sound?.getAttribute(a);
+  if (segnoSign || has('segno')) f.segno = true;
+  if (has('coda')) f.codaStart = true;
+  if (has('tocoda')) f.toCoda = true;
+  if (has('fine')) f.fine = true;
+  if (sound?.getAttribute('dacapo') === 'yes') f.daCapo = true;
+  if (has('dalsegno')) f.dalSegno = true;
+  if (codaSign && !has('coda') && !has('tocoda')) md.codaSign = true;
+  const w = words.trim();
+  if (!w || has('dacapo') || has('dalsegno') || has('fine') || has('tocoda')) return;
+  if (/^(d\.?\s?c\.?|da\s+capo)(\s|$)/i.test(w)) f.daCapo = true;
+  else if (/^(d\.?\s?s\.?|dal\s+segno)(\s|$)/i.test(w)) f.dalSegno = true;
+  else if (/^fine\.?$/i.test(w)) f.fine = true;
+  if (/\bto\s+coda\b/i.test(w)) f.toCoda = true;
+}
+
+/**
+ * Coda signs exported without <sound> semantics: the first one after a
+ * "To Coda" point (or the second of two signs) starts the coda; when there are
+ * two signs and no explicit "To Coda", the first one is the jump point.
+ */
+function resolveCodaSigns(flow: MeasureFlow[], signs: boolean[]) {
+  if (flow.some((f) => f.codaStart)) return;
+  const idx = signs.map((s, i) => (s ? i : -1)).filter((i) => i >= 0);
+  if (!idx.length) return;
+  const to = flow.findIndex((f) => f.toCoda);
+  if (to >= 0) {
+    const start = idx.find((i) => i > to);
+    if (start !== undefined) flow[start].codaStart = true;
+  } else if (idx.length >= 2) {
+    flow[idx[0]].toCoda = true;
+    flow[idx[1]].codaStart = true;
+  } else {
+    flow[idx[0]].codaStart = true;
+  }
 }
