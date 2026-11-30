@@ -224,7 +224,6 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 data-midi={m}
                 role={interactive ? 'button' : undefined}
                 tabIndex={interactive ? 0 : undefined}
-                aria-label={midiToName(m, preferFlats)}
                 aria-pressed={interactive ? !!active : undefined}
                 onKeyDown={interactive ? (e) => onKeyDown(e, m) : undefined}
                 onKeyUp={interactive ? (e) => onKeyUp(e, m) : undefined}
@@ -235,8 +234,9 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 )}
                 style={{ left: `${(i / nWhite) * 100}%`, width: `${100 / nWhite}%`, height: '100%' }}
               >
-                {keyHints?.get(m) && <span className="mb-1 rounded bg-black/10 px-1 font-mono text-[10px] font-bold text-[#3b4350]">{keyHints.get(m)}</span>}
-                <span className="text-[10px] font-bold text-[#56606e]">{label(m)}</span>
+                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? ` (key ${keyHints.get(m)})` : ''}`}</span>}
+                {keyHints?.get(m) && <span aria-hidden className="mb-1 rounded bg-black/10 px-1 font-mono text-[10px] font-bold text-[#2b323d]">{keyHints.get(m)}</span>}
+                <span aria-hidden className="text-[10px] font-bold text-[#3b4350]">{label(m)}</span>
               </div>
             );
           })}
@@ -249,7 +249,6 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 data-midi={m}
                 role={interactive ? 'button' : undefined}
                 tabIndex={interactive ? 0 : undefined}
-                aria-label={midiToName(m, preferFlats)}
                 aria-pressed={interactive ? !!active : undefined}
                 onKeyDown={interactive ? (e) => onKeyDown(e, m) : undefined}
                 onKeyUp={interactive ? (e) => onKeyUp(e, m) : undefined}
@@ -259,8 +258,9 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 )}
                 style={{ left: `${left}%`, width: `${(100 / nWhite) * 0.6}%`, height: '62%' }}
               >
-                {keyHints?.get(m) && <span className="rounded bg-white/15 px-0.5 font-mono text-[9px] font-bold text-white/80">{keyHints.get(m)}</span>}
-                {labels === 'all' && <span className="mt-0.5 text-[8px] font-bold text-white/60">{pretty(midiToName(m, preferFlats, false))}</span>}
+                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? ` (key ${keyHints.get(m)})` : ''}`}</span>}
+                {keyHints?.get(m) && <span aria-hidden className="rounded bg-white/15 px-0.5 font-mono text-[9px] font-bold text-white/80">{keyHints.get(m)}</span>}
+                {labels === 'all' && <span aria-hidden className="mt-0.5 text-[8px] font-bold text-white/70">{pretty(midiToName(m, preferFlats, false))}</span>}
               </div>
             );
           })}

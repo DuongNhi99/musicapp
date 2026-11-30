@@ -181,7 +181,7 @@ export default function CircleOfFifthsPage() {
           <Panel title="Diatonic chords" action={<Toggle label="7ths" checked={sevenths} onChange={setSevenths} />}>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {chords.map((d) => (
-                <button key={d.degree} type="button" onClick={() => playChord(chordMidiNotes(d.chord, 3))} className="flex flex-col items-center rounded-xl border border-line bg-elevated py-2 hover:border-line-strong" aria-label={`${d.roman}: ${d.chord.symbol}`}>
+                <button key={d.degree} type="button" onClick={() => playChord(chordMidiNotes(d.chord, 3))} className="flex flex-col items-center rounded-xl border border-line bg-elevated py-2 hover:border-line-strong">
                   <span className="font-mono text-[11px] text-muted">{d.roman}</span>
                   <span className="font-mono text-sm font-bold">{pretty(d.chord.symbol)}</span>
                   <span className="mt-0.5 text-[9px] uppercase tracking-wider text-subtle">{d.function}</span>

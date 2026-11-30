@@ -208,15 +208,16 @@ function Cell({
           onPlay(stringIndex, fret, midi);
         }
       }}
-      aria-label={`${open ? 'Open string' : `Fret ${fret}`}, string ${stringCount - stringIndex}: ${midiToName(midi, preferFlats)}`}
       className={cn('group relative flex h-9 w-full items-center justify-center sm:h-10', onPlay ? 'cursor-pointer' : 'cursor-default', open && 'justify-start pl-2')}
       style={{ touchAction: 'manipulation' }}
     >
+      <span className="sr-only">{`${midiToName(midi, preferFlats)}, ${open ? 'open string' : `fret ${fret}`}, string ${stringCount - stringIndex}`}</span>
       {/* string */}
       <span className={cn('pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2', open && 'left-auto right-0 w-3')} style={{ height: px, background: active ? 'var(--c-amber)' : 'var(--c-string)', boxShadow: '0 1px 1px rgba(0,0,0,0.5)' }} />
-      {open && <span className="relative z-10 w-6 text-left font-mono text-[11px] font-bold text-muted">{openLabel ? pretty(openLabel) : pretty(name)}</span>}
+      {open && <span aria-hidden className="relative z-10 w-6 text-left font-mono text-[11px] font-bold text-muted">{openLabel ? pretty(openLabel) : pretty(name)}</span>}
       {(tone || active) && (
         <span
+          aria-hidden
           className={cn(
             'relative z-10 grid h-7 min-w-7 place-items-center rounded-full px-1 text-[10px] font-extrabold shadow transition-transform',
             active ? 'scale-110 bg-amber text-on-amber ring-2 ring-amber/40' : dot,
@@ -226,7 +227,7 @@ function Cell({
           {showLabel || active ? pretty(label) : ''}
         </span>
       )}
-      {!tone && !active && noteLabels === 'all' && !open && <span className="relative z-10 rounded bg-black/40 px-1 text-[9px] font-bold text-white/75">{pretty(name)}</span>}
+      {!tone && !active && noteLabels === 'all' && !open && <span aria-hidden className="relative z-10 rounded bg-black/40 px-1 text-[9px] font-bold text-white/75">{pretty(name)}</span>}
       {onPlay && !tone && !active && <span className="pointer-events-none absolute inset-1 rounded-md opacity-0 transition-opacity group-hover:bg-white/8 group-hover:opacity-100" />}
     </button>
   );

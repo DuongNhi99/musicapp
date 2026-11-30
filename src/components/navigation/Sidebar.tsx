@@ -19,7 +19,7 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
           type="button"
           onClick={onOpenPalette}
           className={cn('flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-elevated px-2.5 text-sm text-subtle hover:text-fg', collapsed && 'justify-center px-0')}
-          aria-label="Search and quick actions"
+          aria-label={collapsed ? 'Search and quick actions' : undefined}
         >
           <Search className="h-4 w-4" />
           {!collapsed && (

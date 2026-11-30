@@ -317,10 +317,10 @@ export function FrettedStudio(props: FrettedStudioProps) {
                       void strumNow(v);
                     }}
                     className={cn('shrink-0 rounded-xl border p-2 transition-colors', i === voicingIdx ? 'border-amber bg-amber-soft' : 'border-line bg-elevated hover:border-line-strong')}
-                    aria-label={`Voicing ${i + 1} of ${pretty(chord.symbol)}`}
                     aria-pressed={i === voicingIdx}
                   >
-                    <ChordDiagram voicing={v} stringNames={stringNames} title={i === 0 ? chord.symbol : `${chord.symbol} (${i + 1})`} size={0.9} />
+                    <span className="sr-only">{`Play ${i === 0 ? chord.symbol : `${chord.symbol} voicing ${i + 1}`}: ${v.frets.map((f) => (f === null ? 'x' : f)).join(' ')}`}</span>
+                    <ChordDiagram voicing={v} stringNames={stringNames} title={i === 0 ? chord.symbol : `${chord.symbol} (${i + 1})`} size={0.9} decorative />
                   </button>
                 ))}
               </div>

@@ -13,7 +13,7 @@
   --c-border-strong: #3a4556;
   --c-text: #f3f5f8;
   --c-muted: #a3adbd;
-  --c-subtle: #6f7a8c;
+  --c-subtle: #939eae;
   --c-amber: #f59e0b;
   --c-amber-soft: rgb(245 158 11 / 0.14);
   /* text/icon colour on solid accent fills */
@@ -46,19 +46,19 @@
   --c-border-strong: #c7d0db;
   --c-text: #131820;
   --c-muted: #556070;
-  --c-subtle: #7d8796;
+  --c-subtle: #5f697a;
   /* darker accents so text meets WCAG AA (≥ 4.5:1) on light surfaces */
-  --c-amber: #b45309;
-  --c-amber-soft: rgb(180 83 9 / 0.12);
+  --c-amber: #a3500a;
+  --c-amber-soft: rgb(163 80 10 / 0.1);
   --c-on-amber: #ffffff;
   --c-on-blue: #ffffff;
   --c-on-green: #ffffff;
   --c-blue: #0369a1;
   --c-blue-soft: rgb(3 105 161 / 0.1);
-  --c-green: #15803d;
-  --c-green-soft: rgb(21 128 61 / 0.1);
-  --c-red: #dc2626;
-  --c-red-soft: rgb(220 38 38 / 0.1);
+  --c-green: #166534;
+  --c-green-soft: rgb(22 101 52 / 0.1);
+  --c-red: #b91c1c;
+  --c-red-soft: rgb(185 28 28 / 0.08);
   --c-key-white: #ffffff;
   --c-key-white-pressed: #fcd58a;
   --c-key-black: #1d232d;

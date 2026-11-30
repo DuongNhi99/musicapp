@@ -11,12 +11,15 @@ export function ChordDiagram({
   title,
   size = 1,
   showFingers = true,
+  decorative = false,
 }: {
   voicing: Pick<FretVoicing, 'frets' | 'fingers' | 'baseFret' | 'barre'>;
   stringNames?: string[];
   title?: string;
   size?: number;
   showFingers?: boolean;
+  /** hide from assistive tech when the surrounding control already names it */
+  decorative?: boolean;
 }) {
   const n = voicing.frets.length;
   const rows = 5;
@@ -32,7 +35,7 @@ export function ChordDiagram({
   const label = `${title ?? 'Chord'} diagram: ${voicing.frets.map((f, i) => `${stringNames?.[i] ?? `string ${i + 1}`} ${f === null ? 'muted' : f === 0 ? 'open' : `fret ${f}`}`).join(', ')}`;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width={width * size} height={height * size} role="img" aria-label={label} className="text-fg">
+    <svg viewBox={`0 0 ${width} ${height}`} width={width * size} height={height * size} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className="text-fg">
       {title && (
         <text x={width / 2} y={16} textAnchor="middle" className="fill-current" style={{ font: '700 14px Manrope, sans-serif' }}>
           {pretty(title)}

@@ -128,7 +128,7 @@ export const NotationView = memo(function NotationView({ xml, engine, zoom, foll
   };
 
   return (
-    <div ref={scrollRef} className={cn('relative overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl border border-line bg-white [scrollbar-gutter:stable]', className)}>
+    <div ref={scrollRef} tabIndex={0} aria-label="Sheet music (scrollable)" className={cn('relative overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl border border-line bg-white [scrollbar-gutter:stable]', className)}>
       {status === 'loading' && (
         <div className="absolute inset-0 z-10 bg-white/90">
           <LoadingBlock label="Engraving notation…" className="text-[#556070]" />

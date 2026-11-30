@@ -134,13 +134,12 @@ export default function ChordLibraryPage() {
           {chords.length === 0 ? (
             <EmptyState title={category === 'Favorites' ? 'No favorites yet' : 'No chords match'} description={category === 'Favorites' ? 'Tap the heart on any chord to save it here.' : 'Try a chord symbol like Am7 or Gsus4.'} className="border-0" />
           ) : (
-            <ul role="listbox" aria-label="Chords">
+            <ul aria-label="Chords">
               {chords.map((c) => (
                 <li key={c.symbol}>
                   <button
                     type="button"
-                    role="option"
-                    aria-selected={current.symbol === c.symbol}
+                    aria-pressed={current.symbol === c.symbol}
                     onClick={() => setSelected(c.symbol)}
                     className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left', current.symbol === c.symbol ? 'bg-amber-soft' : 'hover:bg-elevated')}
                   >

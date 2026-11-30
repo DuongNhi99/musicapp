@@ -261,7 +261,6 @@ export default function TunerPage() {
                         void playReference(m);
                       }}
                       aria-pressed={targetIdx === i}
-                      aria-label={`String ${stringMidis.length - i}: ${midiToName(m, preferFlats)}${done ? ', tuned' : ''}. Click to target and hear reference.`}
                       className={cn(
                         'relative flex flex-col items-center rounded-xl border py-2 transition-colors',
                         isActive ? (status === 'in' ? 'border-green bg-green-soft' : 'border-amber bg-amber-soft') : 'border-line bg-elevated hover:border-line-strong',
@@ -271,6 +270,7 @@ export default function TunerPage() {
                       {done && <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-green" />}
                       <span className="text-lg font-extrabold">{pretty(midiToName(m, preferFlats, false))}</span>
                       <span className="font-mono text-[10px] text-muted">{midiToFreq(m, referencePitch).toFixed(1)}</span>
+                      <span className="sr-only">{` Hz — string ${stringMidis.length - i} (${midiToName(m, preferFlats)})${done ? ', tuned' : ''}. Target it and hear the reference.`}</span>
                     </button>
                   );
                 })}

@@ -15,7 +15,7 @@ export function CardHeader({ title, subtitle, icon, action, className }: { title
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-elevated text-amber">{icon}</div>}
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold text-fg sm:text-base">{title}</h3>
+          <h2 className="truncate text-sm font-bold text-fg sm:text-base">{title}</h2>
           {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
         </div>
       </div>
@@ -33,7 +33,7 @@ export function Panel({ title, children, className, action }: { title?: ReactNod
     <section className={cn('rounded-xl border border-line bg-surface p-3 sm:p-4', className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h3 className="text-xs font-bold uppercase tracking-wider text-subtle">{title}</h3>}
+          {title && <h2 className="text-xs font-bold uppercase tracking-wider text-subtle">{title}</h2>}
           {action}
         </div>
       )}

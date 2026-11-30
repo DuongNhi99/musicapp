@@ -90,6 +90,11 @@ export class OsmdRenderer implements SheetRenderer {
       this.fixCursorSize(cursor);
       if (!this.cursorVisible) cursor.hide();
     }
+    // the cursor is a decorative <img>: give it an empty alt so screen readers skip it
+    this.host.querySelectorAll<HTMLImageElement>('img[id^="cursorImg"]').forEach((img) => {
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+    });
     this.paintHighlight();
     this.listeners.forEach((l) => l());
   }

@@ -39,7 +39,7 @@ export function VoicingsPanel({ chords, onAudition }: { chords: ProgChord[]; onA
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {unique.map(({ chord, index }) => (
           <li key={chord.symbol} className="min-w-0">
-            <button type="button" onClick={() => onAudition(index)} className="flex w-full flex-col items-center rounded-xl border border-line bg-elevated/40 p-2 hover:border-line-strong" aria-label={`Play ${chord.symbol}`}>
+            <button type="button" onClick={() => onAudition(index)} className="flex w-full flex-col items-center rounded-xl border border-line bg-elevated/40 p-2 hover:border-line-strong">
               {view === 'guitar' ? <GuitarBox chord={chord} /> : <PianoVoicing chord={chord} />}
             </button>
           </li>

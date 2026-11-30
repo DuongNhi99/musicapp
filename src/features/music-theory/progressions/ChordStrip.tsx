@@ -19,7 +19,6 @@ export function ChordStrip({ progression, activeIndex, onAudition }: { progressi
                   type="button"
                   onClick={() => onAudition(index)}
                   aria-current={active ? 'true' : undefined}
-                  aria-label={`Play ${chord.symbol} (${chord.roman})`}
                   className={cn(
                     'flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg border px-1 py-2.5 transition-colors',
                     active ? 'border-amber bg-amber-soft ring-2 ring-amber/50' : 'border-line bg-surface hover:border-line-strong hover:bg-elevated',

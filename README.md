@@ -71,6 +71,13 @@ Key decisions:
 - **Honest numbers:** practice time only accrues during real musical activity; XP and badges are derived from stored data; rhythm accuracy is measured from input timestamps mapped to the audio output clock (`getOutputTimestamp`) with optional per-device calibration.
 - **Persistence:** Dexie/IndexedDB for sessions, lesson progress, recordings, drum patterns, saved chords/progressions, practice list, ear-training & rhythm results, track favourites/history/playlists, achievements. `localStorage` holds only small UI preferences (mirrored into IndexedDB so backups include them).
 
+## Accessibility
+
+- Audited with axe-core on every main route in dark **and** light themes: **0 violations** (contrast, names, roles, heading order).
+- Instruments are operable without a mouse: piano keys and fretboard positions are focusable buttons (Enter/Space play), computer-keyboard mappings, and screen-reader names such as “C4 (key A)” or “G3, fret 3, string 1”. Purely visual tokens (key hints, finger numbers, diagram text) are hidden from assistive tech.
+- Light theme accents are darkened so coloured text meets WCAG AA (≥ 4.5:1); text on accent fills uses dedicated on-accent tokens.
+- `prefers-reduced-motion` disables animations; modals trap focus and restore it on close.
+
 ## PWA & offline
 
 - `vite-plugin-pwa` (Workbox `generateSW`) precaches the app shell, all route chunks, piano samples, sheet-music samples and icons. Fonts are cached at runtime.

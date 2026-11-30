@@ -322,7 +322,6 @@ function Pad({ voice, label, short, hint, color, hitCount, onHit }: { voice: Dru
     <button
       type="button"
       data-hit={lit}
-      aria-label={`${label} (key ${hint})`}
       onPointerDown={(e) => {
         e.preventDefault();
         const r = e.currentTarget.getBoundingClientRect();
@@ -340,9 +339,10 @@ function Pad({ voice, label, short, hint, color, hitCount, onHit }: { voice: Dru
       }}
       className={cn('touch-none-select flex aspect-square flex-col items-center justify-center rounded-2xl border-2 bg-elevated text-fg transition-[background-color,transform] duration-75 active:scale-[0.96]', PAD_COLORS[color])}
     >
-      <span className="text-base font-extrabold sm:text-lg">{short}</span>
+      <span aria-hidden className="text-base font-extrabold sm:text-lg">{short}</span>
       <span className="mt-0.5 max-w-full truncate px-1 text-[10px] font-semibold opacity-70">{label}</span>
-      <span className="mt-1 hidden rounded border border-current/30 px-1 font-mono text-[10px] opacity-60 sm:block">{hint}</span>
+      <span aria-hidden className="mt-1 hidden rounded border border-current/30 px-1 font-mono text-[10px] opacity-60 sm:block">{hint}</span>
+      <span className="sr-only">(key {hint})</span>
     </button>
   );
 }

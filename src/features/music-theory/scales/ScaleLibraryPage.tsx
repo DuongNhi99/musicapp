@@ -185,8 +185,8 @@ export default function ScaleLibraryPage() {
                       instrument?.playNote(midi, 0.9);
                     }}
                     className={cn('flex flex-col items-center rounded-xl border py-2 transition-colors hover:border-line-strong', current !== null && pitchClassOfMidi(current) === pitchClass(n) ? 'border-green bg-green-soft' : i === 0 ? 'border-amber/50 bg-amber-soft' : 'border-line bg-elevated')}
-                    aria-label={`Play ${n}, degree ${iv.degree}`}
                   >
+                    <span className="sr-only">Play </span>
                     <span className="text-lg font-extrabold">{pretty(n)}</span>
                     <span className="font-mono text-[11px] text-muted">{iv.degree}</span>
                   </button>
