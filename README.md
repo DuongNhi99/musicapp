@@ -83,7 +83,9 @@ Key decisions:
 
 - `vite-plugin-pwa` (Workbox `generateSW`) precaches the app shell, all route chunks, piano samples, sheet-music samples and icons. Fonts are cached at runtime.
 - Backing-track audio is **not** precached. Use “Save offline” on a track to store it in its own Cache Storage bucket; the player reads from there first. Unsaved tracks show an unavailable state offline.
-- A prompt appears when a new version is available; an offline banner shows when the network drops.
+- A prompt appears when a new version is available (the running version keeps serving until you press Update); an offline banner shows when the network drops.
+- The service worker claims the page on first install, so even a first-time visitor who goes offline can open pages they have not visited yet.
+- Verified in a browser with the network cut: every main route, the sampled piano and guitar, saved backing tracks (play) and unsaved ones (clear message) all behave as described.
 - Install from Settings → “Install” (Chromium) or the browser's “Add to Home Screen” (Safari/iOS). The service worker is only active in `npm run preview` / production builds.
 
 ## Supported browsers

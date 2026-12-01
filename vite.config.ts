@@ -46,6 +46,10 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/audio\//],
         cleanupOutdatedCaches: true,
+        // Take control of the open page as soon as the first install finishes, so a
+        // first-time visitor who goes offline can still open pages whose chunks were
+        // never loaded. (Updates still wait for the user via the update prompt.)
+        clientsClaim: true,
         runtimeCaching: [
           {
             // web fonts: cache so typography works offline (falls back to system fonts otherwise)
