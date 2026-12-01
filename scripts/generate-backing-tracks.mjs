@@ -1079,6 +1079,201 @@ const TRACKS = [
       });
     },
   },
+
+  /* 9 ─────────────────────────────────────────────────────────── */
+  {
+    id: 'midnight-minor-blues',
+    title: 'Midnight Minor',
+    genre: 'Blues',
+    mood: 'Moody',
+    key: 'A',
+    mode: 'minor',
+    bpm: 66,
+    beatsPerBar: 4,
+    feel: 'shuffle',
+    seed: 99,
+    swing: 2 / 3,
+    progression: ['Am7', 'Am7', 'Am7', 'Am7', 'Dm7', 'Dm7', 'Am7', 'Am7', 'F7', 'E7', 'Am7', 'E7'],
+    difficulty: 'Medium',
+    skillLevel: 'Intermediate',
+    instrumentFocus: ['guitar', 'piano', 'vocals'],
+    tags: ['minor blues', '12-bar', 'slow blues', '12/8 feel', '♭VI7–V7'],
+    description: 'A slow 12-bar minor blues in A minor with a triplet (12/8) feel: brushed drums, round bass and late-night piano. Bars 9–10 use the classic F7 → E7 move.',
+    scales: ['A minor pentatonic', 'A blues scale', 'A natural minor', 'A harmonic minor over E7'],
+    tips: {
+      guitar: 'A minor pentatonic box at the 5th fret all the way through; over E7 aim for G♯ (fret 4 on the low E or fret 6 on the D string area) and resolve it to A.',
+      piano: 'Left hand: Am7 = A–G–C, Dm7 = D–C–F. Over F7 → E7 play the shells A–E♭ then G♯–D (the tritones slide down a half step).',
+      bass: 'Long roots on beat 1 and 3, a walk-up of three triplet notes into each chord change. Mute the bass stem to play it yourself.',
+      drums: 'Feel every beat as three: ride/hat on all triplets, snare on 2 and 4 with a soft ghost before it.',
+      vocals: 'Slow phrases with space; sit on C (the minor 3rd) over Am7 and on G♯ over E7 for the tension before the turnaround.',
+    },
+    cover: { from: '#312e81', to: '#0f172a', accent: '#a78bfa', motif: 'rain' },
+    exportStems: true,
+    stems: {
+      drums: { label: 'Drums', role: 'drums', level: 0.6, fx: (x) => reverb(x, { wet: 0.18, room: 0.7 }) },
+      bass: { label: 'Bass', role: 'bass', level: 0.75, fx: (x) => lowpass(x, 1200) },
+      keys: { label: 'Piano', role: 'keys', level: 0.6, fx: (x) => reverb(lowpass(x, 6000), { wet: 0.25 }) },
+    },
+    compose({ T, s, prog }) {
+      const voice = makeVoicer(60, { maxNotes: 4 });
+      const tri = [0, 1 / 3, 2 / 3];
+      const up = { harm: 6, bright: 1.2, decay: 1.4, drive: 1.3 };
+      prog.forEach((sym, bar) => {
+        for (let bt = 0; bt < 4; bt++) tri.forEach((t, i) => (i === 1 ? null : ride(s.drums, T.at(bar, bt + t, { straight: true }), i === 0 ? 0.42 : 0.28)));
+        kick(s.drums, T.at(bar, 0), 0.85, { f0: 110, f1: 45, decay: 6.5 });
+        kick(s.drums, T.at(bar, 2), 0.55, { f0: 110, f1: 45, decay: 6.5 });
+        [1, 3].forEach((bt) => {
+          snare(s.drums, T.at(bar, bt - 1 / 3, { straight: true }), 0.18, { snappy: 0.5 });
+          snare(s.drums, T.at(bar, bt), 0.58, { snappy: 0.8 });
+        });
+        if (bar === 0) crash(s.drums, T.at(0, 0), 0.4);
+        // bass: roots on 1 and 3, triplet walk-up into the next chord
+        const r = rootMidi(sym, 33);
+        const next = prog[(bar + 1) % prog.length];
+        const nr = nearestPc(chordInfo(next).root, r, 30, 48);
+        bassNote(s.bass, T.at(bar, 0), T.beat * 1.6, r, 0.95, up);
+        bassNote(s.bass, T.at(bar, 2), T.beat * 0.9, r + 7 <= 48 ? r + 7 : r - 5, 0.7, up);
+        if (next !== sym) [-3, -2, -1].forEach((d, i) => bassNote(s.bass, T.at(bar, 3 + tri[i], { straight: true }), T.beat * 0.3, nr + d, 0.6, up));
+        else bassNote(s.bass, T.at(bar, 3), T.beat * 0.9, r + 3, 0.55, up);
+        // piano: soft chord on 1, triplet comp on 2-and-3 / 4-and-3
+        const ch = voice(sym);
+        ch.forEach((m) => piano(s.keys, T.at(bar, 0), T.beat * 1.8, m, 0.5));
+        [1 + 2 / 3, 3 + 2 / 3].forEach((p) => ch.forEach((m) => piano(s.keys, T.at(bar, p, { straight: true }), T.beat * 0.5, m, 0.38)));
+      });
+    },
+  },
+
+  /* 10 ────────────────────────────────────────────────────────── */
+  {
+    id: 'dusty-road-country',
+    title: 'Dusty Road',
+    genre: 'Country',
+    mood: 'Driving',
+    key: 'G',
+    mode: 'major',
+    bpm: 112,
+    beatsPerBar: 4,
+    feel: 'straight',
+    seed: 101,
+    progression: ['G', 'G', 'C', 'C', 'G', 'G', 'D', 'D', 'G', 'G', 'C', 'C', 'D', 'D', 'G', 'G'],
+    difficulty: 'Easy',
+    skillLevel: 'Beginner',
+    instrumentFocus: ['guitar', 'bass', 'vocals'],
+    tags: ['country', 'train beat', 'I–IV–V', 'boom-chick', 'open chords'],
+    description: 'A driving country train beat in G: brushed snare sixteenths, “boom-chick” bass and guitar alternating bass notes with strums. Only three open chords — G, C and D.',
+    scales: ['G major pentatonic', 'G major', 'G mixolydian over D'],
+    tips: {
+      guitar: 'Boom-chick: pick the root on beats 1 and 3 (alternate with the 5th) and strum the treble strings on 2 and 4. Hybrid-pick if you can.',
+      piano: 'Left hand plays root then 5th on 1 and 3; right hand short triads on 2 and 4.',
+      bass: 'Root on 1, fifth on 3, walk up the scale in the last beat before each chord change.',
+      drums: 'Train beat: constant brushed sixteenths on the snare with accents on 2 and 4; kick on 1 and 3.',
+      vocals: 'Stay in G major pentatonic (G A B D E); land on the 3rd (B) over G for a classic country sound.',
+    },
+    cover: { from: '#b45309', to: '#451a03', accent: '#fde68a', motif: 'sun' },
+    exportStems: false,
+    stems: {
+      drums: { label: 'Drums', role: 'drums', level: 0.55, fx: (x) => reverb(x, { wet: 0.12 }) },
+      bass: { label: 'Bass', role: 'bass', level: 0.75, fx: (x) => lowpass(x, 1400) },
+      guitar: { label: 'Acoustic guitar', role: 'guitar', level: 0.8, fx: (x) => reverb(highpass(x, 90), { wet: 0.18 }) },
+    },
+    compose({ T, s, prog }) {
+      const voice = makeVoicer(64, { maxNotes: 4 });
+      const up = { harm: 6, bright: 1.6, decay: 1.8, drive: 1.3 };
+      prog.forEach((sym, bar) => {
+        for (let i = 0; i < 16; i++) brush(s.drums, T.at(bar, i / 4), i % 8 === 4 ? 0.75 : i % 4 === 0 ? 0.42 : 0.24);
+        kick(s.drums, T.at(bar, 0), 0.85);
+        kick(s.drums, T.at(bar, 2), 0.7);
+        snare(s.drums, T.at(bar, 1), 0.35, { snappy: 0.6 });
+        snare(s.drums, T.at(bar, 3), 0.35, { snappy: 0.6 });
+        if (bar === 0) crash(s.drums, T.at(0, 0), 0.45);
+        const { root, iv } = chordInfo(sym);
+        const r = rootMidi(sym, 31);
+        const fifth = nearestPc((root + iv[2]) % 12, r + 5, 30, 50);
+        const next = prog[(bar + 1) % prog.length];
+        bassNote(s.bass, T.at(bar, 0), T.beat * 0.9, r, 0.95, up);
+        bassNote(s.bass, T.at(bar, 2), T.beat * 0.9, fifth, 0.8, up);
+        if (next !== sym) {
+          const nr = nearestPc(chordInfo(next).root, r, 30, 50);
+          bassNote(s.bass, T.at(bar, 3), T.beat * 0.45, nr - 2, 0.6, up);
+          bassNote(s.bass, T.at(bar, 3.5), T.beat * 0.45, nr - 1, 0.6, up);
+        }
+        // guitar boom-chick: bass note on 1 and 3 (root, then 5th), treble strums on 2 and 4 (+ "and" of 4)
+        const gr = rootMidi(sym, 40);
+        const g5 = nearestPc((root + iv[2]) % 12, gr + 3, 40, 55);
+        pluck(s.guitar, T.at(bar, 0), gr, 0.85, { dur: T.beat * 0.9, damp: 0.995, bright: 0.65 });
+        pluck(s.guitar, T.at(bar, 2), g5, 0.75, { dur: T.beat * 0.9, damp: 0.995, bright: 0.65 });
+        const ch = voice(sym);
+        strum(s.guitar, T.at(bar, 1), ch, 0.6, { spread: 0.009, dur: T.beat * 0.6, damp: 0.994, bright: 0.75 });
+        strum(s.guitar, T.at(bar, 3), ch, 0.6, { spread: 0.009, dur: T.beat * 0.45, damp: 0.994, bright: 0.75 });
+        strum(s.guitar, T.at(bar, 3.5), ch, 0.4, { down: false, spread: 0.007, dur: T.beat * 0.4, damp: 0.994, bright: 0.75 });
+      });
+    },
+  },
+
+  /* 11 ────────────────────────────────────────────────────────── */
+  {
+    id: 'island-time-reggae',
+    title: 'Island Time',
+    genre: 'Reggae',
+    mood: 'Relaxed',
+    key: 'G',
+    mode: 'major',
+    bpm: 76,
+    beatsPerBar: 4,
+    feel: 'straight',
+    seed: 111,
+    progression: ['G', 'C', 'D', 'C', 'G', 'C', 'D', 'C', 'Em', 'C', 'D', 'D'],
+    difficulty: 'Easy',
+    skillLevel: 'Beginner',
+    instrumentFocus: ['guitar', 'piano', 'bass'],
+    tags: ['reggae', 'one-drop', 'skank', 'offbeat', 'organ bubble'],
+    description: 'A laid-back reggae one-drop in G: kick and cross-stick together on beat 3, guitar skank on 2 and 4, organ “bubble” and a melodic bass line with plenty of space.',
+    scales: ['G major pentatonic', 'G major', 'E minor pentatonic'],
+    tips: {
+      guitar: 'Skank: short, muted down-strums on beats 2 and 4 on the higher strings — choke the chord right after hitting it.',
+      piano: 'Bubble: left hand on the beat, right hand chord on the “and”, very short and even.',
+      bass: 'Leave beat 1 mostly empty in a one-drop; play melodic phrases that land on beat 3 with the kick.',
+      drums: 'One-drop: no kick on 1 — kick and cross-stick together on 3; hi-hat steady eighths.',
+      vocals: 'Relaxed phrasing slightly behind the beat; G major pentatonic sits over every chord here.',
+    },
+    cover: { from: '#15803d', to: '#052e16', accent: '#facc15', motif: 'stripes' },
+    exportStems: false,
+    stems: {
+      drums: { label: 'Drums', role: 'drums', level: 0.6, fx: (x) => reverb(x, { wet: 0.15 }) },
+      bass: { label: 'Bass', role: 'bass', level: 0.9, fx: (x) => lowpass(x, 700) },
+      guitar: { label: 'Skank guitar', role: 'guitar', level: 0.45, fx: (x) => reverb(highpass(x, 250), { wet: 0.2 }) },
+      keys: { label: 'Organ', role: 'keys', level: 0.35, fx: (x) => reverb(lowpass(x, 3500), { wet: 0.2 }) },
+    },
+    compose({ T, s, prog }) {
+      const skank = makeVoicer(66, { maxNotes: 3 });
+      const bubble = makeVoicer(60, { maxNotes: 3 });
+      const up = { harm: 4, bright: 0.9, decay: 1.2, drive: 1.1, thump: 0.4 };
+      prog.forEach((sym, bar) => {
+        for (let i = 0; i < 8; i++) hat(s.drums, T.at(bar, i / 2), i % 2 ? 0.3 : 0.42);
+        kick(s.drums, T.at(bar, 2), 0.95, { f0: 100, f1: 44, decay: 7 });
+        rim(s.drums, T.at(bar, 2), 0.7);
+        if (bar % 4 === 3) [3, 3.25, 3.5].forEach((p, i) => tom(s.drums, T.at(bar, p), 0.45 + i * 0.1, 140 - i * 25));
+        // bass: space on 1, phrase landing on 3
+        const { root, iv } = chordInfo(sym);
+        const r = rootMidi(sym, 31);
+        const third = nearestPc((root + iv[1]) % 12, r + 4, 30, 50);
+        const fifth = nearestPc((root + iv[2]) % 12, r + 7, 30, 50);
+        bassNote(s.bass, T.at(bar, 0.5), T.beat * 0.45, r, 0.75, up);
+        bassNote(s.bass, T.at(bar, 1), T.beat * 0.9, third, 0.7, up);
+        bassNote(s.bass, T.at(bar, 2), T.beat * 1.2, r, 0.95, up);
+        bassNote(s.bass, T.at(bar, 3.5), T.beat * 0.45, fifth, 0.6, up);
+        // skank on 2 and 4 (short, choked strums)
+        const ch = skank(sym);
+        [1, 3].forEach((p) => strum(s.guitar, T.at(bar, p), ch, 0.7, { spread: 0.005, dur: T.beat * 0.16, damp: 0.99, bright: 0.85, rel: 0.02 }));
+        // organ bubble: low note on the beat, chord on the "and"
+        const bch = bubble(sym);
+        for (let bt = 0; bt < 4; bt++) {
+          organ(s.keys, T.at(bar, bt), T.beat * 0.3, bch[0] - 12, 0.35);
+          bch.forEach((m) => organ(s.keys, T.at(bar, bt + 0.5), T.beat * 0.3, m, 0.3));
+        }
+      });
+    },
+  },
 ];
 
 /* ------------------------------------------------------------------ */

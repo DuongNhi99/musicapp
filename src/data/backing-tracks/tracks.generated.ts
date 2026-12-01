@@ -1257,5 +1257,398 @@ export const GENERATED_TRACKS: BackingTrack[] = [
       "accent": "#fef08a",
       "motif": "hills"
     }
+  },
+  {
+    "id": "midnight-minor-blues",
+    "title": "Midnight Minor",
+    "genre": "Blues",
+    "mood": "Moody",
+    "key": "A",
+    "mode": "minor",
+    "bpm": 66,
+    "timeSignature": [
+      4,
+      4
+    ],
+    "feel": "shuffle",
+    "swingRatio": 0.6666666666666666,
+    "durationSec": 43.636364,
+    "bars": 12,
+    "downbeatOffsetSec": 0,
+    "chords": [
+      {
+        "symbol": "Am7",
+        "startBar": 0,
+        "startBeat": 0,
+        "durationBeats": 16
+      },
+      {
+        "symbol": "Dm7",
+        "startBar": 4,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "Am7",
+        "startBar": 6,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "F7",
+        "startBar": 8,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "E7",
+        "startBar": 9,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "Am7",
+        "startBar": 10,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "E7",
+        "startBar": 11,
+        "startBeat": 0,
+        "durationBeats": 4
+      }
+    ],
+    "difficulty": "Medium",
+    "skillLevel": "Intermediate",
+    "instrumentFocus": [
+      "guitar",
+      "piano",
+      "vocals"
+    ],
+    "tags": [
+      "minor blues",
+      "12-bar",
+      "slow blues",
+      "12/8 feel",
+      "♭VI7–V7"
+    ],
+    "description": "A slow 12-bar minor blues in A minor with a triplet (12/8) feel: brushed drums, round bass and late-night piano. Bars 9–10 use the classic F7 → E7 move.",
+    "scales": [
+      "A minor pentatonic",
+      "A blues scale",
+      "A natural minor",
+      "A harmonic minor over E7"
+    ],
+    "tips": {
+      "guitar": "A minor pentatonic box at the 5th fret all the way through; over E7 aim for G♯ (fret 4 on the low E or fret 6 on the D string area) and resolve it to A.",
+      "piano": "Left hand: Am7 = A–G–C, Dm7 = D–C–F. Over F7 → E7 play the shells A–E♭ then G♯–D (the tritones slide down a half step).",
+      "bass": "Long roots on beat 1 and 3, a walk-up of three triplet notes into each chord change. Mute the bass stem to play it yourself.",
+      "drums": "Feel every beat as three: ride/hat on all triplets, snare on 2 and 4 with a soft ghost before it.",
+      "vocals": "Slow phrases with space; sit on C (the minor 3rd) over Am7 and on G♯ over E7 for the tension before the turnaround."
+    },
+    "arrangement": [
+      "Drums",
+      "Bass",
+      "Piano"
+    ],
+    "mix": {
+      "file": "audio/tracks/midnight-minor-blues/mix.mp3",
+      "bytes": 524121,
+      "onsetSec": 0.00043
+    },
+    "loudness": {
+      "rms": 0.1031,
+      "peak": 0.89
+    },
+    "stems": [
+      {
+        "id": "drums",
+        "label": "Drums",
+        "role": "drums",
+        "file": "audio/tracks/midnight-minor-blues/drums.mp3",
+        "bytes": 524121,
+        "onsetSec": 0.00011
+      },
+      {
+        "id": "bass",
+        "label": "Bass",
+        "role": "bass",
+        "file": "audio/tracks/midnight-minor-blues/bass.mp3",
+        "bytes": 524121,
+        "onsetSec": 0.00107
+      },
+      {
+        "id": "keys",
+        "label": "Piano",
+        "role": "keys",
+        "file": "audio/tracks/midnight-minor-blues/keys.mp3",
+        "bytes": 524121,
+        "onsetSec": 0.00052
+      }
+    ],
+    "sampleRate": 44100,
+    "license": "Original — composed & generated for MUSORA. CC0 1.0 (public domain dedication)",
+    "cover": {
+      "from": "#312e81",
+      "to": "#0f172a",
+      "accent": "#a78bfa",
+      "motif": "rain"
+    }
+  },
+  {
+    "id": "dusty-road-country",
+    "title": "Dusty Road",
+    "genre": "Country",
+    "mood": "Driving",
+    "key": "G",
+    "mode": "major",
+    "bpm": 112,
+    "timeSignature": [
+      4,
+      4
+    ],
+    "feel": "straight",
+    "swingRatio": 0.5,
+    "durationSec": 34.285714,
+    "bars": 16,
+    "downbeatOffsetSec": 0,
+    "chords": [
+      {
+        "symbol": "G",
+        "startBar": 0,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "C",
+        "startBar": 2,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "G",
+        "startBar": 4,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "D",
+        "startBar": 6,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "G",
+        "startBar": 8,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "C",
+        "startBar": 10,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "D",
+        "startBar": 12,
+        "startBeat": 0,
+        "durationBeats": 8
+      },
+      {
+        "symbol": "G",
+        "startBar": 14,
+        "startBeat": 0,
+        "durationBeats": 8
+      }
+    ],
+    "difficulty": "Easy",
+    "skillLevel": "Beginner",
+    "instrumentFocus": [
+      "guitar",
+      "bass",
+      "vocals"
+    ],
+    "tags": [
+      "country",
+      "train beat",
+      "I–IV–V",
+      "boom-chick",
+      "open chords"
+    ],
+    "description": "A driving country train beat in G: brushed snare sixteenths, “boom-chick” bass and guitar alternating bass notes with strums. Only three open chords — G, C and D.",
+    "scales": [
+      "G major pentatonic",
+      "G major",
+      "G mixolydian over D"
+    ],
+    "tips": {
+      "guitar": "Boom-chick: pick the root on beats 1 and 3 (alternate with the 5th) and strum the treble strings on 2 and 4. Hybrid-pick if you can.",
+      "piano": "Left hand plays root then 5th on 1 and 3; right hand short triads on 2 and 4.",
+      "bass": "Root on 1, fifth on 3, walk up the scale in the last beat before each chord change.",
+      "drums": "Train beat: constant brushed sixteenths on the snare with accents on 2 and 4; kick on 1 and 3.",
+      "vocals": "Stay in G major pentatonic (G A B D E); land on the 3rd (B) over G for a classic country sound."
+    },
+    "arrangement": [
+      "Drums",
+      "Bass",
+      "Acoustic guitar"
+    ],
+    "mix": {
+      "file": "audio/tracks/dusty-road-country/mix.mp3",
+      "bytes": 411899,
+      "onsetSec": 0
+    },
+    "loudness": {
+      "rms": 0.1225,
+      "peak": 0.89
+    },
+    "stems": [],
+    "sampleRate": 44100,
+    "license": "Original — composed & generated for MUSORA. CC0 1.0 (public domain dedication)",
+    "cover": {
+      "from": "#b45309",
+      "to": "#451a03",
+      "accent": "#fde68a",
+      "motif": "sun"
+    }
+  },
+  {
+    "id": "island-time-reggae",
+    "title": "Island Time",
+    "genre": "Reggae",
+    "mood": "Relaxed",
+    "key": "G",
+    "mode": "major",
+    "bpm": 76,
+    "timeSignature": [
+      4,
+      4
+    ],
+    "feel": "straight",
+    "swingRatio": 0.5,
+    "durationSec": 37.894737,
+    "bars": 12,
+    "downbeatOffsetSec": 0,
+    "chords": [
+      {
+        "symbol": "G",
+        "startBar": 0,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "C",
+        "startBar": 1,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "D",
+        "startBar": 2,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "C",
+        "startBar": 3,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "G",
+        "startBar": 4,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "C",
+        "startBar": 5,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "D",
+        "startBar": 6,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "C",
+        "startBar": 7,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "Em",
+        "startBar": 8,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "C",
+        "startBar": 9,
+        "startBeat": 0,
+        "durationBeats": 4
+      },
+      {
+        "symbol": "D",
+        "startBar": 10,
+        "startBeat": 0,
+        "durationBeats": 8
+      }
+    ],
+    "difficulty": "Easy",
+    "skillLevel": "Beginner",
+    "instrumentFocus": [
+      "guitar",
+      "piano",
+      "bass"
+    ],
+    "tags": [
+      "reggae",
+      "one-drop",
+      "skank",
+      "offbeat",
+      "organ bubble"
+    ],
+    "description": "A laid-back reggae one-drop in G: kick and cross-stick together on beat 3, guitar skank on 2 and 4, organ “bubble” and a melodic bass line with plenty of space.",
+    "scales": [
+      "G major pentatonic",
+      "G major",
+      "E minor pentatonic"
+    ],
+    "tips": {
+      "guitar": "Skank: short, muted down-strums on beats 2 and 4 on the higher strings — choke the chord right after hitting it.",
+      "piano": "Bubble: left hand on the beat, right hand chord on the “and”, very short and even.",
+      "bass": "Leave beat 1 mostly empty in a one-drop; play melodic phrases that land on beat 3 with the kick.",
+      "drums": "One-drop: no kick on 1 — kick and cross-stick together on 3; hi-hat steady eighths.",
+      "vocals": "Relaxed phrasing slightly behind the beat; G major pentatonic sits over every chord here."
+    },
+    "arrangement": [
+      "Drums",
+      "Bass",
+      "Skank guitar",
+      "Organ"
+    ],
+    "mix": {
+      "file": "audio/tracks/island-time-reggae/mix.mp3",
+      "bytes": 455158,
+      "onsetSec": 0.00007
+    },
+    "loudness": {
+      "rms": 0.0881,
+      "peak": 0.89
+    },
+    "stems": [],
+    "sampleRate": 44100,
+    "license": "Original — composed & generated for MUSORA. CC0 1.0 (public domain dedication)",
+    "cover": {
+      "from": "#15803d",
+      "to": "#052e16",
+      "accent": "#facc15",
+      "motif": "stripes"
+    }
   }
 ];
