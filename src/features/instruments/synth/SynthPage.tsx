@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Tone from 'tone';
 import { RotateCcw } from 'lucide-react';
 import { Instrument } from '@/services/audio/instruments/Instrument';
+import { audioEngine } from '@/services/audio/AudioEngine';
 import { usePracticeActivity } from '@/hooks/usePracticeActivity';
 import { useSettings } from '@/stores/settingsStore';
 import { Panel } from '@/components/ui/Card';
@@ -52,11 +53,20 @@ export default function SynthPage() {
   const delayRef = useRef<Tone.FeedbackDelay | null>(null);
 
   useEffect(() => {
-    const poly = new Tone.PolySynth(Tone.MonoSynth, { volume: -16 });
-    const delay = new Tone.FeedbackDelay({ delayTime: '8n.', feedback: 0.3, wet: 0.2 });
+    if (!audioEngine.supported) return; // page stays usable; the audio banner explains
+    let poly: Tone.PolySynth<Tone.MonoSynth>;
+    let delay: Tone.FeedbackDelay;
+    let inst: Instrument;
+    try {
+      poly = new Tone.PolySynth(Tone.MonoSynth, { volume: -16 });
+      delay = new Tone.FeedbackDelay({ delayTime: '8n.', feedback: 0.3, wet: 0.2 });
+      inst = new Instrument({ id: 'synth', name: 'Synth', source: poly, chain: [delay], reverbSend: 0.12, maxPolyphony: 16 });
+    } catch (e) {
+      console.warn('[audio] synth unavailable', e);
+      return;
+    }
     polyRef.current = poly;
     delayRef.current = delay;
-    const inst = new Instrument({ id: 'synth', name: 'Synth', source: poly, chain: [delay], reverbSend: 0.12, maxPolyphony: 16 });
     setInstrument(inst);
     return () => {
       inst.dispose();

@@ -53,7 +53,7 @@ class AudioBus {
   /** Called by the engine module when it is constructed. */
   attach(engine: AudioEngine) {
     this._engine = engine;
-    engine.setMuted(this._muted);
+    // the mute intent is applied when the engine lazily builds its master bus
   }
 
   setStatus(s: EngineStatus, error?: string) {

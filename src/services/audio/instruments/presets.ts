@@ -1,5 +1,6 @@
 import * as Tone from 'tone';
 import { Instrument } from './Instrument';
+import { audioEngine, AudioUnsupportedError } from '../AudioEngine';
 import { renderPluckSet, type PluckModel } from './pluckedString';
 
 export type InstrumentPresetId =
@@ -77,6 +78,8 @@ const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, number];
  * context (it's fine to call before `start()`; sound starts after the gesture).
  */
 export function createInstrument(id: InstrumentPresetId): Instrument {
+  // no Web Audio: fail fast with a typed error the UI treats as "no sound", not a crash
+  if (!audioEngine.supported) throw new AudioUnsupportedError();
   const meta = PRESET_META[id];
   switch (id) {
     case 'grand-piano': {

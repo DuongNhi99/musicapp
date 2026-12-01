@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AudioUnsupportedError } from '@/services/audio/AudioEngine';
 import { createInstrument, type InstrumentPresetId } from '@/services/audio/instruments/presets';
 import type { Instrument, LoadState } from '@/services/audio/instruments/Instrument';
 
@@ -18,7 +19,7 @@ class InstrumentBank {
       try {
         inst = createInstrument(preset);
       } catch (e) {
-        console.error(e);
+        if (!(e instanceof AudioUnsupportedError)) console.error(e);
         return null;
       }
       this.map.set(preset, inst);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AudioUnsupportedError } from '@/services/audio/AudioEngine';
 import { createInstrument, type InstrumentPresetId } from '@/services/audio/instruments/presets';
 import type { Instrument, LoadState } from '@/services/audio/instruments/Instrument';
 
@@ -15,7 +16,8 @@ export function useInstrument(preset: InstrumentPresetId): { instrument: Instrum
     try {
       inst = createInstrument(preset);
     } catch (e) {
-      console.error(e);
+      // unsupported audio is expected in some browsers (banner explains it); anything else is a real error
+      if (!(e instanceof AudioUnsupportedError)) console.error(e);
       setLoadState('error');
       return;
     }

@@ -17,21 +17,31 @@ export type ClickLevel = 'accent' | 'beat' | 'sub';
  * clicks can be scheduled precisely on the audio clock.
  */
 export class ClickVoice {
-  readonly output = new Tone.Volume(-4);
+  /** null when Web Audio is unavailable — the voice is then a silent no-op */
+  readonly output: Tone.Volume | null = null;
   private buffers = new Map<string, AudioBuffer>();
   private unregister: () => void;
 
   constructor(public sound: ClickSound = 'woodblock') {
-    this.output.connect(audioEngine.master);
     this.unregister = audioEngine.register({ releaseAll: () => undefined });
+    if (!audioEngine.supported) return;
+    try {
+      const out = new Tone.Volume(-4);
+      out.connect(audioEngine.master);
+      this.output = out;
+    } catch (e) {
+      console.warn('[audio] metronome click unavailable', e);
+    }
   }
 
   setVolume(db: number) {
-    this.output.volume.rampTo(db, 0.03);
+    this.output?.volume.rampTo(db, 0.03);
   }
 
   /** Schedule one click on the audio clock. */
   click(time: number, level: ClickLevel = 'beat') {
+    const out = this.output;
+    if (!out) return;
     const buf = this.getBuffer(this.sound, level);
     const ctx = Tone.getContext().rawContext as AudioContext;
     const src = ctx.createBufferSource();
@@ -39,7 +49,7 @@ export class ClickVoice {
     const g = ctx.createGain();
     g.gain.value = level === 'accent' ? 1 : level === 'beat' ? 0.7 : 0.38;
     src.connect(g);
-    Tone.connect(g, this.output);
+    Tone.connect(g, out);
     src.start(Math.max(time, ctx.currentTime));
     src.onended = () => {
       src.disconnect();
@@ -103,6 +113,6 @@ export class ClickVoice {
 
   dispose() {
     this.unregister();
-    window.setTimeout(() => this.output.dispose(), 500);
+    window.setTimeout(() => this.output?.dispose(), 500);
   }
 }

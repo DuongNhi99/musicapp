@@ -26,6 +26,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
   const [drag, setDrag] = useState<number | null>(null);
   const theme = useSettings((s) => s.theme);
   const abA = useBackingTrackPlayer((s) => s.abA);
+  const playerStatus = useBackingTrackPlayer((s) => s.status);
   const abB = useBackingTrackPlayer((s) => s.abB);
   const loopMode = useBackingTrackPlayer((s) => s.loopMode);
   const transpose = useBackingTrackPlayer((s) => s.transpose);
@@ -166,7 +167,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
         <div ref={progressRef} className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden" style={{ width: '0%' }}>
           <canvas ref={playedRef} className="absolute inset-y-0 left-0" />
         </div>
-        {!peaks && <div className="absolute inset-0 grid place-items-center text-xs text-subtle">Analysing audio…</div>}
+        {!peaks && <div className="absolute inset-0 grid place-items-center text-xs text-subtle">{playerStatus === 'error' ? 'Waveform unavailable' : 'Analysing audio…'}</div>}
         {abA !== null && <Marker at={pct(abA)} label="A" />}
         {abB !== null && <Marker at={pct(abB)} label="B" />}
         <div ref={headRef} className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-fg shadow-[0_0_6px_rgba(0,0,0,0.5)]" style={{ left: '0%' }} />

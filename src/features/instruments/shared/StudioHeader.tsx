@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { Drum, Guitar, KeyboardMusic, Piano, ChevronLeft, Loader2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import type { LoadState } from '@/services/audio/instruments/Instrument';
+import { useAudio } from '@/stores/audioStore';
 
 const INSTRUMENTS = [
   { to: '/studio/piano', label: 'Piano', icon: Piano },
@@ -44,6 +45,13 @@ export function StudioHeader({ title, subtitle, actions }: { title: string; subt
 }
 
 export function LoadStateBadge({ state, readyLabel }: { state: LoadState; readyLabel?: string }) {
+  const audioStatus = useAudio((st) => st.status);
+  if (audioStatus === 'unsupported')
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs text-amber" role="status">
+        <AlertTriangle className="h-3.5 w-3.5" /> No audio in this browser — visual tools still work
+      </span>
+    );
   if (state === 'loading')
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted" role="status">

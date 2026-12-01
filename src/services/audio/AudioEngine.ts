@@ -19,14 +19,24 @@ export interface Disposable {
  * Browsers only allow audio after a user gesture, so `start()` must be called
  * from an event handler (the UI does this on first interaction).
  */
+export class AudioUnsupportedError extends Error {
+  constructor() {
+    super('This browser does not support the Web Audio API.');
+  }
+}
+
 export class AudioEngine {
+  /** false when the browser has no (standard) Web Audio support; every node factory must then no-op */
+  readonly supported: boolean;
   private _master?: Tone.Volume;
   private _limiter?: Tone.Limiter;
   private _reverb?: Tone.Reverb;
   private startPromise?: Promise<boolean>;
 
   constructor() {
-    if (typeof window === 'undefined' || !(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext)) {
+    // Require the standard, unprefixed AudioContext (Safari ≥ 14.1, all current browsers).
+    this.supported = typeof window !== 'undefined' && typeof window.AudioContext === 'function';
+    if (!this.supported) {
       audioBus.setStatus('unsupported', 'This browser does not support the Web Audio API.');
       return;
     }
@@ -54,6 +64,7 @@ export class AudioEngine {
 
   /** Master bus all instruments should connect to. */
   get master(): Tone.Volume {
+    if (!this.supported) throw new AudioUnsupportedError();
     if (!this._master) {
       this._limiter = new Tone.Limiter(-1).toDestination();
       this._master = new Tone.Volume(-6).connect(this._limiter);
@@ -72,21 +83,25 @@ export class AudioEngine {
   }
 
   get rawContext(): BaseAudioContext {
+    if (!this.supported) throw new AudioUnsupportedError();
     return Tone.getContext().rawContext as BaseAudioContext;
   }
 
   /** Audio-clock time in seconds (no lookAhead offset). */
   now(): number {
+    // without Web Audio there is no audio clock; keep schedulers/timers harmless
+    if (!this.supported) return performance.now() / 1000;
     return Tone.getContext().currentTime;
   }
 
   /** Audio-clock time plus a small safety margin for scheduling. */
   soon(offset = 0.02): number {
-    return Tone.getContext().currentTime + offset;
+    return this.now() + offset;
   }
 
   /** Base latency information, useful for timing feedback compensation. */
   get outputLatency(): number {
+    if (!this.supported) return 0;
     const ctx = Tone.getContext().rawContext as AudioContext;
     return (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
   }
@@ -126,7 +141,8 @@ export class AudioEngine {
   }
 
   setMuted(muted: boolean) {
-    this.master.mute = muted;
+    // only touch the bus if it exists; it picks up audioBus.muted when first built
+    if (this._master) this._master.mute = muted;
   }
 
   /** Register a live instrument so `stopAll` can silence it. Returns an unregister fn. */
@@ -154,6 +170,10 @@ export class AudioEngine {
 
   /** Schedule a UI callback to fire when the audio clock reaches `time`. */
   drawAt(time: number, cb: () => void) {
+    if (!this.supported) {
+      window.setTimeout(cb, Math.max(0, (time - this.now()) * 1000));
+      return;
+    }
     Tone.getDraw().schedule(cb, time);
   }
 

@@ -90,7 +90,9 @@ Key decisions:
 
 ## Supported browsers
 
-Current Chrome/Edge, Firefox and Safari (desktop & mobile). Requirements: Web Audio, ES2022, IndexedDB. The tuner needs `getUserMedia` and a secure context (HTTPS or `localhost`). Install prompts are browser-specific. Very old Safari versions without `AudioContext.getOutputTimestamp` fall back to reported latency for rhythm scoring.
+Current Chrome/Edge, Firefox and Safari (desktop & mobile). Requirements: ES2022 and IndexedDB; sound needs the standard Web Audio API (`AudioContext`, Safari ≥ 14.1).
+
+Tested in a real browser engine on **Chromium (Edge)** and **WebKit** (Safari's engine) — every route at desktop and 320 px, plus the main interactions. If Web Audio is unavailable (e.g. privacy-hardened browsers), the app degrades instead of failing: a banner explains it, instruments/metronome/sequencer/notation/theory keep their visual behaviour silently (the metronome falls back to the performance clock), and backing tracks say they need Web Audio. The tuner needs `getUserMedia` and a secure context (HTTPS or `localhost`). Install prompts are browser-specific. Very old Safari versions without `AudioContext.getOutputTimestamp` fall back to reported latency for rhythm scoring.
 
 ## Known limitations
 

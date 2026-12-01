@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { useMiniPlayerFlag } from './miniPlayerFlag';
 import { useAudio } from '@/stores/audioStore';
+import { audioEngine } from '@/services/audio/AudioEngine';
+
+const NO_AUDIO_MESSAGE = "Backing tracks need the Web Audio API, which this browser doesn't support. Track info and chord charts are still available.";
 import { db } from '@/services/storage/db';
 import { backingTrackService, type EngineState, type LoopMode, type MetronomeOptions, type PlaybackPath } from '@/services/backing-tracks/BackingTrackService';
 import { TrackFileError } from '@/services/backing-tracks/offlineCache';
@@ -196,6 +199,10 @@ export const useBackingTrackPlayer = create<PlayerState>((set, get) => {
         if (opts.autoplay && !svc.isPlaying) await get().play();
         return;
       }
+      if (!audioEngine.supported) {
+        set({ track, queue, queueIndex, error: NO_AUDIO_MESSAGE, status: 'error', peaks: null, stems: [], hasStems: track.stems.length > 0, duration: track.durationSec, position: 0 });
+        return;
+      }
       if (opts.autoplay) void useAudio.getState().ensureStarted(); // keep the user gesture
       set({ track, queue, queueIndex, error: null, peaks: null, stems: [], hasStems: track.stems.length > 0, duration: track.durationSec, position: 0, abA: null, abB: null, loopCount: 0, loweredStem: null });
       if (get().loopMode === 'ab') set({ loopMode: 'off' });
@@ -246,7 +253,7 @@ export const useBackingTrackPlayer = create<PlayerState>((set, get) => {
     play: async () => {
       const ok = await useAudio.getState().ensureStarted();
       if (!ok) {
-        set({ error: 'Audio could not be started. Tap play again, or check that this tab may play sound.' });
+        set({ error: audioEngine.supported ? 'Audio could not be started. Tap play again, or check that this tab may play sound.' : NO_AUDIO_MESSAGE });
         return;
       }
       if (!svc.loadedTrack) {

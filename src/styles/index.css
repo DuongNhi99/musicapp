@@ -232,3 +232,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Screen-reader-only text: pin to the containing block's origin. Without
+   explicit offsets an absolutely positioned element keeps its static position,
+   and WebKit counts that position toward the page width when it sits inside a
+   horizontally scrolled row (unlayered so it extends Tailwind's sr-only). */
+.sr-only {
+  left: 0;
+  top: 0;
+}

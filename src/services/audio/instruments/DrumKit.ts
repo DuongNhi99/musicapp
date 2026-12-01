@@ -31,7 +31,7 @@ export const DRUM_VOICES: DrumVoiceMeta[] = [
  * per voice. Each voice triggers on the audio clock, so it can be scheduled by
  * the step sequencer with sample-accurate timing.
  */
-export class DrumKit {
+class DrumVoices {
   readonly output = new Tone.Volume(-2);
   private kick = new Tone.MembraneSynth({ pitchDecay: 0.045, octaves: 6, oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.42, sustain: 0, release: 0.1 }, volume: 2 });
   private snareBody = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 2, envelope: { attack: 0.001, decay: 0.12, sustain: 0, release: 0.05 }, volume: -8 });
@@ -129,5 +129,45 @@ export class DrumKit {
   dispose() {
     this.unregister();
     window.setTimeout(() => this.nodes.forEach((n) => n.dispose()), 800);
+  }
+}
+
+/**
+ * Public drum kit. Builds the synthesized voices only when Web Audio is
+ * available (and construction succeeds); otherwise it is a silent no-op so
+ * pages using it keep working in browsers without audio support.
+ */
+export class DrumKit {
+  private voices: DrumVoices | null = null;
+
+  constructor() {
+    if (!audioEngine.supported) return;
+    try {
+      this.voices = new DrumVoices();
+    } catch (e) {
+      console.warn('[audio] drum kit unavailable', e);
+    }
+  }
+
+  /** false when no sound can be produced */
+  get available() {
+    return this.voices !== null;
+  }
+
+  trigger(voice: DrumVoiceId, velocity = 0.9, time?: number) {
+    this.voices?.trigger(voice, velocity, time);
+  }
+
+  setVolume(db: number) {
+    this.voices?.setVolume(db);
+  }
+
+  chokeAll() {
+    this.voices?.chokeAll();
+  }
+
+  dispose() {
+    this.voices?.dispose();
+    this.voices = null;
   }
 }
