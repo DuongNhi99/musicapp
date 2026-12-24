@@ -92,7 +92,7 @@ export default function AcademyPage() {
         <EmptyState
           icon={<SearchX className="h-6 w-6" />}
           title={`No ${level !== 'all' ? level.toLowerCase() + ' ' : ''}${instrument !== 'all' ? INSTRUMENT_LABEL[instrument].toLowerCase() + ' ' : ''}courses yet`}
-          description="The sample Academy currently has beginner guitar, piano and ukulele courses plus a short theory course. More levels are planned."
+          description="No course matches these filters. Try another level or instrument, or clear the filters to see every course."
           action={
             <Button onClick={() => setParams(new URLSearchParams(), { replace: true })} variant="secondary">
               Clear filters

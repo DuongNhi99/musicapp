@@ -61,12 +61,12 @@ export function ScorePicker({ currentId, recent, busy, onPickSample, onImportFil
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-subtle">Import your own</h3>
         <div className="rounded-xl border border-dashed border-line-strong p-4 text-sm">
           <p className="text-muted">
-            Uncompressed MusicXML (<span className="font-mono text-fg">.musicxml</span>, <span className="font-mono text-fg">.xml</span>) or MIDI (<span className="font-mono text-fg">.mid</span>, <span className="font-mono text-fg">.midi</span>). Compressed <span className="font-mono">.mxl</span> isn’t supported yet — export uncompressed MusicXML instead. Files stay on this device.
+            MusicXML (<span className="font-mono text-fg">.musicxml</span>, <span className="font-mono text-fg">.xml</span>, <span className="font-mono text-fg">.mxl</span>) or MIDI (<span className="font-mono text-fg">.mid</span>, <span className="font-mono text-fg">.midi</span>). Files stay on this device.
           </p>
           <input
             ref={fileRef}
             type="file"
-            accept=".musicxml,.xml,.mid,.midi,.mxl,application/vnd.recordare.musicxml+xml,audio/midi,audio/x-midi"
+            accept=".musicxml,.xml,.mid,.midi,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,audio/midi,audio/x-midi"
             className="sr-only"
             tabIndex={-1}
             onChange={(e) => {
