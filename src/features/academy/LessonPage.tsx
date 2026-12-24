@@ -27,7 +27,7 @@ export default function LessonPage() {
         icon={<GraduationCap className="h-6 w-6" />}
         title="Lesson not found"
         description="This lesson does not exist in the sample catalogue."
-        action={<ButtonLink to={course ? `/learn/${course.id}` : '/learn'}>{course ? `Back to ${course.title}` : 'Back to the Academy'}</ButtonLink>}
+        action={<ButtonLink to={course ? `/learn/${course.id}` : '/learn'}>{course ? `Back to ${course.title}` : 'Back to courses'}</ButtonLink>}
       />
     );
 
@@ -96,7 +96,7 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
     <div className="mx-auto max-w-4xl space-y-5">
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted">
         <Link to="/learn" className="shrink-0 hover:text-fg">
-          Academy
+          Learn
         </Link>
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-subtle" />
         <Link to={`/learn/${course.id}`} className="truncate font-semibold hover:text-fg">

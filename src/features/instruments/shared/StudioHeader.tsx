@@ -6,33 +6,35 @@ import type { LoadState } from '@/services/audio/instruments/Instrument';
 import { useAudio } from '@/stores/audioStore';
 
 const INSTRUMENTS = [
-  { to: '/studio/piano', label: 'Piano', icon: Piano },
   { to: '/studio/guitar', label: 'Guitar', icon: Guitar },
+  { to: '/studio/piano', label: 'Piano', icon: Piano },
   { to: '/studio/bass', label: 'Bass', icon: Guitar },
   { to: '/studio/drums', label: 'Drums', icon: Drum },
   { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar },
   { to: '/studio/synth', label: 'Synth', icon: KeyboardMusic },
 ];
 
-/** Instrument switcher + title row shared by every studio instrument. */
-export function StudioHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+/** Title row shared by every studio instrument, with a switcher (hidden on the main guitar page). */
+export function StudioHeader({ title, subtitle, actions, switcher = true }: { title: string; subtitle?: ReactNode; actions?: ReactNode; switcher?: boolean }) {
   return (
     <div className="mb-4">
-      <nav aria-label="Instruments" className="-mx-4 mb-3 flex items-center gap-1 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
-        <NavLink to="/studio" end className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="All instruments">
-          <ChevronLeft className="h-5 w-5" />
-        </NavLink>
-        {INSTRUMENTS.map((i) => (
-          <NavLink
-            key={i.to}
-            to={i.to}
-            className={({ isActive }) => cn('flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold', isActive ? 'bg-amber-soft text-amber' : 'text-muted hover:bg-elevated hover:text-fg')}
-          >
-            <i.icon className="h-4 w-4" />
-            {i.label}
+      {switcher && (
+        <nav aria-label="Instruments" className="-mx-4 mb-3 flex items-center gap-1 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+          <NavLink to="/studio" end className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="All instruments">
+            <ChevronLeft className="h-5 w-5" />
           </NavLink>
-        ))}
-      </nav>
+          {INSTRUMENTS.map((i) => (
+            <NavLink
+              key={i.to}
+              to={i.to}
+              className={({ isActive }) => cn('flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold', isActive ? 'bg-amber-soft text-amber' : 'text-muted hover:bg-elevated hover:text-fg')}
+            >
+              <i.icon className="h-4 w-4" />
+              {i.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h1>

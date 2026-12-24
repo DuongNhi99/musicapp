@@ -9,7 +9,7 @@ import type { Course, Lesson } from './types';
 export * from './types';
 
 /** All Academy courses. Every course here is original sample content. */
-export const COURSES: Course[] = [beginnerGuitar, beginnerPiano, theoryBasics, ukuleleStarter, bassBasics, drumBasics, intermediateGuitar, intermediatePiano];
+export const COURSES: Course[] = [beginnerGuitar, intermediateGuitar, theoryBasics, beginnerPiano, intermediatePiano, ukuleleStarter, bassBasics, drumBasics];
 
 const BY_ID = new Map(COURSES.map((c) => [c.id, c]));
 

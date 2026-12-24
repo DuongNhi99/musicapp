@@ -19,7 +19,7 @@ export default function CoursePage() {
         icon={<GraduationCap className="h-6 w-6" />}
         title="Course not found"
         description="This course does not exist (or was removed from the sample catalogue)."
-        action={<ButtonLink to="/learn">Back to the Academy</ButtonLink>}
+        action={<ButtonLink to="/learn">Back to courses</ButtonLink>}
       />
     );
   if (!progress || loading) return <LoadingBlock label="Loading course…" />;
@@ -30,7 +30,7 @@ export default function CoursePage() {
   return (
     <div className="space-y-5">
       <Link to="/learn" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
-        <ArrowLeft className="h-4 w-4" /> Academy
+        <ArrowLeft className="h-4 w-4" /> Learn
       </Link>
       <PageHeader
         title={course.title}

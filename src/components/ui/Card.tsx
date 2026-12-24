@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -26,6 +27,20 @@ export function CardHeader({ title, subtitle, icon, action, className }: { title
 
 export function CardBody({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('p-4 pt-2 sm:p-5 sm:pt-2', className)}>{children}</div>;
+}
+
+/** Collapsed-by-default section for secondary controls; `hint` shows the current values while closed. */
+export function Disclosure({ title, hint, children, className }: { title: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <details className={cn('group rounded-xl border border-line bg-surface', className)}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2 hover:bg-elevated/50 sm:px-4 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-bold">{title}</span>
+        <span className="min-w-0 flex-1 truncate text-right text-xs text-muted">{hint}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-subtle transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="p-3 pt-1 sm:p-4 sm:pt-1">{children}</div>
+    </details>
+  );
 }
 
 export function Panel({ title, children, className, action }: { title?: ReactNode; children: ReactNode; className?: string; action?: ReactNode }) {

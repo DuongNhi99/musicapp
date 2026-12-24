@@ -61,7 +61,7 @@ export default function ScaleLibraryPage() {
   const preferFlatsSetting = useSettings((s) => s.preferFlats);
   const [root, setRoot] = useState('C');
   const [scaleId, setScaleId] = useState('major');
-  const [view, setView] = useState<'piano' | 'guitar'>('piano');
+  const [view, setView] = useState<'piano' | 'guitar'>('guitar');
   const [exercise, setExercise] = useState<Exercise>('updown');
   const [bpm, setBpm] = useState(100);
   const [playing, setPlaying] = useState(false);
@@ -157,7 +157,7 @@ export default function ScaleLibraryPage() {
           options={SCALE_TYPES.map((s) => ({ value: s.id, label: `${s.name} — ${s.family}` }))}
         />
         <div className="flex items-end">
-          <Segmented label="Instrument view" value={view} onChange={setView} options={[{ value: 'piano', label: 'Piano' }, { value: 'guitar', label: 'Guitar' }]} />
+          <Segmented label="Instrument view" value={view} onChange={setView} options={[{ value: 'guitar', label: 'Guitar' }, { value: 'piano', label: 'Piano' }]} />
         </div>
       </div>
 

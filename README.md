@@ -1,6 +1,6 @@
 # MUSORA — Interactive Music Learning & Practice Studio
 
-An installable, offline-friendly PWA for playing virtual instruments, tuning, practising rhythm, reading sheet music with synced playback, jamming with backing tracks, learning theory and following starter courses. Everything runs locally in the browser; there is no account and no cloud sync.
+A guitar-first, installable, offline-friendly PWA (with piano, bass, drums, ukulele and synth alongside) for playing virtual instruments, tuning, practising rhythm, reading sheet music with synced playback, jamming with backing tracks, learning theory and following starter courses. Everything runs locally in the browser; there is no account and no cloud sync.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Asset scripts (outputs are committed, re-run only to regenerate):
 
 | Area | Route | Status |
 | --- | --- | --- |
-| Dashboard | `/` | Streak, daily goal ring, continue-learning, 7-day practice chart, quests, recommended lessons, achievements, practice list, quick launch |
+| Home | `/` | Next lesson, daily goal ring, streak, six guitar tools, practice list (once it has items) |
 | Piano / keyboard | `/studio/piano` | 25/49/61/88 keys, mouse/multi-touch/computer keys (glissando, velocity by press position), octave shift, sustain (Space or latch), volume, 5 sounds, chord detection, record/playback/save |
 | Guitar | `/studio/guitar` | 12–24 frets, 6 tunings, capo, note labels, chord mode with computed voicings + diagrams, strum/picking patterns at any BPM, chord sequences, scale overlay, recorder |
 | Bass / Ukulele | `/studio/bass`, `/studio/ukulele` | 4/5-string bass and 4 ukulele tunings on the same fretboard engine (ukulele includes chord shapes & strumming) |
@@ -40,7 +40,7 @@ Asset scripts (outputs are committed, re-run only to regenerate):
 | Backing tracks | `/backing-tracks`, `/jam-studio` | 11 original loopable tracks (major & minor blues, lo-fi, rock, pop, jazz, funk, bossa, 3/4 folk, country, reggae) with exact BPM/key/chord metadata; 4 have real isolated stems (mixer with volume/mute/solo). Real waveform, seek, A/B loop, fades, speed 50–150 % & transpose (labelled granular mode), metronome + count-in on the track's beat grid, practice modes incl. tempo ramp and play-along chord display, favourites, history, playlists, queue, persistent mini player, explicit save-offline |
 | Theory | `/theory/*` | Chord library, scale library, circle of fifths, progression generator (MIDI export), ear training |
 | Academy | `/learn/*` | Eight sample courses — Beginner & Intermediate Guitar (barre chords, 7th chords, pentatonic box, blues soloing), Beginner & Intermediate Piano (inversions/voice leading, left-hand patterns, ii–V–I, scale fingering), Music Theory Basics, Ukulele Starter, Bass Basics, Drum Basics — with verified interactive exercises (follow notes, listen & repeat, play the chord, timed rhythm taps), drum grooves on the kit, quizzes and stored results |
-| Profile / Settings | `/profile`, `/settings` | XP/levels/badges, practice calendar, export/import/reset data, theme, goal, calibration, storage persistence, install |
+| Progress / Settings | `/profile`, `/settings` | 7-day practice chart, daily quests, XP/levels/badges, practice calendar, export/import/reset data, theme, goal, calibration, storage persistence, install |
 
 ## Architecture
 

@@ -1,11 +1,43 @@
-import { NavLink } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
-import { NAV_ITEMS } from './navItems';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
+import { NAV_ITEMS, isNavActive, type NavItem } from './navItems';
 import { cn } from '@/utils/cn';
 import { Kbd } from '@/components/ui/display';
 import { Logo } from './Logo';
 
 export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boolean; onToggle: () => void; onOpenPalette: () => void }) {
+  const { pathname } = useLocation();
+  const [moreOpen, setMoreOpen] = useState(() => localStorage.getItem('musora-nav-more') === '1');
+  const main = NAV_ITEMS.filter((n) => n.group === 'main');
+  const more = NAV_ITEMS.filter((n) => n.group === 'more');
+
+  const toggleMore = () => {
+    localStorage.setItem('musora-nav-more', moreOpen ? '0' : '1');
+    setMoreOpen(!moreOpen);
+  };
+
+  const renderItem = (item: NavItem) => {
+    const active = isNavActive(item, pathname);
+    return (
+      <Link
+        key={item.to}
+        to={item.to}
+        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'group flex h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors',
+          collapsed && 'justify-center px-0',
+          active ? 'bg-amber-soft text-amber' : 'text-muted hover:bg-elevated hover:text-fg',
+        )}
+      >
+        <item.icon className="h-[18px] w-[18px] shrink-0" />
+        {!collapsed && <span className="truncate">{item.label}</span>}
+      </Link>
+    );
+  };
+
   return (
     <aside
       className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface md:flex', collapsed ? 'w-[72px]' : 'w-[232px]')}
@@ -31,24 +63,20 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
         </button>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2 no-scrollbar">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            title={collapsed ? item.label : undefined}
-            className={({ isActive }) =>
-              cn(
-                'group flex h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors',
-                collapsed && 'justify-center px-0',
-                isActive ? 'bg-amber-soft text-amber' : 'text-muted hover:bg-elevated hover:text-fg',
-              )
-            }
-          >
-            <item.icon className="h-[18px] w-[18px] shrink-0" />
-            {!collapsed && <span className="truncate">{item.label}</span>}
-          </NavLink>
-        ))}
+        {main.map(renderItem)}
+        <button
+          type="button"
+          onClick={toggleMore}
+          aria-expanded={moreOpen}
+          aria-label={collapsed ? 'More tools' : undefined}
+          title={collapsed ? 'More tools' : undefined}
+          className={cn('mt-3 flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-xs font-bold text-subtle hover:bg-elevated hover:text-fg', collapsed && 'justify-center px-0')}
+        >
+          <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', !moreOpen && '-rotate-90')} />
+          {!collapsed && 'More tools'}
+        </button>
+        {/* closed: still show where you are if the current page lives in here */}
+        {(moreOpen ? more : more.filter((n) => isNavActive(n, pathname))).map(renderItem)}
       </nav>
       <div className="border-t border-line p-3">
         <button

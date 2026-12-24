@@ -6,12 +6,12 @@ import { useAudio } from '@/stores/audioStore';
 import { audioBus } from '@/services/audio/audioBus';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Slider, TextInput } from '@/components/ui/controls';
+import { Slider } from '@/components/ui/controls';
 import { cn } from '@/utils/cn';
 
 const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }[] = [
-  { value: 'piano', label: 'Piano', icon: Piano },
   { value: 'guitar', label: 'Guitar', icon: Guitar },
+  { value: 'piano', label: 'Piano', icon: Piano },
   { value: 'bass', label: 'Bass', icon: Guitar },
   { value: 'ukulele', label: 'Ukulele', icon: Guitar },
   { value: 'drums', label: 'Drums', icon: Drum },
@@ -19,15 +19,14 @@ const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }
 ];
 const LEVELS: SkillLevel[] = ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
 
-/** First-run setup: name, instrument, level, goal, and an audio check. */
+/** First-run setup in two steps: instrument + level, then goal + audio check. The name is optional and lives in Settings. */
 export function Onboarding() {
   const done = useSettings((s) => s.onboardingDone);
   const patch = useSettings((s) => s.patch);
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState('');
-  const [focus, setFocus] = useState<FocusInstrument>('piano');
+  const [focus, setFocus] = useState<FocusInstrument>('guitar');
   const [level, setLevel] = useState<SkillLevel>('Beginner');
   const [goal, setGoal] = useState(15);
   const [heard, setHeard] = useState(false);
@@ -35,7 +34,7 @@ export function Onboarding() {
   if (done) return null;
 
   const finish = (dest?: string) => {
-    patch({ displayName: name.trim(), focusInstrument: focus, skillLevel: level, dailyGoalMinutes: goal, onboardingDone: true, lastInstrumentRoute: focus === 'drums' ? '/studio/drums' : focus === 'voice' || focus === 'other' ? '/studio/piano' : `/studio/${focus}` });
+    patch({ focusInstrument: focus, skillLevel: level, dailyGoalMinutes: goal, onboardingDone: true, lastInstrumentRoute: focus === 'drums' ? '/studio/drums' : focus === 'voice' || focus === 'other' ? '/studio/guitar' : `/studio/${focus}` });
     if (dest) navigate(dest);
   };
 
@@ -52,11 +51,8 @@ export function Onboarding() {
   };
 
   const steps = [
-    <div key="0" className="space-y-4">
-      <p className="text-sm text-muted">MUSORA is a practice studio that runs entirely in your browser: playable instruments, a tuner, metronome, sheet music, theory tools, backing tracks and starter courses. Your data stays on this device.</p>
-      <TextInput label="What should we call you? (optional)" value={name} onChange={setName} placeholder="Your name" />
-    </div>,
     <div key="1" className="space-y-4">
+      <p className="text-sm text-muted">Chords, lessons, a tuner and jam tracks — all in your browser. Your data stays on this device.</p>
       <div>
         <p className="mb-2 text-sm font-semibold">Main instrument</p>
         <div className="grid grid-cols-3 gap-2">
@@ -92,7 +88,7 @@ export function Onboarding() {
     </div>,
   ];
 
-  const titles = ['Welcome to MUSORA', 'What do you play?', 'Set your daily goal'];
+  const titles = ['Welcome to MUSORA', 'Set your daily goal'];
   const last = step === steps.length - 1;
 
   return (

@@ -31,13 +31,13 @@ export const DEFAULT_SETTINGS: Settings = {
   referencePitch: 440,
   masterVolume: 0.8,
   dailyGoalMinutes: 15,
-  focusInstrument: 'piano',
+  focusInstrument: 'guitar',
   skillLevel: 'Beginner',
   onboardingDone: false,
   preferFlats: false,
   showNoteLabels: true,
   showKeyboardHints: true,
-  lastInstrumentRoute: '/studio/piano',
+  lastInstrumentRoute: '/studio/guitar',
   reduceMotion: false,
 };
 

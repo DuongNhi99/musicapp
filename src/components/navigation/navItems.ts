@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard,
+  House,
   Piano,
   GraduationCap,
   Gauge,
@@ -24,37 +24,45 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   description: string;
-  /** shows in the mobile bottom bar */
+  /** everyday destinations are always visible; the rest live under "More" */
+  group: 'main' | 'more';
+  /** shows in the mobile bottom bar (room for four plus "More") */
   primaryMobile?: boolean;
-  end?: boolean;
+  /** overrides the default prefix match for highlighting */
+  isActive?: (pathname: string) => boolean;
+}
+
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  if (item.isActive) return item.isActive(pathname);
+  return pathname === item.to || pathname.startsWith(`${item.to}/`);
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, description: 'Your practice overview', primaryMobile: true, end: true },
-  { to: '/studio', label: 'Studio', icon: Piano, description: 'Virtual instruments', primaryMobile: true },
-  { to: '/learn', label: 'Academy', icon: GraduationCap, description: 'Courses and lessons', primaryMobile: true },
-  { to: '/practice', label: 'Practice Lab', icon: Metronome, description: 'Metronome & rhythm', primaryMobile: true },
-  { to: '/tuner', label: 'Tuner', icon: Gauge, description: 'Chromatic & instrument tuner' },
-  { to: '/sheet', label: 'Sheet Player', icon: FileMusic, description: 'Notation with synced playback' },
-  { to: '/backing-tracks', label: 'Backing Tracks', icon: Headphones, description: 'Jam along with accompaniment' },
-  { to: '/theory', label: 'Theory', icon: Compass, description: 'Chords, scales, circle of fifths' },
-  { to: '/profile', label: 'Profile', icon: User, description: 'Progress & achievements' },
-  { to: '/settings', label: 'Settings', icon: Settings, description: 'Preferences & data' },
+  { to: '/', label: 'Home', icon: House, description: 'Today’s practice', group: 'main', primaryMobile: true, isActive: (p) => p === '/' },
+  { to: '/studio/guitar', label: 'Guitar', icon: Guitar, description: 'Fretboard, chords, strumming & scales', group: 'main', primaryMobile: true },
+  { to: '/learn', label: 'Learn', icon: GraduationCap, description: 'Courses and lessons', group: 'main', primaryMobile: true },
+  { to: '/tuner', label: 'Tuner', icon: Gauge, description: 'Tune your guitar', group: 'main', primaryMobile: true },
+  { to: '/backing-tracks', label: 'Jam Tracks', icon: Headphones, description: 'Backing tracks to play along with', group: 'main', isActive: (p) => p.startsWith('/backing-tracks') || p === '/jam-studio' },
+  { to: '/practice', label: 'Metronome', icon: Metronome, description: 'Metronome & rhythm trainer', group: 'more' },
+  { to: '/theory', label: 'Chords & Theory', icon: Compass, description: 'Chords, scales, ear training', group: 'more' },
+  { to: '/sheet', label: 'Sheet Music', icon: FileMusic, description: 'Notation & TAB with playback', group: 'more' },
+  { to: '/studio', label: 'Other Instruments', icon: Piano, description: 'Piano, bass, drums, ukulele, synth', group: 'more', isActive: (p) => p.startsWith('/studio') && p !== '/studio/guitar' },
+  { to: '/profile', label: 'Progress', icon: User, description: 'Practice history & achievements', group: 'more' },
+  { to: '/settings', label: 'Settings', icon: Settings, description: 'Preferences & data', group: 'more' },
 ];
 
 /** Extra command-palette destinations (deep links). */
-export const QUICK_LINKS: NavItem[] = [
-  { to: '/studio/piano', label: 'Piano', icon: Piano, description: 'Studio → Piano' },
-  { to: '/studio/guitar', label: 'Guitar', icon: Guitar, description: 'Studio → Guitar' },
-  { to: '/studio/bass', label: 'Bass', icon: Guitar, description: 'Studio → Bass' },
-  { to: '/studio/drums', label: 'Drum Pads', icon: Drum, description: 'Studio → Drums & sequencer' },
-  { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar, description: 'Studio → Ukulele' },
-  { to: '/studio/synth', label: 'Synthesizer', icon: KeyboardMusic, description: 'Studio → Synth' },
+export const QUICK_LINKS: Pick<NavItem, 'to' | 'label' | 'icon' | 'description'>[] = [
+  { to: '/studio/piano', label: 'Piano', icon: Piano, description: 'Other instruments → Piano' },
+  { to: '/studio/bass', label: 'Bass', icon: Guitar, description: 'Other instruments → Bass' },
+  { to: '/studio/drums', label: 'Drum Pads', icon: Drum, description: 'Other instruments → Drums & sequencer' },
+  { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar, description: 'Other instruments → Ukulele' },
+  { to: '/studio/synth', label: 'Synthesizer', icon: KeyboardMusic, description: 'Other instruments → Synth' },
   { to: '/theory/chords', label: 'Chord Library', icon: Layers, description: 'Theory → Chords' },
   { to: '/theory/scales', label: 'Scale Library', icon: SlidersHorizontal, description: 'Theory → Scales' },
   { to: '/theory/circle-of-fifths', label: 'Circle of Fifths', icon: Compass, description: 'Theory → Circle of fifths' },
   { to: '/theory/progressions', label: 'Progression Generator', icon: ListMusic, description: 'Theory → Progressions' },
   { to: '/theory/ear-training', label: 'Ear Training', icon: Ear, description: 'Theory → Ear training' },
-  { to: '/practice?tab=metronome', label: 'Metronome', icon: Metronome, description: 'Practice Lab → Metronome' },
+  { to: '/practice?tab=rhythm', label: 'Rhythm Trainer', icon: Metronome, description: 'Metronome → Rhythm' },
   { to: '/jam-studio', label: 'Jam Studio', icon: Headphones, description: 'Expanded backing-track player' },
 ];

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { User, Flame, Clock, BookOpen, Trophy, Settings as SettingsIcon } from 'lucide-react';
+import { User, Flame, Clock, BookOpen, Trophy, CheckCircle2, Circle, Settings as SettingsIcon } from 'lucide-react';
 import { useProgress } from '@/hooks/useProgress';
 import { useSettings } from '@/stores/settingsStore';
 import { db, localDay } from '@/services/storage/db';
@@ -12,7 +12,9 @@ import { PageHeader, ProgressBar, Stat, Badge } from '@/components/ui/display';
 import { ButtonLink } from '@/components/ui/Button';
 import { PageSkeleton } from '@/components/feedback/States';
 import { formatDuration, formatRelative } from '@/utils/format';
+import { cn } from '@/utils/cn';
 import { BadgeTile } from '../dashboard/BadgeIcon';
+import { WeekChart } from '../dashboard/WeekChart';
 
 const WEEKS = 16;
 
@@ -48,7 +50,7 @@ export default function ProfilePage() {
   return (
     <div>
       <PageHeader
-        title={s.displayName || 'Your profile'}
+        title={s.displayName ? `${s.displayName}’s progress` : 'Your progress'}
         subtitle={`${s.skillLevel} · focus: ${s.focusInstrument} · all data stays on this device`}
         icon={<User className="h-5 w-5" />}
         actions={
@@ -58,7 +60,7 @@ export default function ProfilePage() {
         }
       />
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Level" value={progress.level} hint={`${progress.xp} XP total`} icon={<Trophy className="h-3.5 w-3.5" />} />
+        <Stat label="Level" value={progress.level} hint={`${progress.nextLevelXp - progress.xp} XP to next`} icon={<Trophy className="h-3.5 w-3.5" />} />
         <Stat label="Streak" value={`${progress.streak} d`} hint={`best ${progress.bestStreak} d`} icon={<Flame className="h-3.5 w-3.5" />} />
         <Stat label="Practice" value={formatDuration(progress.totalSeconds)} hint={`${formatDuration(progress.weekSeconds)} this week`} icon={<Clock className="h-3.5 w-3.5" />} />
         <Stat label="Lessons" value={progress.lessonsCompleted} hint="completed" icon={<BookOpen className="h-3.5 w-3.5" />} />
@@ -66,6 +68,13 @@ export default function ProfilePage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
+          <Card>
+            <CardHeader title="This week" subtitle="Active minutes, last 7 days" />
+            <CardBody>
+              <WeekChart week={progress.week} goalSeconds={progress.goalSeconds} />
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader title="Practice calendar" subtitle={`Last ${WEEKS} weeks · darker = closer to your ${Math.round(goal / 60)}-minute goal`} />
             <CardBody>
@@ -134,6 +143,25 @@ export default function ProfilePage() {
         </div>
 
         <div className="space-y-4">
+          <Card>
+            <CardHeader title="Daily quests" subtitle="Reset at midnight" />
+            <CardBody className="space-y-2.5">
+              {progress.dailyQuests.map((q) => (
+                <Link key={q.id} to={q.link} className="flex items-center gap-2.5 rounded-lg p-1 hover:bg-elevated">
+                  {q.done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-green" /> : <Circle className="h-5 w-5 shrink-0 text-subtle" />}
+                  <div className="min-w-0 flex-1">
+                    <p className={cn('truncate text-sm font-semibold', q.done && 'text-muted line-through')}>{q.label}</p>
+                    {!q.done && <ProgressBar value={q.progress} size="sm" label={q.label} />}
+                  </div>
+                </Link>
+              ))}
+              <div className="rounded-xl border border-line bg-elevated p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue">Weekly challenge</p>
+                <p className="mt-0.5 text-sm font-semibold">{progress.weekly.label}</p>
+                <ProgressBar value={progress.weekly.progress} tone="blue" size="sm" className="mt-2" label="Weekly challenge" />
+              </div>
+            </CardBody>
+          </Card>
           <Card>
             <CardHeader title="Achievements" subtitle={`${progress.badges.filter((b) => b.unlocked).length} of ${progress.badges.length}`} />
             <CardBody className="space-y-2">

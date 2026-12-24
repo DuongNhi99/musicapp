@@ -354,7 +354,7 @@ export const drumBasics: Course = course({
         { type: 'drum-groove', title: 'Open hi-hat on the off-beats (disco)', bpm: 110, steps: 16, rows: { openhat: '..X...X...X...X.', hihat: 'x...x...x...x...', snare: '....X.......X...', kick: 'X...X...X...X...' } },
         { type: 'rhythm-tap', title: 'Even eighth notes', bpm: 76, onsets: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], windowMs: 80, voice: 'hihat' },
         { type: 'rhythm-tap', title: 'Only the off-beats', instructions: 'The click marks the beats — tap exactly halfway between them.', bpm: 76, onsets: [0.5, 1.5, 2.5, 3.5], windowMs: 80, voice: 'openhat' },
-        { type: 'callout', tone: 'info', title: 'More rhythm drills', text: 'The Practice Lab has more patterns (triplets, dotted rhythms, syncopation) and latency calibration.', link: { to: '/practice?tab=rhythm', label: 'Open the rhythm trainer' } },
+        { type: 'callout', tone: 'info', title: 'More rhythm drills', text: 'The Rhythm trainer (under Metronome) has more patterns (triplets, dotted rhythms, syncopation) and latency calibration.', link: { to: '/practice?tab=rhythm', label: 'Open the rhythm trainer' } },
         {
           type: 'quiz',
           questions: [

@@ -23,7 +23,7 @@ const RECENT_MAX = 3;
 const RECENT_MAX_CHARS = 350_000;
 
 export const DEFAULT_PREFS: SheetPrefs = {
-  lastSampleId: 'ode-to-joy',
+  lastSampleId: 'guitar-arpeggio-etude',
   mode: 'follow',
   speed: 1,
   countIn: 1,

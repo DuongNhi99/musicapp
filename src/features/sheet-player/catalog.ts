@@ -18,6 +18,17 @@ export interface SampleScore {
 
 export const SAMPLE_SCORES: SampleScore[] = [
   {
+    id: 'guitar-arpeggio-etude',
+    title: 'Arpeggio Etude in A minor',
+    composer: 'MUSORA (original)',
+    license: 'CC0',
+    difficulty: 'easy',
+    instrument: 'guitar',
+    file: '/sheet/guitar-arpeggio-etude.musicxml',
+    format: 'musicxml',
+    description: 'Fingerpicked Am – C – G – Am with standard notation and TAB; frets light up on the fretboard.',
+  },
+  {
     id: 'ode-to-joy',
     title: 'Ode to Joy',
     composer: 'L. van Beethoven (arr. MUSORA)',
@@ -60,17 +71,6 @@ export const SAMPLE_SCORES: SampleScore[] = [
     file: '/sheet/bass-clef-walk.musicxml',
     format: 'musicxml',
     description: 'Bass clef reading in F major with chord symbols — for left hand or bass guitar.',
-  },
-  {
-    id: 'guitar-arpeggio-etude',
-    title: 'Arpeggio Etude in A minor',
-    composer: 'MUSORA (original)',
-    license: 'CC0',
-    difficulty: 'easy',
-    instrument: 'guitar',
-    file: '/sheet/guitar-arpeggio-etude.musicxml',
-    format: 'musicxml',
-    description: 'Fingerpicked Am – C – G – Am with standard notation and TAB; frets light up on the fretboard.',
   },
   {
     id: 'evening-chorale',

@@ -23,7 +23,7 @@ export default function PracticeLabPage() {
   return (
     <div>
       <PageHeader
-        title="Practice Lab"
+        title="Metronome & Rhythm"
         subtitle="Sample-accurate metronome, tap tempo, speed trainer and rhythm exercises with real timing feedback."
         icon={<MetronomeIcon className="h-5 w-5" />}
         actions={<PracticeTimer autoRunning={metRunning} />}

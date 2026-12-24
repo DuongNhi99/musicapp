@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { usePracticeActivity } from '@/hooks/usePracticeActivity';
 import { useSettings } from '@/stores/settingsStore';
+import { Gauge, Headphones } from 'lucide-react';
+import { ButtonLink } from '@/components/ui/Button';
 import { StudioHeader } from '../shared/StudioHeader';
 import { FrettedStudio } from '../shared/FrettedStudio';
 
@@ -10,7 +12,21 @@ export default function GuitarPage() {
   useEffect(() => setSetting('lastInstrumentRoute', '/studio/guitar'), [setSetting]);
   return (
     <div>
-      <StudioHeader title="Guitar" subtitle="Tap frets to play, pick chord shapes, strum patterns or overlay scales." />
+      <StudioHeader
+        title="Guitar"
+        subtitle="Pick a chord and strum, or tap any fret."
+        switcher={false}
+        actions={
+          <>
+            <ButtonLink to="/tuner" size="sm" icon={<Gauge className="h-4 w-4" />}>
+              Tune
+            </ButtonLink>
+            <ButtonLink to="/backing-tracks" size="sm" icon={<Headphones className="h-4 w-4" />}>
+              Jam
+            </ButtonLink>
+          </>
+        }
+      />
       <FrettedStudio
         kind="guitar"
         instrumentId="guitar"

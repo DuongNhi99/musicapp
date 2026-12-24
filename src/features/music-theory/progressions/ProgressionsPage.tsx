@@ -18,7 +18,7 @@ import { ChordStrip } from './ChordStrip';
 import { VoicingsPanel } from './VoicingsPanel';
 import { SavedProgressions, type SavedProgressionRow } from './SavedProgressions';
 
-const PRESETS: InstrumentPresetId[] = ['grand-piano', 'electric-piano', 'organ', 'strings', 'acoustic-guitar'];
+const PRESETS: InstrumentPresetId[] = ['acoustic-guitar', 'grand-piano', 'electric-piano', 'organ', 'strings'];
 /** General MIDI programs for export */
 const GM_PROGRAM: Partial<Record<InstrumentPresetId, number>> = { 'grand-piano': 0, 'electric-piano': 4, organ: 16, strings: 48, 'acoustic-guitar': 25 };
 const DEFAULT_BPM: Record<Genre, number> = { pop: 100, emotional: 74, rock: 118, jazz: 132, blues: 92, lofi: 78 };
@@ -46,7 +46,7 @@ export default function ProgressionsPage() {
   const [gen, setGen] = useState<GenSettings>({ key: 'C', mode: 'major', genre: 'pop', bars: 4, quickChange: false, seed: randomSeed() });
   const [loaded, setLoaded] = useState<{ name: string; progression: Progression } | null>(null);
   const [bpm, setBpm] = useState(DEFAULT_BPM.pop);
-  const [preset, setPreset] = useState<InstrumentPresetId>('grand-piano');
+  const [preset, setPreset] = useState<InstrumentPresetId>('acoustic-guitar');
   const [drums, setDrums] = useState(true);
   const [click, setClick] = useState(false);
   const [bass, setBass] = useState(true);

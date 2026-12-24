@@ -84,6 +84,8 @@ export default function SheetPlayerPage() {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'falling') {
       p.showFalling = true;
       p.showKeyboard = true;
+      // the default piece is a guitar etude; keyboard players start on a piano one
+      if (p.lastSampleId === DEFAULT_PREFS.lastSampleId) p.lastSampleId = 'ode-to-joy';
     }
     return { ...DEFAULT_PREFS, ...p };
   });

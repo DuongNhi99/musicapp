@@ -4,8 +4,8 @@ import { PageHeader, Badge } from '@/components/ui/display';
 import { useSettings } from '@/stores/settingsStore';
 
 const CARDS = [
-  { to: '/studio/piano', title: 'Piano & Keyboard', icon: Piano, desc: 'Sampled grand piano plus electric piano, organ, synth and strings. 25–88 keys, sustain, recording.', tags: ['Mouse', 'Touch', 'Keyboard', 'Record'] },
   { to: '/studio/guitar', title: 'Guitar', icon: Guitar, desc: 'Fretboard with alternate tunings, capo, chord shapes, scale highlighting, strumming patterns.', tags: ['Chords', 'Scales', 'Strum'] },
+  { to: '/studio/piano', title: 'Piano & Keyboard', icon: Piano, desc: 'Sampled grand piano plus electric piano, organ, synth and strings. 25–88 keys, sustain, recording.', tags: ['Mouse', 'Touch', 'Keyboard', 'Record'] },
   { to: '/studio/drums', title: 'Drum Pads', icon: Drum, desc: '12 synthesized pads with keyboard mapping and a 4/8/16-step BPM-aware sequencer.', tags: ['Pads', 'Sequencer'] },
   { to: '/studio/bass', title: 'Bass', icon: Guitar, desc: '4- and 5-string bass with standard and drop tunings and note visualization.', tags: ['4/5 strings'] },
   { to: '/studio/ukulele', title: 'Ukulele', icon: Guitar, desc: 'Re-entrant GCEA, low-G and baritone tunings with chord shapes and strumming.', tags: ['Chords', 'Strum'] },
@@ -16,7 +16,7 @@ export default function StudioPage() {
   const last = useSettings((s) => s.lastInstrumentRoute);
   return (
     <div>
-      <PageHeader title="Instrument Studio" subtitle="Pick an instrument. Everything runs in your browser and works offline." icon={<Piano className="h-5 w-5" />} />
+      <PageHeader title="Instruments" subtitle="Guitar is home base — the others are here when you want them." icon={<Piano className="h-5 w-5" />} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {CARDS.map((c) => (
           <Link key={c.to} to={c.to} className="card group flex flex-col p-4 transition-colors hover:border-line-strong sm:p-5">

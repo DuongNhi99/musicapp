@@ -6,6 +6,7 @@ import { PageHeader, ProgressBar, SampleTag } from '@/components/ui/display';
 import { Segmented } from '@/components/ui/controls';
 import { EmptyState } from '@/components/feedback/States';
 import { COURSES, COURSE_INSTRUMENTS, COURSE_LEVELS, INSTRUMENT_LABEL, type CourseInstrument, type CourseLevel } from '@/data/courses';
+import { useSettings } from '@/stores/settingsStore';
 import { cn } from '@/utils/cn';
 import { useCourseProgress, type CourseProgress } from './useCourseProgress';
 import { InstrumentIcon, LevelBadge, minutesLabel } from './academyUi';
@@ -15,13 +16,16 @@ type LevelFilter = 'all' | CourseLevel;
 
 export default function AcademyPage() {
   const [params, setParams] = useSearchParams();
-  const instrument = (params.get('instrument') as InstrumentFilter | null) ?? 'all';
-  const level = (params.get('level') as LevelFilter | null) ?? 'all';
+  // start on the learner's own instrument; "All" is one tap away
+  const focus = useSettings((s) => s.focusInstrument);
+  const instrument = (params.get('instrument') as InstrumentFilter | null) ?? COURSE_INSTRUMENTS.find((i) => i === focus) ?? 'all';
+  // each instrument has only a couple of courses, so level only filters the full list
+  const level = instrument === 'all' ? ((params.get('level') as LevelFilter | null) ?? 'all') : 'all';
   const { byCourse, recent } = useCourseProgress();
 
   const setFilter = (key: 'instrument' | 'level', value: string) => {
     const next = new URLSearchParams(params);
-    if (value === 'all') next.delete(key);
+    if (key === 'level' && value === 'all') next.delete(key);
     else next.set(key, value);
     setParams(next, { replace: true });
   };
@@ -36,7 +40,7 @@ export default function AcademyPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Academy"
+        title="Learn"
         subtitle="Structured courses with interactive, self-checking exercises."
         icon={<GraduationCap className="h-5 w-5" />}
         actions={<SampleTag>Sample courses</SampleTag>}
@@ -70,10 +74,12 @@ export default function AcademyPage() {
               options={[{ value: 'all', label: 'All' }, ...COURSE_INSTRUMENTS.map((i) => ({ value: i, label: INSTRUMENT_LABEL[i] }))]}
             />
           </div>
-          <div>
-            <div className="mb-1 text-xs font-semibold text-muted">Level</div>
-            <Segmented<LevelFilter> label="Filter by level" size="sm" value={level} onChange={(v) => setFilter('level', v)} options={[{ value: 'all', label: 'All levels' }, ...COURSE_LEVELS.map((l) => ({ value: l, label: l }))]} />
-          </div>
+          {instrument === 'all' && (
+            <div>
+              <div className="mb-1 text-xs font-semibold text-muted">Level</div>
+              <Segmented<LevelFilter> label="Filter by level" size="sm" value={level} onChange={(v) => setFilter('level', v)} options={[{ value: 'all', label: 'All levels' }, ...COURSE_LEVELS.map((l) => ({ value: l, label: l }))]} />
+            </div>
+          )}
         </div>
         {totals.total > 0 && (
           <div className="text-sm text-muted lg:text-right">
@@ -94,7 +100,7 @@ export default function AcademyPage() {
           title={`No ${level !== 'all' ? level.toLowerCase() + ' ' : ''}${instrument !== 'all' ? INSTRUMENT_LABEL[instrument].toLowerCase() + ' ' : ''}courses yet`}
           description="No course matches these filters. Try another level or instrument, or clear the filters to see every course."
           action={
-            <Button onClick={() => setParams(new URLSearchParams(), { replace: true })} variant="secondary">
+            <Button onClick={() => setParams(new URLSearchParams({ instrument: 'all' }), { replace: true })} variant="secondary">
               Clear filters
             </Button>
           }

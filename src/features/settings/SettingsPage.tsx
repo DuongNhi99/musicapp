@@ -13,8 +13,8 @@ import { usePwaInstall } from '@/app/providers/usePwaInstall';
 
 const LEVELS: SkillLevel[] = ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
 const FOCUS: { value: FocusInstrument; label: string }[] = [
-  { value: 'piano', label: 'Piano / keys' },
   { value: 'guitar', label: 'Guitar' },
+  { value: 'piano', label: 'Piano / keys' },
   { value: 'bass', label: 'Bass' },
   { value: 'drums', label: 'Drums' },
   { value: 'ukulele', label: 'Ukulele' },

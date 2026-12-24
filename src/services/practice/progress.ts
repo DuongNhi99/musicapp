@@ -146,7 +146,7 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const todayLessons = input.lessons.filter((l) => l.status === 'completed' && l.completedAt && localDay(l.completedAt) === today).length;
   const todayEar = input.ear.filter((r) => r.day === today).reduce((a, r) => a + r.correct, 0);
   const dailyQuests: Quest[] = [
-    { id: 'goal', label: `Practise ${input.dailyGoalMinutes} minutes`, done: todaySeconds >= goalSeconds, progress: frac(todaySeconds, goalSeconds), link: '/studio' },
+    { id: 'goal', label: `Practise ${input.dailyGoalMinutes} minutes`, done: todaySeconds >= goalSeconds, progress: frac(todaySeconds, goalSeconds), link: '/studio/guitar' },
     { id: 'lesson', label: 'Complete a lesson', done: todayLessons >= 1, progress: frac(todayLessons, 1), link: '/learn' },
     { id: 'ear', label: 'Get 10 ear-training answers right', done: todayEar >= 10, progress: frac(todayEar, 10), link: '/theory/ear-training' },
   ];
