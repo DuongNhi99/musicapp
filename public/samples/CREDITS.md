@@ -15,6 +15,6 @@ Edited (trimmed, normalised, pitch-corrected) by **Nicholaus P. Brosowsky** in
 `scripts/fetch-guitar-samples.mjs`.
 
 ## Everything else
-Steel-string/electric guitar, bass and ukulele are synthesized (Karplus–Strong physical
+Steel-string/electric guitar, bass, ukulele and lyre harp are synthesized (Karplus–Strong physical
 model); drums, organ, electric piano, strings and synth are synthesized in the browser.
 No other third-party audio is bundled.

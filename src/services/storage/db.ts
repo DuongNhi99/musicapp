@@ -6,6 +6,7 @@ export type ActivityKind =
   | 'bass'
   | 'drums'
   | 'ukulele'
+  | 'lyre'
   | 'synth'
   | 'tuner'
   | 'metronome'

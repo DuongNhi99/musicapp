@@ -270,8 +270,8 @@ export const PianoKeyboard = memo(function PianoKeyboard({
   );
 });
 
-/** Overview of the keyboard; drag/tap to scroll on touch devices. Hidden when everything fits. */
-function Minimap({ scrollRef, whites }: { scrollRef: React.RefObject<HTMLDivElement | null>; whites: number[] }) {
+/** Overview of a horizontally scrolling instrument (one cell per key or string); drag/tap to scroll on touch devices. Hidden when everything fits. */
+export function Minimap({ scrollRef, whites }: { scrollRef: React.RefObject<HTMLDivElement | null>; whites: number[] }) {
   const stripRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
 

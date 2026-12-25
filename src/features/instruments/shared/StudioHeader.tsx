@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Drum, Guitar, KeyboardMusic, Piano, ChevronLeft, Loader2, AlertTriangle } from 'lucide-react';
+import { Lyre } from '@/components/icons/Lyre';
 import { cn } from '@/utils/cn';
 import type { LoadState } from '@/services/audio/instruments/Instrument';
 import { useAudio } from '@/stores/audioStore';
@@ -11,6 +12,7 @@ const INSTRUMENTS = [
   { to: '/studio/bass', label: 'Bass', icon: Guitar },
   { to: '/studio/drums', label: 'Drums', icon: Drum },
   { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar },
+  { to: '/studio/lyre', label: 'Lyre', icon: Lyre },
   { to: '/studio/synth', label: 'Synth', icon: KeyboardMusic },
 ];
 

@@ -3,6 +3,7 @@ import { Midi } from '@tonejs/midi';
 import { parseMusicXml } from './musicxml';
 import { midiToPlaybackScore } from '@/services/midi/midiToPlaybackScore';
 import { SAMPLE_SCORES } from '@/features/sheet-player/catalog';
+import { countPlayable, lyreStrings } from '@/utils/music/lyre';
 
 // Vite/Vitest resolve these at build time (no Node fs needed in app-typed code).
 const xmlFiles = import.meta.glob('/public/sheet/*.musicxml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -22,7 +23,7 @@ describe('bundled sample scores', () => {
       expect(s.notes.length, file).toBeGreaterThan(8);
       // written bars (performance order may repeat some of them)
       const written = new Set(s.measures.map((m) => m.writtenIndex ?? m.index));
-      expect(written.size, file).toBe(8 - (file.includes('guitar') ? 4 : 0));
+      expect(written.size, file).toBe(file.includes('guitar') ? 4 : file.includes('scarborough') ? 17 : 8);
       expect(s.warnings, file).toEqual([]);
       expect(s.tempos[0].bpm, file).toBeGreaterThan(40);
       expect(s.chords.length, file).toBeGreaterThan(0);
@@ -51,6 +52,14 @@ describe('bundled sample scores', () => {
     const s = parseMusicXml(xmlFiles['/public/sheet/c-major-steps.musicxml']);
     const d = s.notes.find((n) => n.midi === 62 && n.measureIndex === 3 && n.startBeat === 14);
     expect(d?.durationBeats).toBe(3);
+  });
+
+  it('Scarborough Fair is fully playable on a 16-string lyre in standard tuning', () => {
+    const s = parseMusicXml(xmlFiles['/public/sheet/scarborough-fair.musicxml']);
+    expect(s.measures[0].timeSig).toEqual([3, 4]);
+    expect(s.parts[0].program).toBe(46);
+    const midis = s.notes.map((n) => n.midi);
+    expect(countPlayable(midis, lyreStrings('16'))).toBe(midis.length);
   });
 
   it('Minuet is in 3/4 and the guitar etude carries TAB', () => {

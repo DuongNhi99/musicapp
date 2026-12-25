@@ -16,7 +16,7 @@ import { MODE_INFO, type PlayerSettings, type TrackOption } from '../settings';
 
 const SOUND_OPTIONS: { value: InstrumentPresetId; label: string }[] = [
   ...KEYBOARD_PRESETS.map((p) => ({ value: p.id, label: p.name })),
-  ...(['acoustic-guitar', 'nylon-guitar', 'electric-guitar', 'bass-guitar'] as const).map((id) => ({ value: id, label: PRESET_META[id].name })),
+  ...(['acoustic-guitar', 'nylon-guitar', 'electric-guitar', 'bass-guitar', 'lyre'] as const).map((id) => ({ value: id, label: PRESET_META[id].name })),
 ];
 
 interface PracticePanelProps {

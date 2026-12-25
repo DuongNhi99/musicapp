@@ -13,7 +13,8 @@ export type InstrumentPresetId =
   | 'electric-guitar'
   | 'nylon-guitar'
   | 'bass-guitar'
-  | 'ukulele';
+  | 'ukulele'
+  | 'lyre';
 
 export interface PresetMeta {
   id: InstrumentPresetId;
@@ -37,6 +38,7 @@ export const PRESET_META: Record<InstrumentPresetId, PresetMeta> = {
   'nylon-guitar': { id: 'nylon-guitar', name: 'Nylon Guitar (sampled)', engine: 'Sampled (Univ. of Iowa MIS classical guitar, via tonejs-instruments, CC-BY)' },
   'bass-guitar': { id: 'bass-guitar', name: 'Electric Bass', engine: 'Karplus–Strong physical model' },
   ukulele: { id: 'ukulele', name: 'Ukulele', engine: 'Karplus–Strong physical model' },
+  lyre: { id: 'lyre', name: 'Lyre Harp', engine: 'Karplus–Strong physical model' },
 } as Record<InstrumentPresetId, PresetMeta>;
 
 const PIANO_SAMPLE_NOTES = (() => {
@@ -65,12 +67,14 @@ function fallbackKeys(): Tone.PolySynth {
 /** Recorded nylon-guitar notes (one every minor third, E2–D5). */
 const NYLON_SAMPLE_NOTES = ['E2', 'G2', 'A#2', 'C#3', 'E3', 'G3', 'A#3', 'C#4', 'E4', 'G4', 'A#4', 'C#5', 'D5'];
 
-const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, number]; filter: number; send: number; volume: number }> = {
+export const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, number]; filter: number; send: number; volume: number }> = {
   'acoustic-guitar': { model: { brightness: 0.75, sustain: 0.996, pickPosition: 0.18, duration: 3.2, damping: 0.08 }, range: [38, 90], filter: 5200, send: 0.18, volume: -2 },
   'electric-guitar': { model: { brightness: 0.6, sustain: 0.998, pickPosition: 0.12, duration: 3.6, damping: 0.15 }, range: [38, 90], filter: 3600, send: 0.12, volume: -2 },
   'nylon-guitar': { model: { brightness: 0.45, sustain: 0.995, pickPosition: 0.22, duration: 3.0, damping: 0.22 }, range: [38, 90], filter: 3200, send: 0.2, volume: 0 },
   'bass-guitar': { model: { brightness: 0.35, sustain: 0.998, pickPosition: 0.15, duration: 3.6, damping: 0.3 }, range: [22, 70], filter: 1800, send: 0.04, volume: 2 },
   ukulele: { model: { brightness: 0.7, sustain: 0.993, pickPosition: 0.2, duration: 2.0, damping: 0.12 }, range: [52, 93], filter: 5600, send: 0.18, volume: -2 },
+  // steel strings plucked near the middle, no frets or hand damping: long ring. Range covers scores beyond the lyre itself.
+  lyre: { model: { brightness: 0.55, sustain: 0.9999, ring: 4.5, pickPosition: 0.4, duration: 4.5, damping: 0.02 }, range: [36, 96], filter: 6500, send: 0.28, volume: -3 },
 };
 
 /**
@@ -165,6 +169,13 @@ export function createInstrument(id: InstrumentPresetId): Instrument {
       });
       const fallback = new Tone.Sampler({ urls: renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3), release: 0.35, attack: 0, volume: cfg.volume });
       return new Instrument({ id, name: meta.name, source: sampler, fallback, loaded, reverbSend: 0.16, maxPolyphony: 16 });
+    }
+    case 'lyre': {
+      const cfg = PLUCK_MODELS[id];
+      const sampler = new Tone.Sampler({ urls: renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3), release: 0.9, attack: 0, volume: cfg.volume });
+      const body = new Tone.Filter({ type: 'lowpass', frequency: cfg.filter, Q: 0.4 });
+      // every string may ring at once on the largest (24-string) lyre
+      return new Instrument({ id, name: meta.name, source: sampler, chain: [body], reverbSend: cfg.send, maxPolyphony: 24 });
     }
     case 'acoustic-guitar':
     case 'electric-guitar':

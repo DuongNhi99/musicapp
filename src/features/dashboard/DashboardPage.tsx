@@ -10,6 +10,7 @@ import { ButtonLink, IconButton } from '@/components/ui/Button';
 import { Badge, ProgressBar, ProgressRing } from '@/components/ui/display';
 import { Skeleton } from '@/components/feedback/States';
 import { pretty } from '@/utils/music/notes';
+import { Lyre } from '@/components/icons/Lyre';
 import { cn } from '@/utils/cn';
 
 const TOOLS = [
@@ -27,6 +28,7 @@ const INSTRUMENT_ROUTES: Record<string, { label: string; icon: typeof Piano }> =
   '/studio/bass': { label: 'Bass', icon: Guitar },
   '/studio/drums': { label: 'Drum Pads', icon: Metronome },
   '/studio/ukulele': { label: 'Ukulele', icon: Guitar },
+  '/studio/lyre': { label: 'Lyre Harp', icon: Lyre },
   '/studio/synth': { label: 'Synth', icon: Piano },
 };
 

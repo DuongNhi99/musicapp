@@ -12,6 +12,8 @@ export interface SheetPrefs {
   follow: boolean;
   zoom: number;
   showKeyboard: boolean;
+  /** instrument shown under the score */
+  surface: 'piano' | 'lyre';
   /** falling-note view above the keyboard */
   showFalling: boolean;
 }
@@ -31,6 +33,7 @@ export const DEFAULT_PREFS: SheetPrefs = {
   follow: true,
   zoom: 0.85,
   showKeyboard: true,
+  surface: 'piano',
   showFalling: false,
 };
 

@@ -7,6 +7,7 @@ import { audioBus } from '@/services/audio/audioBus';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/controls';
+import { Lyre } from '@/components/icons/Lyre';
 import { cn } from '@/utils/cn';
 
 const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }[] = [
@@ -14,6 +15,7 @@ const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }
   { value: 'piano', label: 'Piano', icon: Piano },
   { value: 'bass', label: 'Bass', icon: Guitar },
   { value: 'ukulele', label: 'Ukulele', icon: Guitar },
+  { value: 'lyre', label: 'Lyre', icon: Lyre },
   { value: 'drums', label: 'Drums', icon: Drum },
   { value: 'voice', label: 'Voice', icon: Mic },
 ];
@@ -55,7 +57,7 @@ export function Onboarding() {
       <p className="text-sm text-muted">Chords, lessons, a tuner and jam tracks — all in your browser. Your data stays on this device.</p>
       <div>
         <p className="mb-2 text-sm font-semibold">Main instrument</p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {INSTRUMENTS.map((i) => (
             <button key={i.value} type="button" onClick={() => setFocus(i.value)} aria-pressed={focus === i.value} className={cn('flex flex-col items-center gap-1 rounded-xl border p-3 text-sm font-semibold', focus === i.value ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
               <i.icon className="h-5 w-5" />

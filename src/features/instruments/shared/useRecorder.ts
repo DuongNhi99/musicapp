@@ -65,7 +65,7 @@ export function useRecorder(target: Target | null, onVisual?: (e: NoteEvent) => 
     load: (r) => setRecordingData(r),
   };
 
-  const capture = useCallback((type: 'on' | 'off', midi: number, vel?: number) => recRef.current.capture(type, midi, vel), []);
+  const capture = useCallback((type: 'on' | 'off', midi: number, vel?: number, time?: number) => recRef.current.capture(type, midi, vel, time), []);
 
   return { api, capture, elapsed };
 }

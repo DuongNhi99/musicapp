@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Drum, Guitar, KeyboardMusic, Piano, ArrowRight } from 'lucide-react';
 import { PageHeader, Badge } from '@/components/ui/display';
+import { Lyre } from '@/components/icons/Lyre';
 import { useSettings } from '@/stores/settingsStore';
 
 const CARDS = [
@@ -9,6 +10,7 @@ const CARDS = [
   { to: '/studio/drums', title: 'Drum Pads', icon: Drum, desc: '12 synthesized pads with keyboard mapping and a 4/8/16-step BPM-aware sequencer.', tags: ['Pads', 'Sequencer'] },
   { to: '/studio/bass', title: 'Bass', icon: Guitar, desc: '4- and 5-string bass with standard and drop tunings and note visualization.', tags: ['4/5 strings'] },
   { to: '/studio/ukulele', title: 'Ukulele', icon: Guitar, desc: 'Re-entrant GCEA, low-G and baritone tunings with chord shapes and strumming.', tags: ['Chords', 'Strum'] },
+  { to: '/studio/lyre', title: 'Lyre Harp', icon: Lyre, desc: '7 to 24 strings in seven keys: pluck, glide across the strings, roll chords and play along with sheet music.', tags: ['Chords', 'Glissando', 'Sheet music'] },
   { to: '/studio/synth', title: 'Synthesizer', icon: KeyboardMusic, desc: 'Polyphonic subtractive synth: waveform, filter, envelope and presets you can hear change.', tags: ['Oscillator', 'Filter', 'ADSR'] },
 ];
 

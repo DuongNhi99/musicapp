@@ -21,9 +21,11 @@ interface KeyboardPanelProps {
   falling?: ReactNode;
   fallingOn: boolean;
   onToggleFalling: () => void;
+  /** keyboard / lyre switch */
+  surfaceSwitch?: ReactNode;
 }
 
-export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi, falling, fallingOn, onToggleFalling }: KeyboardPanelProps) {
+export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi, falling, fallingOn, onToggleFalling, surfaceSwitch }: KeyboardPanelProps) {
   const hints = useMemo(() => {
     const m = new Map<number, string>();
     Object.entries(SHEET_KEYS).forEach(([k, off]) => m.set(baseMidi + off, k.toUpperCase()));
@@ -54,6 +56,7 @@ export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, h
         <span className="hidden items-center gap-1 sm:flex">
           Keys <Kbd>A</Kbd>–<Kbd>K</Kbd> from <span className="font-mono">{midiToName(baseMidi)}</span> · <Kbd>Z</Kbd>/<Kbd>X</Kbd> octave
         </span>
+        {surfaceSwitch}
       </div>
       <PianoKeyboard startMidi={startMidi} endMidi={endMidi} highlights={highlights} activeNotes={activeNotes} keyHints={hints} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={150} minWhiteWidth={30} focusMidi={focusMidi} above={falling} />
     </section>

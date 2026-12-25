@@ -235,6 +235,44 @@ const cMajorSteps = {
   ],
 };
 
+// Scarborough Fair — traditional English ballad, public domain. Lyre harp arrangement in D dorian:
+// only notes of a 16-string lyre in standard C tuning (G3–A5, no accidentals).
+const scarboroughFair = {
+  file: 'scarborough-fair.musicxml',
+  title: 'Scarborough Fair',
+  composer: 'Traditional English (arr. MUSORA)',
+  rights: 'Melody public domain. Arrangement CC0 / public domain.',
+  fifths: 0,
+  time: [3, 4],
+  parts: [
+    {
+      id: 'P1',
+      name: 'Lyre harp',
+      program: 47, // MusicXML programs are 1-based: orchestral harp
+      staves: [{ clef: 'G' }],
+      measures: [
+        ['T=96 !mp [Dm] A3+D4:h D4:q'],
+        ['D4+A4:q A4:q A4:q'],
+        ['[C] G3+E4:q. F4:8 E4:q'],
+        ['[Dm] A3+D4:h.'],
+        ['r:q A4:q C5:q'],
+        ['[Dm] F4+D5:h C5:q'],
+        ['[Am] C4+A4:q B4:q [G] G4:q'],
+        ['[Dm] D4+F4+A4:h.'],
+        ['r:h D5:q'],
+        ['!mf [Dm] F4+D5:h D5:q'],
+        ['[F] F4+C5:h A4:q'],
+        ['[C] C4+G4:q F4:q E4:q'],
+        ['[C] G3+C4:h.'],
+        ['!mp [Dm] A3+D4:h A4:q'],
+        ['[G] B3+G4:h F4:q'],
+        ['[C] G3+E4:q D4:q C4:q'],
+        ['[Dm] A3+D4:h.'],
+      ],
+    },
+  ],
+};
+
 // 3. Minuet in G (BWV Anh. 114), Christian Petzold, public domain — opening 8 bars.
 const minuetInG = {
   file: 'minuet-in-g.musicxml',
@@ -359,7 +397,7 @@ function buildMidi() {
 }
 
 await mkdir(OUT, { recursive: true });
-for (const piece of [odeToJoy, cMajorSteps, minuetInG, bassWalk, guitarEtude]) {
+for (const piece of [odeToJoy, cMajorSteps, scarboroughFair, minuetInG, bassWalk, guitarEtude]) {
   await writeFile(new URL(piece.file, OUT), buildMusicXml(piece), 'utf8');
   console.log('wrote', piece.file);
 }

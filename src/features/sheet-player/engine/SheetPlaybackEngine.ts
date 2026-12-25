@@ -5,7 +5,8 @@ import type { Instrument } from '@/services/audio/instruments/Instrument';
 import { practiceTracker } from '@/services/practice/practiceTracker';
 import { ChallengeScorer, EMPTY_CHALLENGE, type ChallengeSummary } from './ChallengeScorer';
 import { TempoMap, clickUnit, measureIndexAt } from '@/services/notation/timeline';
-import { trackKey, type PlaybackNote, type PlaybackScore } from '@/services/notation/types';
+import type { PlaybackNote, PlaybackScore } from '@/services/notation/types';
+import { buildWaitPoints, isUserNote, type WaitPoint } from './waitPoints';
 
 export type PlayState = 'stopped' | 'countin' | 'playing' | 'waiting' | 'paused';
 
@@ -22,6 +23,8 @@ export interface PlaybackOptions {
   loop: { from: number; to: number } | null;
   /** tracks (`part:staff`) the user plays: muted in the audio and, in wait mode, the notes to wait for */
   userTracks: ReadonlySet<string>;
+  /** sounding notes the user's instrument has; others in the user's part are played for them. null = all */
+  playable: ReadonlySet<number> | null;
   waitForNotes: boolean;
   /** score the user's part in real time (no waiting) */
   challenge: boolean;
@@ -64,11 +67,6 @@ interface Segment {
   frozen?: boolean;
 }
 
-interface WaitPoint {
-  beat: number;
-  notes: number[]; // untransposed
-}
-
 const EPS = 1e-6;
 const START_DELAY = 0.08;
 
@@ -80,6 +78,7 @@ export const DEFAULT_OPTIONS: PlaybackOptions = {
   metronome: false,
   loop: null,
   userTracks: new Set(),
+  playable: null,
   waitForNotes: false,
   challenge: false,
 };
@@ -159,9 +158,12 @@ export class SheetPlaybackEngine {
     const prevRate = this.rate;
     const prev = this.opts;
     this.opts = { ...this.opts, ...patch };
-    if (patch.userTracks !== undefined || patch.waitForNotes !== undefined) {
+    if (patch.userTracks !== undefined || patch.waitForNotes !== undefined || patch.playable !== undefined || patch.transpose !== undefined) {
       this.rebuildWaitPoints();
-      if (!this.opts.waitForNotes && this._status.state === 'waiting') this.resumeFromWait();
+      if (this._status.state === 'waiting') {
+        if (this.opts.waitForNotes) this.refreshWait();
+        else this.resumeFromWait();
+      }
     }
     const live = this._status.state === 'playing' || this._status.state === 'countin';
     if (live && Math.abs(this.rate - prevRate) > EPS) this.reanchorRate();
@@ -448,12 +450,11 @@ export class SheetPlaybackEngine {
     const notes = this.score.notes;
     const inst = this.instrument;
     const now = audioEngine.now();
-    const user = this.opts.userTracks;
     const tr = this.opts.transpose;
     while (this.noteIdx < notes.length && notes[this.noteIdx].startBeat < toBeat - EPS) {
       const n = notes[this.noteIdx++];
       if (n.startBeat < fromBeat - EPS) continue;
-      if (user.has(trackKey(n))) {
+      if (isUserNote(n, this.opts)) {
         // the user's part is silent; in Challenge mode it becomes the timing targets
         const m = n.midi + tr;
         if (this.opts.challenge && m >= 0 && m <= 127) this.scorer.addTarget(m, Math.max(this.timeAt(seg, n.startBeat), now));
@@ -521,6 +522,22 @@ export class SheetPlaybackEngine {
     }
   }
 
+  /** The expected notes may have changed mid-wait (transposed, retuned, other track): never wait for something unplayable. */
+  private refreshWait() {
+    const w = this.pendingWait;
+    if (!w) return;
+    const wp = this.waitPoints.find((p) => Math.abs(p.beat - w.beat) < EPS);
+    if (!wp) {
+      this.resumeFromWait();
+      return;
+    }
+    const expected = wp.notes.map((m) => m + this.opts.transpose);
+    const current = this._status.waitingFor ?? [];
+    if (expected.length === current.length && expected.every((m, i) => m === current[i])) return;
+    this.pendingWait = { ...w, notes: wp.notes, hits: new Set() };
+    this.setStatus({ waitingFor: expected, waitHits: [] });
+  }
+
   private resumeFromWait() {
     const w = this.pendingWait;
     if (!w) return;
@@ -545,18 +562,7 @@ export class SheetPlaybackEngine {
   }
 
   private rebuildWaitPoints() {
-    const user = this.opts.userTracks;
-    const map = new Map<number, Set<number>>();
-    if (user.size) {
-      for (const n of this.score.notes) {
-        if (!user.has(trackKey(n))) continue;
-        const key = Math.round(n.startBeat * 1000) / 1000;
-        let s = map.get(key);
-        if (!s) map.set(key, (s = new Set()));
-        s.add(n.midi);
-      }
-    }
-    this.waitPoints = [...map.entries()].sort((a, b) => a[0] - b[0]).map(([beat, s]) => ({ beat, notes: [...s].sort((a, b) => a - b) }));
+    this.waitPoints = buildWaitPoints(this.score.notes, this.opts);
   }
 
   private getClick(): ClickVoice {

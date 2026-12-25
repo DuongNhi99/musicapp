@@ -52,7 +52,7 @@ export const MODE_INFO: Record<PracticeMode, { label: string; help: string }> = 
   follow: { label: 'Follow', help: 'Plays with the cursor, measure highlight and auto-scroll following along.' },
   slow: { label: 'Slow', help: 'Same as Follow at 60 % speed. Adjust the speed slider any time.' },
   loop: { label: 'Loop', help: 'Repeats the A–B measure range. Pick the range below or click measures.' },
-  wait: { label: 'Wait', help: 'Playback stops at each of your notes until you play the right pitches on the keyboard below (or your computer keys).' },
+  wait: { label: 'Wait', help: 'Playback stops at each of your notes until you play the right pitches on the instrument below (or your computer keys).' },
   challenge: { label: 'Challenge', help: 'Play your part in time while the rest plays on — no waiting. Each note is scored for pitch and timing (±150 ms).' },
 };
 

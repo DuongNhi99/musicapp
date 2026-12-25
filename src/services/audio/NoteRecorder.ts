@@ -36,9 +36,10 @@ export class NoteRecorder {
     this._recording = true;
   }
 
-  capture(type: 'on' | 'off', midi: number, velocity?: number) {
+  /** `time` is the audio-clock time of the event (default: now) — pass it for rolled chords scheduled ahead. */
+  capture(type: 'on' | 'off', midi: number, velocity?: number, time = audioEngine.now()) {
     if (!this._recording) return;
-    this.events.push({ t: audioEngine.now() - this.startTime, type, midi, velocity });
+    this.events.push({ t: time - this.startTime, type, midi, velocity });
   }
 
   stop(): Recording {

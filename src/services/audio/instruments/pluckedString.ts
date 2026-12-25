@@ -11,6 +11,21 @@ export interface PluckModel {
   duration: number;
   /** extra lowpass of the loop filter (0 = plain 2-point average) */
   damping: number;
+  /**
+   * seconds for the fundamental to fall by 60 dB. When set, the loss is solved per pitch (instead of
+   * the fixed per-period `sustain`), so low strings fade out by the end of the buffer and high ones still ring.
+   */
+  ring?: number;
+}
+
+/** Per-period gain that makes the fundamental decay by 60 dB in `ring` seconds, given what the loop filters already remove. */
+function ringLoss(freq: number, sampleRate: number, damping: number, frac: number, ring: number): number {
+  const w = (2 * Math.PI * freq) / sampleRate;
+  const average = Math.cos(w / 2);
+  const interpolation = Math.sqrt(1 - 2 * frac * (1 - frac) * (1 - Math.cos(w)));
+  const onePole = (1 - damping) / Math.sqrt(1 - 2 * damping * Math.cos(w) + damping * damping);
+  // above 1 the loop would grow at low frequencies
+  return Math.min(0.9999, Math.pow(10, -3 / (ring * freq)) / (average * interpolation * onePole));
 }
 
 /**
@@ -27,6 +42,7 @@ export function renderPluck(freq: number, sampleRate: number, model: PluckModel,
   const period = sampleRate / freq - 0.5 - model.damping / (1 - model.damping);
   const L = Math.max(2, Math.floor(period));
   const frac = period - L;
+  const loss = model.ring ? ringLoss(freq, sampleRate, model.damping, frac, model.ring) : model.sustain;
   // excitation: filtered noise burst with pick-position comb
   let rng = seed * 9301 + 49297;
   const rand = () => {
@@ -60,7 +76,7 @@ export function renderPluck(freq: number, sampleRate: number, model: PluckModel,
     // optional one-pole damping in the loop
     y = prev + (1 - model.damping) * (y - prev);
     prev = y;
-    buf[i] = x + model.sustain * y;
+    buf[i] = x + loss * y;
     out[i] = buf[i];
   }
   // normalise + gentle fade-out at the end of the rendered sample

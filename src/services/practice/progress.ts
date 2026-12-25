@@ -128,7 +128,7 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay;
   const level = levelForXp(xp);
 
-  const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'synth'].includes(s.activity)).map((s) => s.activity));
+  const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'lyre', 'synth'].includes(s.activity)).map((s) => s.activity));
   const frac = (v: number, target: number) => Math.min(1, v / target);
   const badges: Badge[] = [
     { id: 'first-steps', name: 'First Notes', description: 'Log your first practice session', icon: 'music', unlocked: totalSeconds > 0, progress: frac(totalSeconds, 1) },

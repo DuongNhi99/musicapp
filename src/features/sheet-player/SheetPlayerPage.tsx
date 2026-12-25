@@ -14,7 +14,7 @@ import { useAudio } from '@/stores/audioStore';
 import type { InstrumentPresetId } from '@/services/audio/instruments/presets';
 import { MusicXmlError } from '@/services/notation/musicxml';
 import { trackKey, type PlaybackScore } from '@/services/notation/types';
-import { isBlackKey } from '@/utils/music/notes';
+import { isBlackKey, pretty } from '@/utils/music/notes';
 import { SAMPLE_SCORES, type SampleScore } from './catalog';
 import { ImportError, loadFile, loadRecentImport, loadSample, type LoadedScore, loadSightReading } from './loadScore';
 import { DEFAULT_PREFS, forgetImport, loadPrefs, loadRecent, rememberImport, savePrefs, type PracticeMode, type RecentImport, type SheetPrefs } from './prefs';
@@ -27,14 +27,20 @@ import { PracticePanel } from './components/PracticePanel';
 import { KeyboardPanel, SHEET_KEYS } from './components/KeyboardPanel';
 import { FallingNotes } from './components/FallingNotes';
 import { FretboardPanel } from './components/FretboardPanel';
+import { LyrePanel } from './components/LyrePanel';
+import { Segmented } from '@/components/ui/controls';
+import { useLyre } from '@/stores/lyreStore';
+import { countPlayable, fitToLyre, lyreStrings } from '@/utils/music/lyre';
 import { ScorePicker } from './components/ScorePicker';
 
 function defaultPresetFor(loaded: LoadedScore): InstrumentPresetId {
   if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'guitar') return 'acoustic-guitar';
+  if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'lyre') return 'lyre';
   if (loaded.score.hasTab) return 'acoustic-guitar';
   const prog = loaded.score.parts[0]?.program;
   if (prog !== undefined && prog >= 24 && prog <= 31) return 'acoustic-guitar';
   if (prog !== undefined && prog >= 32 && prog <= 39) return 'bass-guitar';
+  if (prog === 46) return 'lyre'; // General MIDI orchestral harp
   return 'grand-piano';
 }
 
@@ -80,8 +86,15 @@ export default function SheetPlayerPage() {
   const [prefs, setPrefs] = useState<SheetPrefs>(() => {
     const p = loadPrefs();
     if (p.zoom === DEFAULT_PREFS.zoom && typeof window !== 'undefined' && window.innerWidth < 640) p.zoom = 0.65;
-    // deep link from the Piano studio: /sheet?view=falling
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'falling') {
+    // deep links from the Piano and Lyre studios: /sheet?view=falling, /sheet?view=lyre
+    const deepLink = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('view') : null;
+    if (deepLink === 'lyre') {
+      p.surface = 'lyre';
+      p.showKeyboard = true;
+      if (p.lastSampleId === DEFAULT_PREFS.lastSampleId) p.lastSampleId = 'scarborough-fair';
+    }
+    if (deepLink === 'falling') {
+      p.surface = 'piano';
       p.showFalling = true;
       p.showKeyboard = true;
       // the default piece is a guitar etude; keyboard players start on a piano one
@@ -99,6 +112,10 @@ export default function SheetPlayerPage() {
   const [preset, setPreset] = useState<InstrumentPresetId>('grand-piano');
   const [pressed, setPressed] = useState<ReadonlySet<number>>(() => new Set());
   const [baseMidi, setBaseMidi] = useState(60);
+  const onLyre = prefs.surface === 'lyre';
+  const onLyreRef = useRef(onLyre);
+  onLyreRef.current = onLyre;
+  const lyre = useLyre();
 
   const { instrument, loadState } = useInstrument(preset);
   const score = loaded?.score ?? null;
@@ -120,7 +137,7 @@ export default function SheetPlayerPage() {
       if (seq !== loadSeq.current) return;
       setRenderError(null);
       setLoaded(l);
-      setPreset(defaultPresetFor(l));
+      setPreset(onLyreRef.current ? 'lyre' : defaultPresetFor(l));
       setPickerOpen(false);
       after?.(l);
     } catch (e) {
@@ -146,7 +163,13 @@ export default function SheetPlayerPage() {
 
   const pickSample = useCallback(
     (s: SampleScore) => {
-      void open(() => loadSample(s), () => setPrefs((p) => ({ ...p, lastSampleId: s.id })));
+      void open(
+        () => loadSample(s),
+        () => {
+          setPrefs((p) => ({ ...p, lastSampleId: s.id, ...(s.instrument === 'lyre' ? { surface: 'lyre' as const } : {}) }));
+          if (s.instrument === 'lyre') setPreset('lyre');
+        },
+      );
     },
     [open],
   );
@@ -185,6 +208,56 @@ export default function SheetPlayerPage() {
     }));
   }, [score]);
 
+  /* ---------------- lyre ---------------- */
+
+  const lyreSet = useMemo(() => lyreStrings(lyre.size, lyre.tunedTo), [lyre.size, lyre.tunedTo]);
+  /** pitches the on-screen instrument has; null = all of them */
+  const playable = useMemo(() => (onLyre ? new Set(lyreSet.map((s) => s.midi)) : null), [onLyre, lyreSet]);
+  /** the notes that should land on strings: the user's part, or everything while just listening */
+  const lyrePart = useMemo(() => {
+    if (!score) return [];
+    const mine = score.notes.filter((n) => settings.userTracks.includes(trackKey(n)));
+    return (mine.length ? mine : score.notes).map((n) => n.midi);
+  }, [score, settings.userTracks]);
+  const lyrePlayable = useMemo(() => countPlayable(lyrePart, lyreSet, settings.transpose), [lyrePart, lyreSet, settings.transpose]);
+  const lyreFit = useMemo(() => (onLyre ? fitToLyre(lyrePart, lyre.size) : null), [onLyre, lyrePart, lyre.size]);
+  const lyreStaves = settings.userTracks.length || tracks.length;
+
+  const setSurface = useCallback(
+    (surface: SheetPrefs['surface']) => {
+      setPrefs((p) => ({ ...p, surface }));
+      setPressed(new Set());
+      setPreset(surface === 'lyre' ? 'lyre' : loaded ? defaultPresetFor(loaded) : 'grand-piano');
+    },
+    [loaded],
+  );
+  const patchLyre = lyre.patch;
+  const fitLyre = useCallback(() => {
+    const fit = lyreFit;
+    if (!fit) return;
+    patchLyre({ tunedTo: fit.key });
+    setSettings((s) => ({ ...s, transpose: fit.transpose }));
+    const left = fit.total - fit.playable;
+    const how = `Tuned to ${pretty(fit.key)} major${fit.transpose ? `, transposed ${fit.transpose > 0 ? '+' : ''}${fit.transpose}` : ''}`;
+    toast.info(left ? `${fit.playable} of ${fit.total} notes fit` : 'Every note fits your lyre', `${how}.`);
+  }, [lyreFit, patchLyre]);
+
+  const surfaceSwitch = useMemo(
+    () => (
+      <Segmented
+        label="Instrument below the score"
+        size="sm"
+        value={prefs.surface}
+        onChange={setSurface}
+        options={[
+          { value: 'piano', label: 'Piano' },
+          { value: 'lyre', label: 'Lyre' },
+        ]}
+      />
+    ),
+    [prefs.surface, setSurface],
+  );
+
   /* ---------------- engine wiring ---------------- */
 
   useEffect(() => {
@@ -201,10 +274,11 @@ export default function SheetPlayerPage() {
       metronome: settings.metronome,
       loop: settings.loopOn ? settings.loop : null,
       userTracks: new Set(settings.userTracks),
+      playable,
       waitForNotes: settings.waitForNotes,
       challenge: settings.challenge,
     });
-  }, [engine, settings]);
+  }, [engine, settings, playable]);
 
   // persist light preferences
   useEffect(() => {
@@ -265,23 +339,25 @@ export default function SheetPlayerPage() {
   // live input (on-screen keyboard and computer keys)
   const noteOn = useCallback(
     (midi: number, velocity = 0.8) => {
+      if (playable && !playable.has(midi)) return; // no such string
       void useAudio.getState().ensureStarted();
       instrument?.noteOn(midi, velocity);
       engine?.userNoteOn(midi);
       setPressed((p) => new Set(p).add(midi));
     },
-    [instrument, engine],
+    [instrument, engine, playable],
   );
   const noteOff = useCallback(
     (midi: number) => {
-      instrument?.noteOff(midi);
+      // lyre strings ring on after the finger leaves them
+      if (preset !== 'lyre') instrument?.noteOff(midi);
       setPressed((p) => {
         const n = new Set(p);
         n.delete(midi);
         return n;
       });
     },
-    [instrument],
+    [instrument, preset],
   );
 
   const heldKeys = useRef(new Map<string, number>());
@@ -418,7 +494,7 @@ export default function SheetPlayerPage() {
                   <IconButton label="Zoom in" size="sm" onClick={() => setZoom(zoom + 0.1)} disabled={zoom >= 1.5}>
                     <ZoomIn className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label={prefs.showKeyboard ? 'Hide keyboard' : 'Show keyboard'} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
+                  <IconButton label={`${prefs.showKeyboard ? 'Hide' : 'Show'} ${onLyre ? 'lyre' : 'keyboard'}`} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
                     <Keyboard className="h-4 w-4" />
                   </IconButton>
                 </div>
@@ -453,8 +529,28 @@ export default function SheetPlayerPage() {
                 </div>
               )}
 
-              {prefs.showKeyboard && (
+              {prefs.showKeyboard && onLyre && (
+                <LyrePanel
+                  strings={lyreSet}
+                  mirrored={lyre.mirrored}
+                  highlights={highlights}
+                  activeNotes={pressed}
+                  baseMidi={baseMidi}
+                  onNoteOn={noteOn}
+                  onNoteOff={noteOff}
+                  focusMidi={focusMidi}
+                  playable={lyrePlayable}
+                  total={lyrePart.length}
+                  hasUserPart={settings.userTracks.length > 0}
+                  canImprove={!!lyreFit && lyreFit.playable > lyrePlayable}
+                  severalStaves={lyreStaves > 1}
+                  onFit={fitLyre}
+                  surfaceSwitch={surfaceSwitch}
+                />
+              )}
+              {prefs.showKeyboard && !onLyre && (
                 <KeyboardPanel
+                  surfaceSwitch={surfaceSwitch}
                   startMidi={kbLo}
                   endMidi={kbHi}
                   highlights={highlights}

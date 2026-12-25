@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mic, MicOff, Volume2, CheckCircle2, Info } from 'lucide-react';
 import { PitchTracker, MicError, type PitchReading } from '@/services/pitch/PitchTracker';
 import { practiceTracker } from '@/services/practice/practiceTracker';
@@ -13,15 +14,18 @@ import { Segmented, Select, Slider } from '@/components/ui/controls';
 import { PermissionState } from '@/components/feedback/States';
 import { freqToMidi, midiToFreq, midiToName, pretty } from '@/utils/music/notes';
 import { tuningsFor, tuningMidi, TUNING_BY_ID, type FrettedInstrument } from '@/utils/music/tunings';
+import { lyreStrings } from '@/utils/music/lyre';
+import { useLyre } from '@/stores/lyreStore';
+import { LyreSetupControls } from '@/features/instruments/lyre/LyreSetupControls';
 import { cn } from '@/utils/cn';
 import { TunerGauge } from './TunerGauge';
 
-type TunerMode = 'chromatic' | 'guitar' | 'bass' | 'ukulele';
+type TunerMode = 'chromatic' | 'guitar' | 'bass' | 'ukulele' | 'lyre';
 
 const IN_TUNE = 5; // cents
 const CLOSE = 15;
 
-const MODE_TUNINGS: Record<Exclude<TunerMode, 'chromatic'>, FrettedInstrument[]> = {
+const MODE_TUNINGS: Record<Exclude<TunerMode, 'chromatic' | 'lyre'>, FrettedInstrument[]> = {
   guitar: ['guitar'],
   bass: ['bass', 'bass5'],
   ukulele: ['ukulele'],
@@ -40,7 +44,10 @@ export default function TunerPage() {
   const preferFlats = useSettings((s) => s.preferFlats);
   const ensureStarted = useAudio((s) => s.ensureStarted);
 
-  const [mode, setMode] = useState<TunerMode>(() => (localStorage.getItem('musora-tuner-mode') as TunerMode) || 'guitar');
+  // deep link from the Lyre studio: /tuner?mode=lyre
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<TunerMode>(() => (params.get('mode') === 'lyre' ? 'lyre' : (localStorage.getItem('musora-tuner-mode') as TunerMode) || 'guitar'));
+  const { size: lyreSize, tunedTo: lyreKey } = useLyre();
   const [tuningId, setTuningId] = useState<string>(() => localStorage.getItem('musora-tuner-tuning') || 'guitar-standard');
   const [targetIdx, setTargetIdx] = useState<number | 'auto'>('auto');
   const [chromaticTarget, setChromaticTarget] = useState('auto');
@@ -52,12 +59,12 @@ export default function TunerPage() {
   const [tunedStrings, setTunedStrings] = useState<Set<number>>(new Set());
   const trackerRef = useRef<PitchTracker | null>(null);
   const inTuneSince = useRef<{ idx: number; t: number } | null>(null);
-  const { instrument: refTone } = useInstrument(mode === 'bass' ? 'bass-guitar' : mode === 'ukulele' ? 'ukulele' : 'nylon-guitar');
+  const { instrument: refTone } = useInstrument(mode === 'bass' ? 'bass-guitar' : mode === 'ukulele' || mode === 'lyre' ? mode : 'nylon-guitar');
 
   // keep tuning consistent with mode
-  const tuningOptions = mode === 'chromatic' ? [] : MODE_TUNINGS[mode].flatMap((g) => tuningsFor(g));
+  const tuningOptions = mode === 'chromatic' || mode === 'lyre' ? [] : MODE_TUNINGS[mode].flatMap((g) => tuningsFor(g));
   useEffect(() => {
-    if (mode !== 'chromatic' && !tuningOptions.some((t) => t.id === tuningId)) setTuningId(tuningOptions[0].id);
+    if (tuningOptions.length && !tuningOptions.some((t) => t.id === tuningId)) setTuningId(tuningOptions[0].id);
     localStorage.setItem('musora-tuner-mode', mode);
     setTargetIdx('auto');
     setTunedStrings(new Set());
@@ -65,11 +72,18 @@ export default function TunerPage() {
   }, [mode]);
   useEffect(() => {
     localStorage.setItem('musora-tuner-tuning', tuningId);
-    setTunedStrings(new Set());
   }, [tuningId]);
+  // other strings: a locked target or tick from the previous set would be wrong
+  useEffect(() => {
+    setTargetIdx('auto');
+    setTunedStrings(new Set());
+  }, [tuningId, lyreSize, lyreKey]);
 
-  const tuning = mode !== 'chromatic' ? TUNING_BY_ID[tuningId] : undefined;
-  const stringMidis = useMemo(() => (tuning ? tuningMidi(tuning) : []), [tuning]);
+  const tuning = mode !== 'chromatic' && mode !== 'lyre' ? TUNING_BY_ID[tuningId] : undefined;
+  const lyre = useMemo(() => (mode === 'lyre' ? lyreStrings(lyreSize, lyreKey) : null), [mode, lyreSize, lyreKey]);
+  const stringMidis = useMemo(() => (lyre ? lyre.map((s) => s.midi) : tuning ? tuningMidi(tuning) : []), [lyre, tuning]);
+  /** lyre strings keep the spelling of the key they are tuned to (B♭, not A♯) */
+  const stringName = (i: number, octave = true) => (lyre ? (octave ? lyre[i].name : lyre[i].name.replace(/\d+$/, '')) : midiToName(stringMidis[i], preferFlats, octave));
 
   useEffect(() => {
     const t = new PitchTracker(setReading);
@@ -225,7 +239,7 @@ export default function TunerPage() {
               </span>
               <span>
                 <span className="text-subtle">target </span>
-                {targetMidi !== null ? pretty(midiToName(targetMidi, preferFlats)) : '—'}
+                {targetMidi !== null ? pretty(activeString !== null ? stringName(activeString) : midiToName(targetMidi, preferFlats)) : '—'}
               </span>
             </div>
             <p className={cn('mt-3 h-6 text-sm font-bold', status === 'in' ? 'text-green' : status === 'close' ? 'text-amber' : 'text-red')}>
@@ -240,7 +254,7 @@ export default function TunerPage() {
             <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-subtle">Input level</p>
           </div>
 
-          {mode !== 'chromatic' && tuning && (
+          {stringMidis.length > 0 && (
             <div className="mt-5 w-full">
               <div className="mb-2 flex items-center justify-between text-xs text-muted">
                 <span>{targetIdx === 'auto' ? 'Auto-detecting string' : 'Manual string target'}</span>
@@ -248,7 +262,7 @@ export default function TunerPage() {
                   Auto
                 </button>
               </div>
-              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${stringMidis.length}, minmax(0, 1fr))` }}>
+              <div className={cn('grid gap-2', lyre && 'grid-cols-5 sm:grid-cols-8')} style={lyre ? undefined : { gridTemplateColumns: `repeat(${stringMidis.length}, minmax(0, 1fr))` }}>
                 {stringMidis.map((m, i) => {
                   const isActive = activeString === i;
                   const done = tunedStrings.has(i);
@@ -268,14 +282,14 @@ export default function TunerPage() {
                       )}
                     >
                       {done && <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-green" />}
-                      <span className="text-lg font-extrabold">{pretty(midiToName(m, preferFlats, false))}</span>
+                      <span className="text-lg font-extrabold">{pretty(stringName(i, false))}{lyre && <span className="ml-px font-mono text-xs font-bold text-muted">{Math.floor(m / 12) - 1}</span>}</span>
                       <span className="font-mono text-[10px] text-muted">{midiToFreq(m, referencePitch).toFixed(1)}</span>
-                      <span className="sr-only">{` Hz — string ${stringMidis.length - i} (${midiToName(m, preferFlats)})${done ? ', tuned' : ''}. Target it and hear the reference.`}</span>
+                      <span className="sr-only">{` Hz — ${lyre ? `string ${i + 1} from the lowest` : `string ${stringMidis.length - i}`} (${stringName(i)})${done ? ', tuned' : ''}. Target it and hear the reference.`}</span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs text-subtle">Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.</p>
+              <p className="mt-2 text-xs text-subtle">Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.{lyre && ' Lyre strings are only a step or less apart, so lock the target when a string is far out — Auto would pick its neighbour.'}</p>
             </div>
           )}
         </div>
@@ -293,11 +307,15 @@ export default function TunerPage() {
                 { value: 'guitar', label: 'Guitar' },
                 { value: 'bass', label: 'Bass' },
                 { value: 'ukulele', label: 'Ukulele' },
+                { value: 'lyre', label: 'Lyre' },
               ]}
+              columns={3}
             />
             <div className="mt-3">
               {mode === 'chromatic' ? (
                 <Select label="Target note" value={chromaticTarget} onChange={setChromaticTarget} options={CHROMATIC_TARGETS} />
+              ) : mode === 'lyre' ? (
+                <LyreSetupControls />
               ) : (
                 <Select label="Tuning preset" value={tuningId} onChange={setTuningId} options={tuningOptions.map((t) => ({ value: t.id, label: t.name }))} />
               )}
