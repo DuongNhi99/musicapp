@@ -28,19 +28,27 @@ import { KeyboardPanel, SHEET_KEYS } from './components/KeyboardPanel';
 import { FallingNotes } from './components/FallingNotes';
 import { FretboardPanel } from './components/FretboardPanel';
 import { LyrePanel } from './components/LyrePanel';
+import { ViolinPanel } from './components/ViolinPanel';
 import { Segmented } from '@/components/ui/controls';
 import { useLyre } from '@/stores/lyreStore';
 import { countPlayable, fitToLyre, lyreStrings } from '@/utils/music/lyre';
+import { fitToViolin, onViolin, VIOLIN_HIGH, VIOLIN_LOW } from '@/utils/music/violin';
 import { ScorePicker } from './components/ScorePicker';
+
+/** sound that goes with the on-screen instrument; the piano view uses whatever suits the score */
+const SURFACE_PRESET: Partial<Record<SheetPrefs['surface'], InstrumentPresetId>> = { lyre: 'lyre', violin: 'violin' };
+const VIOLIN_NOTES: ReadonlySet<number> = new Set(Array.from({ length: VIOLIN_HIGH - VIOLIN_LOW + 1 }, (_, i) => VIOLIN_LOW + i));
 
 function defaultPresetFor(loaded: LoadedScore): InstrumentPresetId {
   if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'guitar') return 'acoustic-guitar';
   if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'lyre') return 'lyre';
+  if (loaded.origin.kind === 'sample' && loaded.origin.sample.instrument === 'violin') return 'violin';
   if (loaded.score.hasTab) return 'acoustic-guitar';
   const prog = loaded.score.parts[0]?.program;
   if (prog !== undefined && prog >= 24 && prog <= 31) return 'acoustic-guitar';
   if (prog !== undefined && prog >= 32 && prog <= 39) return 'bass-guitar';
   if (prog === 46) return 'lyre'; // General MIDI orchestral harp
+  if (prog === 40 || prog === 110) return 'violin'; // violin, fiddle
   return 'grand-piano';
 }
 
@@ -86,12 +94,12 @@ export default function SheetPlayerPage() {
   const [prefs, setPrefs] = useState<SheetPrefs>(() => {
     const p = loadPrefs();
     if (p.zoom === DEFAULT_PREFS.zoom && typeof window !== 'undefined' && window.innerWidth < 640) p.zoom = 0.65;
-    // deep links from the Piano and Lyre studios: /sheet?view=falling, /sheet?view=lyre
+    // deep links from the studios: /sheet?view=falling, /sheet?view=lyre, /sheet?view=violin
     const deepLink = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('view') : null;
-    if (deepLink === 'lyre') {
-      p.surface = 'lyre';
+    if (deepLink === 'lyre' || deepLink === 'violin') {
+      p.surface = deepLink;
       p.showKeyboard = true;
-      if (p.lastSampleId === DEFAULT_PREFS.lastSampleId) p.lastSampleId = 'scarborough-fair';
+      if (p.lastSampleId === DEFAULT_PREFS.lastSampleId) p.lastSampleId = deepLink === 'lyre' ? 'scarborough-fair' : 'twinkle-violin';
     }
     if (deepLink === 'falling') {
       p.surface = 'piano';
@@ -113,8 +121,9 @@ export default function SheetPlayerPage() {
   const [pressed, setPressed] = useState<ReadonlySet<number>>(() => new Set());
   const [baseMidi, setBaseMidi] = useState(60);
   const onLyre = prefs.surface === 'lyre';
-  const onLyreRef = useRef(onLyre);
-  onLyreRef.current = onLyre;
+  const onViolinView = prefs.surface === 'violin';
+  const surfaceRef = useRef(prefs.surface);
+  surfaceRef.current = prefs.surface;
   const lyre = useLyre();
 
   const { instrument, loadState } = useInstrument(preset);
@@ -137,7 +146,7 @@ export default function SheetPlayerPage() {
       if (seq !== loadSeq.current) return;
       setRenderError(null);
       setLoaded(l);
-      setPreset(onLyreRef.current ? 'lyre' : defaultPresetFor(l));
+      setPreset(SURFACE_PRESET[surfaceRef.current] ?? defaultPresetFor(l));
       setPickerOpen(false);
       after?.(l);
     } catch (e) {
@@ -166,8 +175,9 @@ export default function SheetPlayerPage() {
       void open(
         () => loadSample(s),
         () => {
-          setPrefs((p) => ({ ...p, lastSampleId: s.id, ...(s.instrument === 'lyre' ? { surface: 'lyre' as const } : {}) }));
-          if (s.instrument === 'lyre') setPreset('lyre');
+          const surface = s.instrument === 'lyre' || s.instrument === 'violin' ? s.instrument : null;
+          setPrefs((p) => ({ ...p, lastSampleId: s.id, ...(surface ? { surface } : {}) }));
+          if (surface) setPreset(surface);
         },
       );
     },
@@ -208,26 +218,28 @@ export default function SheetPlayerPage() {
     }));
   }, [score]);
 
-  /* ---------------- lyre ---------------- */
+  /* ---------------- lyre & violin ---------------- */
 
   const lyreSet = useMemo(() => lyreStrings(lyre.size, lyre.tunedTo), [lyre.size, lyre.tunedTo]);
   /** pitches the on-screen instrument has; null = all of them */
-  const playable = useMemo(() => (onLyre ? new Set(lyreSet.map((s) => s.midi)) : null), [onLyre, lyreSet]);
-  /** the notes that should land on strings: the user's part, or everything while just listening */
-  const lyrePart = useMemo(() => {
+  const playable = useMemo(() => (onLyre ? new Set(lyreSet.map((s) => s.midi)) : onViolinView ? VIOLIN_NOTES : null), [onLyre, onViolinView, lyreSet]);
+  /** the notes that should land on the instrument: the user's part, or everything while just listening */
+  const myPart = useMemo(() => {
     if (!score) return [];
     const mine = score.notes.filter((n) => settings.userTracks.includes(trackKey(n)));
     return (mine.length ? mine : score.notes).map((n) => n.midi);
   }, [score, settings.userTracks]);
-  const lyrePlayable = useMemo(() => countPlayable(lyrePart, lyreSet, settings.transpose), [lyrePart, lyreSet, settings.transpose]);
-  const lyreFit = useMemo(() => (onLyre ? fitToLyre(lyrePart, lyre.size) : null), [onLyre, lyrePart, lyre.size]);
-  const lyreStaves = settings.userTracks.length || tracks.length;
+  const lyrePlayable = useMemo(() => countPlayable(myPart, lyreSet, settings.transpose), [myPart, lyreSet, settings.transpose]);
+  const lyreFit = useMemo(() => (onLyre ? fitToLyre(myPart, lyre.size) : null), [onLyre, myPart, lyre.size]);
+  const violinPlayable = useMemo(() => myPart.filter((m) => onViolin(m + settings.transpose)).length, [myPart, settings.transpose]);
+  const violinFit = useMemo(() => (onViolinView ? fitToViolin(myPart, settings.transpose) : null), [onViolinView, myPart, settings.transpose]);
+  const myStaves = settings.userTracks.length || tracks.length;
 
   const setSurface = useCallback(
     (surface: SheetPrefs['surface']) => {
       setPrefs((p) => ({ ...p, surface }));
       setPressed(new Set());
-      setPreset(surface === 'lyre' ? 'lyre' : loaded ? defaultPresetFor(loaded) : 'grand-piano');
+      setPreset(SURFACE_PRESET[surface] ?? (loaded ? defaultPresetFor(loaded) : 'grand-piano'));
     },
     [loaded],
   );
@@ -252,6 +264,7 @@ export default function SheetPlayerPage() {
         options={[
           { value: 'piano', label: 'Piano' },
           { value: 'lyre', label: 'Lyre' },
+          { value: 'violin', label: 'Violin' },
         ]}
       />
     ),
@@ -339,7 +352,7 @@ export default function SheetPlayerPage() {
   // live input (on-screen keyboard and computer keys)
   const noteOn = useCallback(
     (midi: number, velocity = 0.8) => {
-      if (playable && !playable.has(midi)) return; // no such string
+      if (playable && !playable.has(midi)) return; // not on this instrument
       void useAudio.getState().ensureStarted();
       instrument?.noteOn(midi, velocity);
       engine?.userNoteOn(midi);
@@ -494,7 +507,7 @@ export default function SheetPlayerPage() {
                   <IconButton label="Zoom in" size="sm" onClick={() => setZoom(zoom + 0.1)} disabled={zoom >= 1.5}>
                     <ZoomIn className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label={`${prefs.showKeyboard ? 'Hide' : 'Show'} ${onLyre ? 'lyre' : 'keyboard'}`} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
+                  <IconButton label={`${prefs.showKeyboard ? 'Hide' : 'Show'} ${prefs.surface === 'piano' ? 'keyboard' : prefs.surface}`} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
                     <Keyboard className="h-4 w-4" />
                   </IconButton>
                 </div>
@@ -540,15 +553,31 @@ export default function SheetPlayerPage() {
                   onNoteOff={noteOff}
                   focusMidi={focusMidi}
                   playable={lyrePlayable}
-                  total={lyrePart.length}
+                  total={myPart.length}
                   hasUserPart={settings.userTracks.length > 0}
                   canImprove={!!lyreFit && lyreFit.playable > lyrePlayable}
-                  severalStaves={lyreStaves > 1}
+                  severalStaves={myStaves > 1}
                   onFit={fitLyre}
                   surfaceSwitch={surfaceSwitch}
                 />
               )}
-              {prefs.showKeyboard && !onLyre && (
+              {prefs.showKeyboard && onViolinView && (
+                <ViolinPanel
+                  highlights={highlights}
+                  pressed={pressed}
+                  hits={status.waitHits}
+                  baseMidi={baseMidi}
+                  onNoteOn={noteOn}
+                  onNoteOff={noteOff}
+                  playable={violinPlayable}
+                  total={myPart.length}
+                  hasUserPart={settings.userTracks.length > 0}
+                  octaveShift={violinFit && violinFit.playable > violinPlayable ? violinFit.transpose - settings.transpose : 0}
+                  onShift={(d) => patch({ transpose: settings.transpose + d })}
+                  surfaceSwitch={surfaceSwitch}
+                />
+              )}
+              {prefs.showKeyboard && prefs.surface === 'piano' && (
                 <KeyboardPanel
                   surfaceSwitch={surfaceSwitch}
                   startMidi={kbLo}

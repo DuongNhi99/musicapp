@@ -13,7 +13,7 @@ export interface SheetPrefs {
   zoom: number;
   showKeyboard: boolean;
   /** instrument shown under the score */
-  surface: 'piano' | 'lyre';
+  surface: 'piano' | 'lyre' | 'violin';
   /** falling-note view above the keyboard */
   showFalling: boolean;
 }

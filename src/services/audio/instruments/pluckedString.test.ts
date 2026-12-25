@@ -2,6 +2,7 @@ import { PitchDetector } from 'pitchy';
 import { describe, expect, it } from 'vitest';
 import { lyreStrings } from '@/utils/music/lyre';
 import { midiToFreq } from '@/utils/music/notes';
+import { VIOLIN_OPEN } from '@/utils/music/violin';
 import { renderPluck } from './pluckedString';
 import { PLUCK_MODELS } from './presets';
 
@@ -25,6 +26,21 @@ describe('lyre string model', () => {
       const start = rms(d, 2000);
       expect(rms(d, SR) / start, name).toBeGreaterThan(0.03);
       expect(rms(d, Math.floor(SR * 4.2)) / start, name).toBeLessThan(0.01);
+    }
+  });
+});
+
+describe('violin pizzicato model', () => {
+  const pizz = PLUCK_MODELS['violin-pizz'].model;
+
+  it('is in tune on every string up to 3rd position', () => {
+    const det = PitchDetector.forFloat32Array(4096);
+    for (const open of VIOLIN_OPEN) {
+      for (const midi of [open, open + 2, open + 7, open + 11]) {
+        const d = renderPluck(midiToFreq(midi), SR, pizz, midi);
+        const [f] = det.findPitch(d.slice(4096, 8192), SR);
+        expect(Math.abs(1200 * Math.log2(f / midiToFreq(midi))), `${midi}: ${f.toFixed(1)} Hz`).toBeLessThan(6);
+      }
     }
   });
 });

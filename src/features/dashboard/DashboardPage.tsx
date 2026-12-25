@@ -11,6 +11,7 @@ import { Badge, ProgressBar, ProgressRing } from '@/components/ui/display';
 import { Skeleton } from '@/components/feedback/States';
 import { pretty } from '@/utils/music/notes';
 import { Lyre } from '@/components/icons/Lyre';
+import { Violin } from '@/components/icons/Violin';
 import { cn } from '@/utils/cn';
 
 const TOOLS = [
@@ -29,6 +30,7 @@ const INSTRUMENT_ROUTES: Record<string, { label: string; icon: typeof Piano }> =
   '/studio/drums': { label: 'Drum Pads', icon: Metronome },
   '/studio/ukulele': { label: 'Ukulele', icon: Guitar },
   '/studio/lyre': { label: 'Lyre Harp', icon: Lyre },
+  '/studio/violin': { label: 'Violin', icon: Violin },
   '/studio/synth': { label: 'Synth', icon: Piano },
 };
 

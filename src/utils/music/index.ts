@@ -6,3 +6,4 @@ export * from './keys';
 export * from './tunings';
 export * from './fretVoicings';
 export * from './lyre';
+export * from './violin';

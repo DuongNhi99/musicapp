@@ -4,7 +4,7 @@ import { db } from '@/services/storage/db';
 
 export type Theme = 'dark' | 'light';
 export type SkillLevel = 'Beginner' | 'Basic' | 'Intermediate' | 'Advanced' | 'Expert';
-export type FocusInstrument = 'piano' | 'guitar' | 'bass' | 'drums' | 'ukulele' | 'lyre' | 'voice' | 'other';
+export type FocusInstrument = 'piano' | 'guitar' | 'bass' | 'drums' | 'ukulele' | 'lyre' | 'violin' | 'voice' | 'other';
 
 export interface Settings {
   displayName: string;

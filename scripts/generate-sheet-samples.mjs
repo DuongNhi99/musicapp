@@ -273,6 +273,39 @@ const scarboroughFair = {
   ],
 };
 
+// Twinkle, Twinkle, Little Star ("Ah ! vous dirai-je, maman", c. 1761), public domain. Violin, A major:
+// the A and E strings in 1st position.
+const twinkleViolin = {
+  file: 'twinkle-violin.musicxml',
+  title: 'Twinkle, Twinkle, Little Star',
+  composer: 'Traditional French (arr. MUSORA)',
+  rights: 'Melody public domain. Arrangement CC0 / public domain.',
+  fifths: 3,
+  time: [4, 4],
+  parts: [
+    {
+      id: 'P1',
+      name: 'Violin',
+      program: 41, // MusicXML programs are 1-based: violin
+      staves: [{ clef: 'G' }],
+      measures: [
+        ['T=92 !mf [A] A4:q A4:q E5:q E5:q'],
+        ['[D] F#5:q F#5:q [A] E5:h'],
+        ['[D] D5:q D5:q [A] C#5:q C#5:q'],
+        ['[E7] B4:q B4:q [A] A4:h'],
+        ['!p [A] E5:q E5:q [D] D5:q D5:q'],
+        ['[A] C#5:q C#5:q [E7] B4:h'],
+        ['[A] E5:q E5:q [D] D5:q D5:q'],
+        ['[A] C#5:q C#5:q [E7] B4:h'],
+        ['!mf [A] A4:q A4:q E5:q E5:q'],
+        ['[D] F#5:q F#5:q [A] E5:h'],
+        ['[D] D5:q D5:q [A] C#5:q C#5:q'],
+        ['[E7] B4:q B4:q [A] A4:h'],
+      ],
+    },
+  ],
+};
+
 // 3. Minuet in G (BWV Anh. 114), Christian Petzold, public domain — opening 8 bars.
 const minuetInG = {
   file: 'minuet-in-g.musicxml',
@@ -397,7 +430,7 @@ function buildMidi() {
 }
 
 await mkdir(OUT, { recursive: true });
-for (const piece of [odeToJoy, cMajorSteps, scarboroughFair, minuetInG, bassWalk, guitarEtude]) {
+for (const piece of [odeToJoy, cMajorSteps, scarboroughFair, twinkleViolin, minuetInG, bassWalk, guitarEtude]) {
   await writeFile(new URL(piece.file, OUT), buildMusicXml(piece), 'utf8');
   console.log('wrote', piece.file);
 }

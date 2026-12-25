@@ -27,7 +27,7 @@ interface LyrePanelProps {
   /** the user's part spans several staves, so choosing one may fit better */
   severalStaves: boolean;
   onFit: () => void;
-  /** keyboard / lyre switch */
+  /** instrument switch */
   surfaceSwitch: ReactNode;
 }
 

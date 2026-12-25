@@ -12,6 +12,7 @@ const BassPage = lazy(() => import('@/features/instruments/bass/BassPage'));
 const DrumsPage = lazy(() => import('@/features/instruments/drums/DrumsPage'));
 const UkulelePage = lazy(() => import('@/features/instruments/ukulele/UkulelePage'));
 const LyrePage = lazy(() => import('@/features/instruments/lyre/LyrePage'));
+const ViolinPage = lazy(() => import('@/features/instruments/violin/ViolinPage'));
 const SynthPage = lazy(() => import('@/features/instruments/synth/SynthPage'));
 const AcademyPage = lazy(() => import('@/features/academy/AcademyPage'));
 const CoursePage = lazy(() => import('@/features/academy/CoursePage'));
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
       { path: 'studio/drums', element: <DrumsPage /> },
       { path: 'studio/ukulele', element: <UkulelePage /> },
       { path: 'studio/lyre', element: <LyrePage /> },
+      { path: 'studio/violin', element: <ViolinPage /> },
       { path: 'studio/synth', element: <SynthPage /> },
       { path: 'learn', element: <AcademyPage /> },
       { path: 'learn/:courseId', element: <CoursePage /> },

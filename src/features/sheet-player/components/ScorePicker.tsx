@@ -3,6 +3,7 @@ import { FileMusic, Guitar, Piano, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge, SampleTag } from '@/components/ui/display';
 import { Lyre } from '@/components/icons/Lyre';
+import { Violin } from '@/components/icons/Violin';
 import { cn } from '@/utils/cn';
 import { SAMPLE_SCORES, type SampleScore } from '../catalog';
 import type { RecentImport } from '../prefs';
@@ -17,7 +18,7 @@ interface ScorePickerProps {
   onForgetRecent: (id: string) => void;
 }
 
-const INSTRUMENT_LABEL: Record<SampleScore['instrument'], string> = { piano: 'Piano', treble: 'Treble clef', bass: 'Bass clef', guitar: 'Guitar + TAB', lyre: 'Lyre harp' };
+const INSTRUMENT_LABEL: Record<SampleScore['instrument'], string> = { piano: 'Piano', treble: 'Treble clef', bass: 'Bass clef', guitar: 'Guitar + TAB', lyre: 'Lyre harp', violin: 'Violin' };
 
 export function ScorePicker({ currentId, recent, busy, onPickSample, onImportFile, onOpenRecent, onForgetRecent }: ScorePickerProps) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -41,7 +42,7 @@ export function ScorePicker({ currentId, recent, busy, onPickSample, onImportFil
                 )}
               >
                 <span className="flex items-center gap-2 text-sm font-bold text-fg">
-                  {s.instrument === 'guitar' ? <Guitar className="h-4 w-4 shrink-0 text-amber" /> : s.instrument === 'lyre' ? <Lyre className="h-4 w-4 shrink-0 text-amber" /> : s.format === 'midi' ? <FileMusic className="h-4 w-4 shrink-0 text-amber" /> : <Piano className="h-4 w-4 shrink-0 text-amber" />}
+                  {s.instrument === 'guitar' ? <Guitar className="h-4 w-4 shrink-0 text-amber" /> : s.instrument === 'lyre' ? <Lyre className="h-4 w-4 shrink-0 text-amber" /> : s.instrument === 'violin' ? <Violin className="h-4 w-4 shrink-0 text-amber" /> : s.format === 'midi' ? <FileMusic className="h-4 w-4 shrink-0 text-amber" /> : <Piano className="h-4 w-4 shrink-0 text-amber" />}
                   <span className="truncate">{s.title}</span>
                 </span>
                 <span className="truncate text-xs text-muted">{s.composer}</span>

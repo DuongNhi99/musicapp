@@ -14,7 +14,9 @@ export type InstrumentPresetId =
   | 'nylon-guitar'
   | 'bass-guitar'
   | 'ukulele'
-  | 'lyre';
+  | 'lyre'
+  | 'violin'
+  | 'violin-pizz';
 
 export interface PresetMeta {
   id: InstrumentPresetId;
@@ -39,6 +41,8 @@ export const PRESET_META: Record<InstrumentPresetId, PresetMeta> = {
   'bass-guitar': { id: 'bass-guitar', name: 'Electric Bass', engine: 'Karplus–Strong physical model' },
   ukulele: { id: 'ukulele', name: 'Ukulele', engine: 'Karplus–Strong physical model' },
   lyre: { id: 'lyre', name: 'Lyre Harp', engine: 'Karplus–Strong physical model' },
+  violin: { id: 'violin', name: 'Violin (sampled)', engine: 'Sampled (VSCO 2 CE violin, via tonejs-instruments, CC-BY)' },
+  'violin-pizz': { id: 'violin-pizz', name: 'Violin pizzicato', engine: 'Karplus–Strong physical model' },
 } as Record<InstrumentPresetId, PresetMeta>;
 
 const PIANO_SAMPLE_NOTES = (() => {
@@ -67,6 +71,9 @@ function fallbackKeys(): Tone.PolySynth {
 /** Recorded nylon-guitar notes (one every minor third, E2–D5). */
 const NYLON_SAMPLE_NOTES = ['E2', 'G2', 'A#2', 'C#3', 'E3', 'G3', 'A#3', 'C#4', 'E4', 'G4', 'A#4', 'C#5', 'D5'];
 
+/** Recorded violin bow strokes, G3–C7 (8 s each — a held note ends with its stroke). */
+const VIOLIN_SAMPLE_NOTES = ['G3', 'A3', 'C4', 'E4', 'G4', 'A4', 'C5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6', 'C7'];
+
 export const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, number]; filter: number; send: number; volume: number }> = {
   'acoustic-guitar': { model: { brightness: 0.75, sustain: 0.996, pickPosition: 0.18, duration: 3.2, damping: 0.08 }, range: [38, 90], filter: 5200, send: 0.18, volume: -2 },
   'electric-guitar': { model: { brightness: 0.6, sustain: 0.998, pickPosition: 0.12, duration: 3.6, damping: 0.15 }, range: [38, 90], filter: 3600, send: 0.12, volume: -2 },
@@ -75,6 +82,8 @@ export const PLUCK_MODELS: Record<string, { model: PluckModel; range: [number, n
   ukulele: { model: { brightness: 0.7, sustain: 0.993, pickPosition: 0.2, duration: 2.0, damping: 0.12 }, range: [52, 93], filter: 5600, send: 0.18, volume: -2 },
   // steel strings plucked near the middle, no frets or hand damping: long ring. Range covers scores beyond the lyre itself.
   lyre: { model: { brightness: 0.55, sustain: 0.9999, ring: 4.5, pickPosition: 0.4, duration: 4.5, damping: 0.02 }, range: [36, 96], filter: 6500, send: 0.28, volume: -3 },
+  // a stopped, plucked violin string dies away quickly
+  'violin-pizz': { model: { brightness: 0.5, sustain: 0.995, ring: 1.1, pickPosition: 0.25, duration: 1.4, damping: 0.1 }, range: [55, 97], filter: 4200, send: 0.2, volume: -1 },
 };
 
 /**
@@ -170,6 +179,31 @@ export function createInstrument(id: InstrumentPresetId): Instrument {
       const fallback = new Tone.Sampler({ urls: renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3), release: 0.35, attack: 0, volume: cfg.volume });
       return new Instrument({ id, name: meta.name, source: sampler, fallback, loaded, reverbSend: 0.16, maxPolyphony: 16 });
     }
+    case 'violin': {
+      let resolveLoad!: () => void;
+      let rejectLoad!: (e: unknown) => void;
+      const loaded = new Promise<void>((res, rej) => {
+        resolveLoad = res;
+        rejectLoad = rej;
+      });
+      const sampler = new Tone.Sampler({
+        urls: Object.fromEntries(VIOLIN_SAMPLE_NOTES.map((n) => [n, `${n}.mp3`])),
+        baseUrl: '/samples/violin/',
+        release: 0.25,
+        attack: 0,
+        volume: 0,
+        onload: () => resolveLoad(),
+        onerror: (e) => rejectLoad(e),
+      });
+      const fallback = new Tone.PolySynth(Tone.MonoSynth, {
+        oscillator: { type: 'sawtooth' },
+        filter: { type: 'lowpass', Q: 1, rolloff: -12 },
+        filterEnvelope: { attack: 0.08, decay: 0.2, sustain: 0.8, release: 0.3, baseFrequency: 700, octaves: 2 },
+        envelope: { attack: 0.07, decay: 0.1, sustain: 0.85, release: 0.2 },
+        volume: -20,
+      });
+      return new Instrument({ id, name: meta.name, source: sampler, fallback, loaded, reverbSend: 0.25, maxPolyphony: 4 });
+    }
     case 'lyre': {
       const cfg = PLUCK_MODELS[id];
       const sampler = new Tone.Sampler({ urls: renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3), release: 0.9, attack: 0, volume: cfg.volume });
@@ -180,7 +214,8 @@ export function createInstrument(id: InstrumentPresetId): Instrument {
     case 'acoustic-guitar':
     case 'electric-guitar':
     case 'bass-guitar':
-    case 'ukulele': {
+    case 'ukulele':
+    case 'violin-pizz': {
       const cfg = PLUCK_MODELS[id];
       const buffers = renderPluckSet(cfg.range[0], cfg.range[1], cfg.model, 3);
       const sampler = new Tone.Sampler({ urls: buffers, release: 0.35, attack: 0, volume: cfg.volume });

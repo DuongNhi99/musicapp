@@ -21,7 +21,7 @@ interface KeyboardPanelProps {
   falling?: ReactNode;
   fallingOn: boolean;
   onToggleFalling: () => void;
-  /** keyboard / lyre switch */
+  /** instrument switch */
   surfaceSwitch?: ReactNode;
 }
 

@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/controls';
 import { Lyre } from '@/components/icons/Lyre';
+import { Violin } from '@/components/icons/Violin';
 import { cn } from '@/utils/cn';
 
 const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }[] = [
@@ -16,6 +17,7 @@ const INSTRUMENTS: { value: FocusInstrument; label: string; icon: typeof Piano }
   { value: 'bass', label: 'Bass', icon: Guitar },
   { value: 'ukulele', label: 'Ukulele', icon: Guitar },
   { value: 'lyre', label: 'Lyre', icon: Lyre },
+  { value: 'violin', label: 'Violin', icon: Violin },
   { value: 'drums', label: 'Drums', icon: Drum },
   { value: 'voice', label: 'Voice', icon: Mic },
 ];

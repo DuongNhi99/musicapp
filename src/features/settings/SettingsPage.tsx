@@ -19,6 +19,7 @@ const FOCUS: { value: FocusInstrument; label: string }[] = [
   { value: 'drums', label: 'Drums' },
   { value: 'ukulele', label: 'Ukulele' },
   { value: 'lyre', label: 'Lyre harp' },
+  { value: 'violin', label: 'Violin' },
   { value: 'voice', label: 'Voice' },
   { value: 'other', label: 'Other' },
 ];

@@ -13,22 +13,23 @@ import { PageHeader, Badge } from '@/components/ui/display';
 import { Segmented, Select, Slider } from '@/components/ui/controls';
 import { PermissionState } from '@/components/feedback/States';
 import { freqToMidi, midiToFreq, midiToName, pretty } from '@/utils/music/notes';
-import { tuningsFor, tuningMidi, TUNING_BY_ID, type FrettedInstrument } from '@/utils/music/tunings';
+import { tuningsFor, tuningMidi, TUNING_BY_ID, type StringInstrument } from '@/utils/music/tunings';
 import { lyreStrings } from '@/utils/music/lyre';
 import { useLyre } from '@/stores/lyreStore';
 import { LyreSetupControls } from '@/features/instruments/lyre/LyreSetupControls';
 import { cn } from '@/utils/cn';
 import { TunerGauge } from './TunerGauge';
 
-type TunerMode = 'chromatic' | 'guitar' | 'bass' | 'ukulele' | 'lyre';
+type TunerMode = 'chromatic' | 'guitar' | 'bass' | 'ukulele' | 'lyre' | 'violin';
 
 const IN_TUNE = 5; // cents
 const CLOSE = 15;
 
-const MODE_TUNINGS: Record<Exclude<TunerMode, 'chromatic' | 'lyre'>, FrettedInstrument[]> = {
+const MODE_TUNINGS: Record<Exclude<TunerMode, 'chromatic' | 'lyre'>, StringInstrument[]> = {
   guitar: ['guitar'],
   bass: ['bass', 'bass5'],
   ukulele: ['ukulele'],
+  violin: ['violin'],
 };
 
 const CHROMATIC_TARGETS = (() => {
@@ -44,9 +45,12 @@ export default function TunerPage() {
   const preferFlats = useSettings((s) => s.preferFlats);
   const ensureStarted = useAudio((s) => s.ensureStarted);
 
-  // deep link from the Lyre studio: /tuner?mode=lyre
+  // deep links from the studios: /tuner?mode=lyre, /tuner?mode=violin
   const [params] = useSearchParams();
-  const [mode, setMode] = useState<TunerMode>(() => (params.get('mode') === 'lyre' ? 'lyre' : (localStorage.getItem('musora-tuner-mode') as TunerMode) || 'guitar'));
+  const [mode, setMode] = useState<TunerMode>(() => {
+    const linked = params.get('mode');
+    return linked === 'lyre' || linked === 'violin' ? linked : (localStorage.getItem('musora-tuner-mode') as TunerMode) || 'guitar';
+  });
   const { size: lyreSize, tunedTo: lyreKey } = useLyre();
   const [tuningId, setTuningId] = useState<string>(() => localStorage.getItem('musora-tuner-tuning') || 'guitar-standard');
   const [targetIdx, setTargetIdx] = useState<number | 'auto'>('auto');
@@ -289,7 +293,7 @@ export default function TunerPage() {
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs text-subtle">Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.{lyre && ' Lyre strings are only a step or less apart, so lock the target when a string is far out — Auto would pick its neighbour.'}</p>
+              <p className="mt-2 text-xs text-subtle">Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.{lyre && ' Lyre strings are only a step or less apart, so lock the target when a string is far out — Auto would pick its neighbour.'}{mode === 'violin' && ' Tune the A first. Use the pegs when a string is far out and the fine tuners for the rest.'}</p>
             </div>
           )}
         </div>
@@ -308,6 +312,7 @@ export default function TunerPage() {
                 { value: 'bass', label: 'Bass' },
                 { value: 'ukulele', label: 'Ukulele' },
                 { value: 'lyre', label: 'Lyre' },
+                { value: 'violin', label: 'Violin' },
               ]}
               columns={3}
             />
@@ -343,7 +348,7 @@ export default function TunerPage() {
           <div className="flex gap-2 rounded-xl border border-line bg-surface p-3 text-xs text-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue" />
             <p>
-              This is a chromatic tuner: it detects the nearest semitone to a single sustained note. Pluck one string at a time and let it ring. Audio is processed locally and never recorded. Requires microphone permission. In-tune threshold ±{IN_TUNE} cents.
+              This is a chromatic tuner: it detects the nearest semitone to a single sustained note. Pluck one string at a time and let it ring, or bow it steadily. Audio is processed locally and never recorded. Requires microphone permission. In-tune threshold ±{IN_TUNE} cents.
             </p>
           </div>
         </div>

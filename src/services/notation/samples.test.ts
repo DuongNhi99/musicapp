@@ -4,6 +4,7 @@ import { parseMusicXml } from './musicxml';
 import { midiToPlaybackScore } from '@/services/midi/midiToPlaybackScore';
 import { SAMPLE_SCORES } from '@/features/sheet-player/catalog';
 import { countPlayable, lyreStrings } from '@/utils/music/lyre';
+import { placeNotes } from '@/utils/music/violin';
 
 // Vite/Vitest resolve these at build time (no Node fs needed in app-typed code).
 const xmlFiles = import.meta.glob('/public/sheet/*.musicxml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -23,7 +24,7 @@ describe('bundled sample scores', () => {
       expect(s.notes.length, file).toBeGreaterThan(8);
       // written bars (performance order may repeat some of them)
       const written = new Set(s.measures.map((m) => m.writtenIndex ?? m.index));
-      expect(written.size, file).toBe(file.includes('guitar') ? 4 : file.includes('scarborough') ? 17 : 8);
+      expect(written.size, file).toBe(file.includes('guitar') ? 4 : file.includes('scarborough') ? 17 : file.includes('twinkle') ? 12 : 8);
       expect(s.warnings, file).toEqual([]);
       expect(s.tempos[0].bpm, file).toBeGreaterThan(40);
       expect(s.chords.length, file).toBeGreaterThan(0);
@@ -60,6 +61,16 @@ describe('bundled sample scores', () => {
     expect(s.parts[0].program).toBe(46);
     const midis = s.notes.map((n) => n.midi);
     expect(countPlayable(midis, lyreStrings('16'))).toBe(midis.length);
+  });
+
+  it('Twinkle stays on the violin A and E strings in 1st position', () => {
+    const s = parseMusicXml(xmlFiles['/public/sheet/twinkle-violin.musicxml']);
+    expect(s.parts[0].program).toBe(40);
+    for (const n of s.notes) {
+      const h = placeNotes([n.midi]);
+      expect(h.position.id).toBe('1');
+      expect(h.places[0].string).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('Minuet is in 3/4 and the guitar etude carries TAB', () => {

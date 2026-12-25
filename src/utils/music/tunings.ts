@@ -1,11 +1,12 @@
 import { nameToMidi } from './notes';
 
 export type FrettedInstrument = 'guitar' | 'bass' | 'bass5' | 'ukulele';
+export type StringInstrument = FrettedInstrument | 'violin';
 
 export interface Tuning {
   id: string;
   name: string;
-  instrument: FrettedInstrument;
+  instrument: StringInstrument;
   /** Note names from lowest-pitched string (thickest) to highest. */
   notes: string[];
 }
@@ -25,11 +26,14 @@ export const TUNINGS: Tuning[] = [
   { id: 'ukulele-low-g', name: 'Low G (G C E A)', instrument: 'ukulele', notes: ['G3', 'C4', 'E4', 'A4'] },
   { id: 'ukulele-baritone', name: 'Baritone (D G B E)', instrument: 'ukulele', notes: ['D3', 'G3', 'B3', 'E4'] },
   { id: 'ukulele-d', name: 'D tuning (A D F♯ B)', instrument: 'ukulele', notes: ['A4', 'D4', 'F#4', 'B4'] },
+  { id: 'violin-standard', name: 'Standard (G D A E)', instrument: 'violin', notes: ['G3', 'D4', 'A4', 'E5'] },
+  { id: 'violin-aeae', name: 'Cross A (A E A E)', instrument: 'violin', notes: ['A3', 'E4', 'A4', 'E5'] },
+  { id: 'violin-adae', name: 'High bass (A D A E)', instrument: 'violin', notes: ['A3', 'D4', 'A4', 'E5'] },
 ];
 
 export const TUNING_BY_ID: Record<string, Tuning> = Object.fromEntries(TUNINGS.map((t) => [t.id, t]));
 
-export function tuningsFor(instrument: FrettedInstrument): Tuning[] {
+export function tuningsFor(instrument: StringInstrument): Tuning[] {
   return TUNINGS.filter((t) => t.instrument === instrument);
 }
 

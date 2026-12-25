@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Lyre } from '@/components/icons/Lyre';
+import { Violin } from '@/components/icons/Violin';
 
 export interface NavItem {
   to: string;
@@ -47,7 +48,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/practice', label: 'Metronome', icon: Metronome, description: 'Metronome & rhythm trainer', group: 'more' },
   { to: '/theory', label: 'Chords & Theory', icon: Compass, description: 'Chords, scales, ear training', group: 'more' },
   { to: '/sheet', label: 'Sheet Music', icon: FileMusic, description: 'Notation & TAB with playback', group: 'more' },
-  { to: '/studio', label: 'Other Instruments', icon: Piano, description: 'Piano, bass, drums, ukulele, lyre, synth', group: 'more', isActive: (p) => p.startsWith('/studio') && p !== '/studio/guitar' },
+  { to: '/studio', label: 'Other Instruments', icon: Piano, description: 'Piano, bass, drums, ukulele, lyre, violin, synth', group: 'more', isActive: (p) => p.startsWith('/studio') && p !== '/studio/guitar' },
   { to: '/profile', label: 'Progress', icon: User, description: 'Practice history & achievements', group: 'more' },
   { to: '/settings', label: 'Settings', icon: Settings, description: 'Preferences & data', group: 'more' },
 ];
@@ -59,6 +60,7 @@ export const QUICK_LINKS: Pick<NavItem, 'to' | 'label' | 'icon' | 'description'>
   { to: '/studio/drums', label: 'Drum Pads', icon: Drum, description: 'Other instruments → Drums & sequencer' },
   { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar, description: 'Other instruments → Ukulele' },
   { to: '/studio/lyre', label: 'Lyre Harp', icon: Lyre, description: 'Other instruments → Lyre' },
+  { to: '/studio/violin', label: 'Violin', icon: Violin, description: 'Other instruments → Violin' },
   { to: '/studio/synth', label: 'Synthesizer', icon: KeyboardMusic, description: 'Other instruments → Synth' },
   { to: '/theory/chords', label: 'Chord Library', icon: Layers, description: 'Theory → Chords' },
   { to: '/theory/scales', label: 'Scale Library', icon: SlidersHorizontal, description: 'Theory → Scales' },
