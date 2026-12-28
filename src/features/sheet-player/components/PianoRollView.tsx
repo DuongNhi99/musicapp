@@ -3,6 +3,7 @@ import { measureIndexAt } from '@/services/notation/timeline';
 import { midiToName } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
 import type { SheetPlaybackEngine } from '../engine/SheetPlaybackEngine';
+import { tr } from '@/i18n';
 
 interface PianoRollViewProps {
   engine: SheetPlaybackEngine;
@@ -173,7 +174,7 @@ export const PianoRollView = memo(function PianoRollView({ engine, loop, onMeasu
 
   return (
     <div ref={wrapRef} className={cn('relative h-[260px] overflow-hidden rounded-xl border border-line sm:h-[340px]', className)}>
-      <canvas ref={canvasRef} className="block cursor-pointer" aria-label="Piano roll of the MIDI file. Click to jump to a measure." role="img" />
+      <canvas ref={canvasRef} className="block cursor-pointer" aria-label={tr('Piano roll of the MIDI file. Click to jump to a measure.')} role="img" />
     </div>
   );
 });

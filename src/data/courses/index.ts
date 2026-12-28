@@ -5,11 +5,13 @@ import { bassBasics, drumBasics } from './rhythmSection';
 import { intermediateGuitar } from './intermediateGuitar';
 import { intermediatePiano } from './intermediatePiano';
 import type { Course, Lesson } from './types';
+import { tr } from '@/i18n';
+import { localize } from '@/i18n/localize';
 
 export * from './types';
 
 /** All Academy courses. Every course here is original sample content. */
-export const COURSES: Course[] = [beginnerGuitar, intermediateGuitar, theoryBasics, beginnerPiano, intermediatePiano, ukuleleStarter, bassBasics, drumBasics];
+export const COURSES: Course[] = localize([beginnerGuitar, intermediateGuitar, theoryBasics, beginnerPiano, intermediatePiano, ukuleleStarter, bassBasics, drumBasics]);
 
 const BY_ID = new Map(COURSES.map((c) => [c.id, c]));
 
@@ -38,10 +40,10 @@ export function prevLesson(courseId: string, lessonId: string): Lesson | undefin
 }
 
 export const INSTRUMENT_LABEL: Record<Course['instrument'], string> = {
-  guitar: 'Guitar',
-  piano: 'Piano',
-  theory: 'Theory',
-  ukulele: 'Ukulele',
-  bass: 'Bass',
-  drums: 'Drums',
+  guitar: tr('Guitar'),
+  piano: tr('Piano'),
+  theory: tr('Theory'),
+  ukulele: tr('Ukulele'),
+  bass: tr('Bass'),
+  drums: tr('Drums'),
 };

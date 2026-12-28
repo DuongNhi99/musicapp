@@ -10,6 +10,7 @@ import { formatClock } from '@/utils/format';
 import { MetronomePanel } from './MetronomePanel';
 import { RhythmTrainer } from './RhythmTrainer';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 type Tab = 'metronome' | 'rhythm';
 
@@ -23,19 +24,19 @@ export default function PracticeLabPage() {
   return (
     <div>
       <PageHeader
-        title="Metronome & Rhythm"
-        subtitle="Sample-accurate metronome, tap tempo, speed trainer and rhythm exercises with real timing feedback."
+        title={tr('Metronome & Rhythm')}
+        subtitle={tr('Sample-accurate metronome, tap tempo, speed trainer and rhythm exercises with real timing feedback.')}
         icon={<MetronomeIcon className="h-5 w-5" />}
         actions={<PracticeTimer autoRunning={metRunning} />}
       />
       <div className="mb-4">
         <Segmented
-          label="Practice tool"
+          label={tr('Practice tool')}
           value={tab}
           onChange={(t) => setParams({ tab: t }, { replace: true })}
           options={[
-            { value: 'metronome', label: <span className="flex items-center gap-1.5"><MetronomeIcon className="h-4 w-4" />Metronome</span> },
-            { value: 'rhythm', label: <span className="flex items-center gap-1.5"><Activity className="h-4 w-4" />Rhythm trainer</span> },
+            { value: 'metronome', label: <span className="flex items-center gap-1.5"><MetronomeIcon className="h-4 w-4" />{tr('Metronome')}</span> },
+            { value: 'rhythm', label: <span className="flex items-center gap-1.5"><Activity className="h-4 w-4" />{tr('Rhythm trainer')}</span> },
           ]}
         />
       </div>
@@ -77,20 +78,20 @@ function PracticeTimer({ autoRunning }: { autoRunning: boolean }) {
   return (
     <div className={cn('flex items-center gap-2 rounded-xl border bg-surface px-2 py-1.5', done ? 'border-green' : 'border-line')}>
       <Timer className={cn('ml-1 h-4 w-4', running ? 'text-amber' : 'text-subtle')} />
-      <span className="min-w-[3.5rem] font-mono text-sm font-semibold tabular" aria-live="off" title={goal ? 'Time remaining' : 'Session time'}>
+      <span className="min-w-[3.5rem] font-mono text-sm font-semibold tabular" aria-live="off" title={goal ? tr('Time remaining') : tr('Session time')}>
         {remaining !== null ? formatClock(remaining) : formatClock(elapsed)}
       </span>
-      <select aria-label="Timer goal" value={goal} onChange={(e) => setGoal(Number(e.target.value))} className="h-8 rounded-lg border border-line bg-elevated px-1 text-xs">
-        <option value={0}>Stopwatch</option>
-        <option value={5}>5 min</option>
-        <option value={10}>10 min</option>
-        <option value={15}>15 min</option>
-        <option value={30}>30 min</option>
+      <select aria-label={tr('Timer goal')} value={goal} onChange={(e) => setGoal(Number(e.target.value))} className="h-8 rounded-lg border border-line bg-elevated px-1 text-xs">
+        <option value={0}>{tr('Stopwatch')}</option>
+        <option value={5}>{tr('5 min')}</option>
+        <option value={10}>{tr('10 min')}</option>
+        <option value={15}>{tr('15 min')}</option>
+        <option value={30}>{tr('30 min')}</option>
       </select>
-      <Button size="sm" variant="ghost" aria-label={manual ? 'Pause timer' : 'Start timer'} onClick={() => setManual((m) => !m)}>
+      <Button size="sm" variant="ghost" aria-label={manual ? tr('Pause timer') : tr('Start timer')} onClick={() => setManual((m) => !m)}>
         {manual ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </Button>
-      <Button size="sm" variant="ghost" aria-label="Reset timer" onClick={() => setElapsed(0)}>
+      <Button size="sm" variant="ghost" aria-label={tr('Reset timer')} onClick={() => setElapsed(0)}>
         <RotateCcw className="h-4 w-4" />
       </Button>
     </div>

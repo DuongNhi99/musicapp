@@ -7,6 +7,8 @@ import { LyreSetupControls } from '@/features/instruments/lyre/LyreSetupControls
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import type { LyreString } from '@/utils/music/lyre';
 import { SHEET_KEYS } from './KeyboardPanel';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 interface LyrePanelProps {
   strings: readonly LyreString[];
@@ -36,7 +38,7 @@ export const LyrePanel = memo(function LyrePanel({ strings, mirrored, highlights
   const hints = useMemo(() => new Map(Object.entries(SHEET_KEYS).map(([k, off]) => [baseMidi + off, k.toUpperCase()])), [baseMidi]);
   const missing = total - playable;
   return (
-    <section className="card p-3 sm:p-4" aria-label="Lyre harp">
+    <section className="card p-3 sm:p-4" aria-label={tr('Lyre harp')}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <LyreSetupControls />
         {surfaceSwitch}
@@ -45,20 +47,19 @@ export const LyrePanel = memo(function LyrePanel({ strings, mirrored, highlights
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <p role="status">
           {missing === 0 ? (
-            `All ${total} notes are on your lyre.`
+            tr('All {total} notes are on your lyre.', { total })
           ) : (
             <>
-              <span className="font-semibold text-fg">
-                {playable} of {total}
-              </span>{' '}
-              notes are on your lyre.{hasUserPart && ' The app plays the others for you.'}
-              {!canImprove && severalStaves && ' That is the best fit for all staves together — choose one hand under “Your part” to fit more.'}
+              {trx('{playable} notes are on your lyre.', { playable: <span className="font-semibold text-fg">
+                {tr('{playable} of {total}', { playable, total })}
+              </span> })}{hasUserPart && tr(' The app plays the others for you.')}
+              {!canImprove && severalStaves && tr(' That is the best fit for all staves together — choose one hand under “Your part” to fit more.')}
             </>
           )}
         </p>
         {canImprove && (
-          <Button size="sm" icon={<Wand2 className="h-3.5 w-3.5" />} onClick={onFit} title="Pick the tuning and transposition that put the most notes on your strings">
-            Fit to my lyre
+          <Button size="sm" icon={<Wand2 className="h-3.5 w-3.5" />} onClick={onFit} title={tr('Pick the tuning and transposition that put the most notes on your strings')}>
+            {tr('Fit to my lyre')}
           </Button>
         )}
       </div>

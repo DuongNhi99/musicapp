@@ -10,6 +10,8 @@ import { useSettings } from '@/stores/settingsStore';
 import { cn } from '@/utils/cn';
 import { useCourseProgress, type CourseProgress } from './useCourseProgress';
 import { InstrumentIcon, LevelBadge, minutesLabel } from './academyUi';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 type InstrumentFilter = 'all' | CourseInstrument;
 type LevelFilter = 'all' | CourseLevel;
@@ -40,10 +42,10 @@ export default function AcademyPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Learn"
-        subtitle="Structured courses with interactive, self-checking exercises."
+        title={tr('Learn')}
+        subtitle={tr('Structured courses with interactive, self-checking exercises.')}
         icon={<GraduationCap className="h-5 w-5" />}
-        actions={<SampleTag>Sample courses</SampleTag>}
+        actions={<SampleTag>{tr('Sample courses')}</SampleTag>}
       />
 
       {resume && (
@@ -52,10 +54,10 @@ export default function AcademyPage() {
             <InstrumentIcon instrument={resume.course.instrument} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">Continue where you left off</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Continue where you left off')}</div>
             <div className="truncate text-sm font-bold text-fg sm:text-base">{resume.resumeLesson.title}</div>
             <div className="truncate text-xs text-muted">
-              {resume.course.title} · <span className="font-mono">{resume.completed}/{resume.total}</span> lessons done
+              {trx('{title} · {completed} lessons done', { title: resume.course.title, completed: <span className="font-mono">{resume.completed}/{resume.total}</span> })}
             </div>
           </div>
           <ArrowRight className="h-5 w-5 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-amber" />
@@ -65,25 +67,25 @@ export default function AcademyPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 space-y-2">
           <div>
-            <div className="mb-1 text-xs font-semibold text-muted">Instrument</div>
+            <div className="mb-1 text-xs font-semibold text-muted">{tr('Instrument')}</div>
             <Segmented<InstrumentFilter>
-              label="Filter by instrument"
+              label={tr('Filter by instrument')}
               size="sm"
               value={instrument}
               onChange={(v) => setFilter('instrument', v)}
-              options={[{ value: 'all', label: 'All' }, ...COURSE_INSTRUMENTS.map((i) => ({ value: i, label: INSTRUMENT_LABEL[i] }))]}
+              options={[{ value: 'all', label: tr('All') }, ...COURSE_INSTRUMENTS.map((i) => ({ value: i, label: INSTRUMENT_LABEL[i] }))]}
             />
           </div>
           {instrument === 'all' && (
             <div>
-              <div className="mb-1 text-xs font-semibold text-muted">Level</div>
-              <Segmented<LevelFilter> label="Filter by level" size="sm" value={level} onChange={(v) => setFilter('level', v)} options={[{ value: 'all', label: 'All levels' }, ...COURSE_LEVELS.map((l) => ({ value: l, label: l }))]} />
+              <div className="mb-1 text-xs font-semibold text-muted">{tr('Level')}</div>
+              <Segmented<LevelFilter> label={tr('Filter by level')} size="sm" value={level} onChange={(v) => setFilter('level', v)} options={[{ value: 'all', label: tr('All levels') }, ...COURSE_LEVELS.map((l) => ({ value: l, label: tr(l) }))]} />
             </div>
           )}
         </div>
         {totals.total > 0 && (
           <div className="text-sm text-muted lg:text-right">
-            <span className="font-mono text-fg">{totals.done}</span>/<span className="font-mono">{totals.total}</span> lessons completed across all courses
+            {trx('{done}/{total} lessons completed across all courses', { done: <span className="font-mono text-fg">{totals.done}</span>, total: <span className="font-mono">{totals.total}</span> })}
           </div>
         )}
       </div>
@@ -97,11 +99,11 @@ export default function AcademyPage() {
       ) : (
         <EmptyState
           icon={<SearchX className="h-6 w-6" />}
-          title={`No ${level !== 'all' ? level.toLowerCase() + ' ' : ''}${instrument !== 'all' ? INSTRUMENT_LABEL[instrument].toLowerCase() + ' ' : ''}courses yet`}
-          description="No course matches these filters. Try another level or instrument, or clear the filters to see every course."
+          title={tr('No courses here yet')}
+          description={tr('No course matches these filters. Try another level or instrument, or clear the filters to see every course.')}
           action={
             <Button onClick={() => setParams(new URLSearchParams({ instrument: 'all' }), { replace: true })} variant="secondary">
-              Clear filters
+              {tr('Clear filters')}
             </Button>
           }
         />
@@ -121,8 +123,8 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
         </div>
         <div className="flex flex-wrap justify-end gap-1">
           <LevelBadge level={c.level} />
-          {short && <span className="inline-flex items-center rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[11px] font-bold text-muted">Short course</span>}
-          {c.sample && <SampleTag>Sample</SampleTag>}
+          {short && <span className="inline-flex items-center rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[11px] font-bold text-muted">{tr('Short course')}</span>}
+          {c.sample && <SampleTag>{tr('Sample')}</SampleTag>}
         </div>
       </div>
       <h2 className="mt-3 text-base font-extrabold tracking-tight text-fg">
@@ -134,7 +136,7 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
       <div className="mt-3 flex items-center gap-3 text-xs text-subtle">
         <span className="inline-flex items-center gap-1">
           <Layers className="h-3.5 w-3.5" />
-          <span className="font-mono">{c.lessons.length}</span> lessons
+          {trx('{count} lessons', { count: <span className="font-mono">{c.lessons.length}</span> })}
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="h-3.5 w-3.5" />
@@ -144,19 +146,19 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
       </div>
       <div className="mt-3">
         <div className="mb-1 flex justify-between text-xs">
-          <span className={cn('font-semibold', progress.finished ? 'text-green' : 'text-muted')}>{progress.finished ? 'Completed' : progress.started ? 'In progress' : 'Not started'}</span>
+          <span className={cn('font-semibold', progress.finished ? 'text-green' : 'text-muted')}>{progress.finished ? tr('Completed') : progress.started ? tr('In progress') : tr('Not started')}</span>
           <span className="font-mono text-muted">
             {progress.completed}/{progress.total}
           </span>
         </div>
-        <ProgressBar value={progress.fraction} tone={progress.finished ? 'green' : 'amber'} size="sm" label={`${c.title} progress`} />
+        <ProgressBar value={progress.fraction} tone={progress.finished ? 'green' : 'amber'} size="sm" label={tr('{title} progress', { title: c.title })} />
       </div>
       <div className="mt-4 flex gap-2">
         <ButtonLink to={`/learn/${c.id}`} variant="secondary" size="sm" className="flex-1">
-          Details
+          {tr('Details')}
         </ButtonLink>
         <ButtonLink to={`/learn/${c.id}/${progress.resumeLesson.id}`} variant={progress.started && !progress.finished ? 'primary' : 'outline'} size="sm" className="flex-1">
-          {progress.finished ? 'Review' : progress.started ? 'Continue' : 'Start'}
+          {progress.finished ? tr('Review') : progress.started ? tr('Continue') : tr('Start')}
         </ButtonLink>
       </div>
     </article>

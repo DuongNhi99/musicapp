@@ -1,6 +1,7 @@
 import { child, descendants, kids, num, parseXml, path, text, type XmlEl } from './xml';
 import { expandRepeats, hasRepeats, type MeasureFlow } from './repeats';
 import type { ChordSymbol, MeasureInfo, PartInfo, PlaybackNote, PlaybackScore, StaffInfo, TabPosition, TempoEvent } from './types';
+import { tr } from '@/i18n';
 
 /**
  * MusicXML (uncompressed, score-partwise) → PlaybackScore.
@@ -62,12 +63,12 @@ export function parseMusicXml(xml: string): PlaybackScore {
   try {
     root = parseXml(xml);
   } catch (e) {
-    throw new MusicXmlError(e instanceof Error ? e.message : 'Could not read XML.');
+    throw new MusicXmlError(e instanceof Error ? e.message : tr('Could not read XML.'));
   }
-  if (root.tagName === 'score-timewise') throw new MusicXmlError('Timewise MusicXML is not supported. Please export as standard (partwise) MusicXML.');
-  if (root.tagName !== 'score-partwise') throw new MusicXmlError(`This file is not a MusicXML score (root element <${root.tagName}>).`);
+  if (root.tagName === 'score-timewise') throw new MusicXmlError(tr('Timewise MusicXML is not supported. Please export as standard (partwise) MusicXML.'));
+  if (root.tagName !== 'score-partwise') throw new MusicXmlError(tr('This file is not a MusicXML score (root element <{tagName}>).', { tagName: root.tagName }));
 
-  const title = text(path(root, 'work', 'work-title')) ?? text(child(root, 'movement-title')) ?? 'Untitled score';
+  const title = text(path(root, 'work', 'work-title')) ?? text(child(root, 'movement-title')) ?? tr('Untitled score');
   const composer = text(kids(child(root, 'identification') ?? root, 'creator').find((c) => c.getAttribute('type') === 'composer'));
 
   // part-list metadata
@@ -79,7 +80,7 @@ export function parseMusicXml(xml: string): PlaybackScore {
   }
 
   const partEls = kids(root, 'part');
-  if (!partEls.length) throw new MusicXmlError('The score has no <part> elements.');
+  if (!partEls.length) throw new MusicXmlError(tr('The score has no <part> elements.'));
   const passes = partEls.map((p, i) => readPart(p, i, partMeta));
 
   // ---- global measure table ----
@@ -131,7 +132,7 @@ export function parseMusicXml(xml: string): PlaybackScore {
     .flatMap((p) => p.chords.map((c) => ({ beat: at(c.measure, c.offset), measureIndex: c.measure, text: c.text })))
     .sort((a, b) => a.beat - b.beat);
 
-  if (!notes.length) warnings.add('No playable (pitched) notes were found.');
+  if (!notes.length) warnings.add(tr('No playable (pitched) notes were found.'));
 
   const flow: MeasureFlow[] = measures.map((_, m) => {
     const fs = passes.map((p) => p.measures[m]?.flow).filter((x): x is MeasureFlow => !!x);
@@ -148,7 +149,7 @@ export function parseMusicXml(xml: string): PlaybackScore {
     };
   });
   resolveCodaSigns(flow, measures.map((_, m) => passes.some((p) => p.measures[m]?.codaSign)));
-  if (flow.some((x) => x.dalSegno) && !flow.some((x) => x.segno)) warnings.add('D.S. found without a segno sign — jumping to the start instead.');
+  if (flow.some((x) => x.dalSegno) && !flow.some((x) => x.segno)) warnings.add(tr('D.S. found without a segno sign — jumping to the start instead.'));
 
   const written: PlaybackScore = {
     title,
@@ -355,7 +356,7 @@ function readPart(partEl: XmlEl, partIndex: number, meta: Map<string, { name: st
           if (child(el, 'rest')) break;
           const pitch = child(el, 'pitch');
           if (!pitch) {
-            if (child(el, 'unpitched')) pass.warnings.add('Unpitched (percussion) notes are not played.');
+            if (child(el, 'unpitched')) pass.warnings.add(tr('Unpitched (percussion) notes are not played.'));
             break;
           }
           const step = text(child(pitch, 'step'));

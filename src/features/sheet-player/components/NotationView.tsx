@@ -6,6 +6,7 @@ import { writtenIndexOf, writtenStartOf } from '@/services/notation/repeats';
 import { LoadingBlock } from '@/components/feedback/States';
 import { cn } from '@/utils/cn';
 import type { SheetPlaybackEngine } from '../engine/SheetPlaybackEngine';
+import { tr } from '@/i18n';
 
 interface NotationViewProps {
   xml: string;
@@ -45,7 +46,7 @@ export const NotationView = memo(function NotationView({ xml, engine, zoom, foll
         (e: unknown) => {
           if (cancelled) return;
           setStatus('error');
-          live.current.onRenderError(e instanceof Error ? e.message : 'The notation could not be rendered.');
+          live.current.onRenderError(e instanceof Error ? e.message : tr('The notation could not be rendered.'));
         },
       );
     }, 30);
@@ -128,13 +129,13 @@ export const NotationView = memo(function NotationView({ xml, engine, zoom, foll
   };
 
   return (
-    <div ref={scrollRef} tabIndex={0} aria-label="Sheet music (scrollable)" className={cn('relative overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl border border-line bg-white [scrollbar-gutter:stable]', className)}>
+    <div ref={scrollRef} tabIndex={0} aria-label={tr('Sheet music (scrollable)')} className={cn('relative overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl border border-line bg-white [scrollbar-gutter:stable]', className)}>
       {status === 'loading' && (
         <div className="absolute inset-0 z-10 bg-white/90">
-          <LoadingBlock label="Engraving notation…" className="text-[#556070]" />
+          <LoadingBlock label={tr('Engraving notation…')} className="text-[#556070]" />
         </div>
       )}
-      <div ref={hostRef} onClick={onClick} className="min-h-[200px] cursor-pointer" aria-label="Sheet music. Click a measure to jump there." role="region" />
+      <div ref={hostRef} onClick={onClick} className="min-h-[200px] cursor-pointer" aria-label={tr('Sheet music. Click a measure to jump there.')} role="region" />
     </div>
   );
 });

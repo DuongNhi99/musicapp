@@ -9,6 +9,7 @@ import { useAudio } from '@/stores/audioStore';
 import { toast } from '@/components/feedback/toast';
 import type { Progression } from './generate';
 import { buildPlan, guitarMidi, keyboardMidi, type CompStyle, type Plan, type PlanEvent } from './playbackPlan';
+import { tr } from '@/i18n';
 
 export function compStyleFor(preset: InstrumentPresetId): CompStyle {
   if (preset === 'acoustic-guitar' || preset === 'electric-guitar' || preset === 'nylon-guitar') return 'guitar';
@@ -139,7 +140,7 @@ export function useProgressionPlayer({ progression, bpm, preset, drums, click, b
   const play = useCallback(async () => {
     const ok = await useAudio.getState().ensureStarted();
     if (!ok) {
-      toast.error('Audio is blocked', 'Tap anywhere on the page and try again.');
+      toast.error(tr('Audio is blocked'), tr('Tap anywhere on the page and try again.'));
       return;
     }
     if (!kitRef.current) kitRef.current = new DrumKit();

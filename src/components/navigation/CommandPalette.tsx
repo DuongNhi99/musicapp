@@ -7,6 +7,8 @@ import { useSettings } from '@/stores/settingsStore';
 import { useAudio } from '@/stores/audioStore';
 import { audioBus } from '@/services/audio/audioBus';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
+import { searchKey } from '@/utils/format';
 
 interface Command {
   id: string;
@@ -29,17 +31,17 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const commands: Command[] = useMemo(
     () => [
       ...[...NAV_ITEMS, ...QUICK_LINKS].map((n) => ({ id: n.to, label: n.label, hint: n.description, icon: n.icon, run: () => navigate(n.to) })),
-      { id: 'theme', label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Appearance', icon: theme === 'dark' ? Sun : Moon, run: () => setSetting('theme', theme === 'dark' ? 'light' : 'dark') },
-      { id: 'mute', label: muted ? 'Unmute audio' : 'Mute all audio', hint: 'Audio', icon: muted ? Volume2 : VolumeX, run: () => setMuted(!muted) },
-      { id: 'panic', label: 'Stop all sounding notes', hint: 'Audio panic', icon: VolumeX, run: () => audioBus.stopAll() },
+      { id: 'theme', label: theme === 'dark' ? tr('Switch to light theme') : tr('Switch to dark theme'), hint: tr('Appearance'), icon: theme === 'dark' ? Sun : Moon, run: () => setSetting('theme', theme === 'dark' ? 'light' : 'dark') },
+      { id: 'mute', label: muted ? tr('Unmute audio') : tr('Mute all audio'), hint: tr('Audio'), icon: muted ? Volume2 : VolumeX, run: () => setMuted(!muted) },
+      { id: 'panic', label: tr('Stop all sounding notes'), hint: tr('Audio panic'), icon: VolumeX, run: () => audioBus.stopAll() },
     ],
     [navigate, theme, setSetting, muted, setMuted],
   );
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchKey(query.trim());
     if (!q) return commands;
-    return commands.filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+    return commands.filter((c) => searchKey(c.label).includes(q) || searchKey(c.hint).includes(q));
   }, [commands, query]);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   return createPortal(
     <div className="fixed inset-0 z-[85] flex items-start justify-center p-3 pt-[10vh]" data-modal-open="true">
       <div className="absolute inset-0 bg-black/55 animate-fade-in" onClick={onClose} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label="Command palette" className="relative w-full max-w-lg animate-slide-up overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={tr('Command palette')} className="relative w-full max-w-lg animate-slide-up overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search className="h-4 w-4 text-subtle" />
           <input
@@ -84,9 +86,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 onClose();
               }
             }}
-            placeholder="Go to a tool or run an action…"
+            placeholder={tr('Go to a tool or run an action…')}
             className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
-            aria-label="Search commands"
+            aria-label={tr('Search commands')}
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-list"
@@ -94,7 +96,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           />
         </div>
         <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No matches</li>}
+          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">{tr('No matches')}</li>}
           {results.map((c, i) => (
             <li
               key={c.id}

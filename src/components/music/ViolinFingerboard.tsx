@@ -3,6 +3,7 @@ import { fingering, placeKey, placeMidi, positionOffsets, VIOLIN_STRINGS, type V
 import { midiToName, pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
 import type { KeyTone } from './PianoKeyboard';
+import { tr } from '@/i18n';
 
 export interface ViolinFingerboardProps {
   position: ViolinPosition;
@@ -79,7 +80,7 @@ export const ViolinFingerboard = memo(function ViolinFingerboard({ position, mar
   };
 
   return (
-    <div role="group" aria-label={`Violin fingerboard, ${position.label} position`}>
+    <div role="group" aria-label={tr('Violin fingerboard, {label} position', { label: position.label })}>
       <div
         className="touch-none-select grid overflow-hidden rounded-xl border border-line"
         style={{ gridTemplateColumns: `minmax(44px, 1.1fr) repeat(${offsets.length - 1}, minmax(0, 1fr))`, background: 'linear-gradient(180deg, #2a2320, #17120f)' }}
@@ -131,7 +132,7 @@ export const ViolinFingerboard = memo(function ViolinFingerboard({ position, mar
                   </span>
                 )}
                 {hint && <span aria-hidden className={cn('absolute bottom-0.5 left-[calc(50%+13px)] hidden font-mono text-[10px] font-bold sm:block', offset === 0 ? 'text-muted' : 'text-white/60')}>{hint}</span>}
-                <span className="sr-only">{`${name}${Math.floor(midi / 12) - 1}, ${VIOLIN_STRINGS[string]} string, ${f.name}${hint ? ` (key ${hint})` : ''}`}</span>
+                <span className="sr-only">{tr('{note}, {string} string, {finger}{hint}', { note: `${name}${Math.floor(midi / 12) - 1}`, string: VIOLIN_STRINGS[string], finger: f.name, hint: hint ? tr(' (key {hint})', { hint }) : '' })}</span>
               </div>
             );
           }),

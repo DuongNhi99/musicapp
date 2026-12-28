@@ -1,4 +1,5 @@
 import { LETTERS, LETTER_PC, mod, parseSpelled, spelledToString, type SpelledNote } from './notes';
+import { tr } from '@/i18n';
 
 export interface Interval {
   /** short name e.g. "m3", "P5", "M9" */
@@ -39,7 +40,7 @@ const RAW: [string, string, number, number, string][] = [
 ];
 
 export const INTERVALS: Record<string, Interval> = Object.fromEntries(
-  RAW.map(([id, name, semitones, steps, degree]) => [id, { id, name, semitones, steps, degree }]),
+  RAW.map(([id, name, semitones, steps, degree]) => [id, { id, name: tr(name), semitones, steps, degree }]),
 );
 
 /** Simple intervals used for ear training (ascending, within an octave). */
@@ -74,5 +75,5 @@ export function transposeName(name: string, intervalId: string): string {
 export function intervalNameForSemitones(semitones: number): string {
   const s = mod(semitones, 12);
   const map = ['Unison/Octave', 'Minor 2nd', 'Major 2nd', 'Minor 3rd', 'Major 3rd', 'Perfect 4th', 'Tritone', 'Perfect 5th', 'Minor 6th', 'Major 6th', 'Minor 7th', 'Major 7th'];
-  return semitones !== 0 && s === 0 ? 'Octave' : map[s];
+  return tr(semitones !== 0 && s === 0 ? 'Octave' : map[s]);
 }

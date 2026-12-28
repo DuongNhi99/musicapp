@@ -23,6 +23,8 @@ import { LoadStateBadge, StudioHeader } from '../shared/StudioHeader';
 import { RecorderPanel } from '../shared/RecorderPanel';
 import { useRecorder } from '../shared/useRecorder';
 import { LyreSetupControls } from './LyreSetupControls';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /** Computer keys → strings, lowest first: home row, then the row above, then digits. */
 const STRING_KEYS = [...'asdfghjkl;', ...'qwertyuiop', ...'1234'];
@@ -114,7 +116,7 @@ export default function LyrePage() {
   const rollChord = async (i: number) => {
     const c = chords[i];
     setChordIdx(i);
-    setLastPlayed(`${pretty(c.chord.symbol)} chord`);
+    setLastPlayed(tr('{symbol} chord', { symbol: pretty(c.chord.symbol) }));
     await ensureStarted();
     const t0 = audioEngine.now() + 0.02;
     c.notes.forEach((m, k) => {
@@ -141,15 +143,15 @@ export default function LyrePage() {
   return (
     <div>
       <StudioHeader
-        title="Lyre Harp"
+        title={tr('Lyre Harp')}
         subtitle={<LoadStateBadge state={loadState} readyLabel={PRESET_META.lyre.engine} />}
         actions={
           <>
             <ButtonLink to="/tuner?mode=lyre" icon={<Gauge className="h-4 w-4" />}>
-              Tune
+              {tr('Tune')}
             </ButtonLink>
-            <ButtonLink to="/sheet?view=lyre" icon={<FileMusic className="h-4 w-4" />} title="Sheet music with your lyre strings lighting up">
-              Play from sheet music
+            <ButtonLink to="/sheet?view=lyre" icon={<FileMusic className="h-4 w-4" />} title={tr('Sheet music with your lyre strings lighting up')}>
+              {tr('Play from sheet music')}
             </ButtonLink>
           </>
         }
@@ -161,31 +163,31 @@ export default function LyrePage() {
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-2 text-xs text-muted" aria-live="polite">
                 <Hand className="h-4 w-4" />
-                <span className="font-mono">{lastPlayed ?? 'Pluck a string'}</span>
+                <span className="font-mono">{lastPlayed ?? tr('Pluck a string')}</span>
               </span>
-              <Button onClick={damp} title="Silence all strings (Space)">
-                Damp
+              <Button onClick={damp} title={tr('Silence all strings (Space)')}>
+                {tr('Damp')}
               </Button>
             </div>
           </div>
           <LyreStrings strings={strings} activeNotes={lit} highlights={highlights} keyHints={hints} mirrored={mirrored} onPluck={pluck} minStringWidth={isMobile ? 38 : 30} height={isMobile ? 250 : 300} />
           <p className="mt-2 text-xs text-subtle">
-            Drag across the strings for a glissando. Strings ring until you pluck them again or damp them.
+            {tr('Drag across the strings for a glissando. Strings ring until you pluck them again or damp them.')}
             <span className="hidden sm:inline">
               {' '}
-              Computer keys: <Kbd>A</Kbd>–<Kbd>;</Kbd> from the lowest string, then <Kbd>Q</Kbd>–<Kbd>P</Kbd>
+              {trx('Computer keys: {A}–{key} from the lowest string, then {Q}–{P}', { A: <Kbd>A</Kbd>, key: <Kbd>;</Kbd>, Q: <Kbd>Q</Kbd>, P: <Kbd>P</Kbd> })}
               {strings.length > 20 && (
                 <>
                   {' '}
-                  and <Kbd>1</Kbd>–<Kbd>4</Kbd>
+                  {trx('and {k1}–{k4}', { k1: <Kbd>1</Kbd>, k4: <Kbd>4</Kbd> })}
                 </>
               )}{' '}
-              · <Kbd>Space</Kbd> damps.
+              {trx('· {space} damps.', { space: <Kbd>Space</Kbd> })}
             </span>
           </p>
         </div>
 
-        <Panel title={`Chords in ${pretty(tunedTo)} major`}>
+        <Panel title={tr('Chords in {key} major', { key: pretty(tunedTo) })}>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {chords.map((c, i) => (
               <button
@@ -202,23 +204,23 @@ export default function LyrePage() {
           </div>
           <p className="mt-2 text-xs text-muted">
             {chordIdx === null ? (
-              'Tap a chord to hear it rolled from low to high; its strings stay marked so you can play it yourself.'
+              tr('Tap a chord to hear it rolled from low to high; its strings stay marked so you can play it yourself.')
             ) : (
               <>
-                Notes: <span className="font-mono text-fg">{chords[chordIdx]?.chord.notes.map(pretty).join(' – ')}</span>
+                {trx('Notes: {notes}', { notes: <span className="font-mono text-fg">{chords[chordIdx]?.chord.notes.map(pretty).join(' – ')}</span> })}
               </>
             )}
           </p>
         </Panel>
 
         <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-          <Disclosure title="Setup" hint={mirrored ? 'Low strings on the right' : 'Low strings on the left'}>
+          <Disclosure title={tr('Setup')} hint={mirrored ? tr('Low strings on the right') : tr('Low strings on the left')}>
             <div className="space-y-3">
-              <Toggle label="Low strings on the right" checked={mirrored} onChange={(v) => patch({ mirrored: v })} description="Makers string lyres both ways — match yours." />
-              <Slider label="Volume" icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
+              <Toggle label={tr('Low strings on the right')} checked={mirrored} onChange={(v) => patch({ mirrored: v })} description={tr('Makers string lyres both ways — match yours.')} />
+              <Slider label={tr('Volume')} icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
             </div>
           </Disclosure>
-          <Disclosure title="Record" hint={api.isRecording ? <span className="font-semibold text-red">● Recording</span> : api.isPlaying ? 'Playing take' : 'Save what you play'}>
+          <Disclosure title={tr('Record')} hint={api.isRecording ? <span className="font-semibold text-red">{tr('● Recording')}</span> : api.isPlaying ? tr('Playing take') : tr('Save what you play')}>
             <RecorderPanel api={api} instrument="lyre" preset="lyre" elapsed={elapsed} />
           </Disclosure>
         </div>

@@ -4,6 +4,7 @@ import { Slider } from '@/components/ui/controls';
 import { formatTime } from '@/services/backing-tracks/timing';
 import { cn } from '@/utils/cn';
 import { useBackingTrackPlayer } from '../useBackingTrackPlayer';
+import { tr } from '@/i18n';
 
 export function PlayPauseButton({ size = 'lg', className }: { size?: 'md' | 'lg' | 'xl'; className?: string }) {
   const isPlaying = useBackingTrackPlayer((s) => s.isPlaying);
@@ -17,8 +18,8 @@ export function PlayPauseButton({ size = 'lg', className }: { size?: 'md' | 'lg'
       type="button"
       onClick={() => void togglePlay()}
       disabled={loading}
-      aria-label={isPlaying ? 'Pause' : 'Play'}
-      title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+      aria-label={isPlaying ? tr('Pause') : tr('Play')}
+      title={isPlaying ? tr('Pause (Space)') : tr('Play (Space)')}
       className={cn('grid shrink-0 place-items-center rounded-full bg-amber text-on-amber shadow-lg transition-transform hover:brightness-110 active:scale-95 disabled:opacity-60', dims, className)}
     >
       {loading ? <Loader2 className={cn(icon, 'animate-spin')} /> : isPlaying ? <Pause className={icon} /> : <Play className={cn(icon, 'ml-0.5')} />}
@@ -26,7 +27,7 @@ export function PlayPauseButton({ size = 'lg', className }: { size?: 'md' | 'lg'
   );
 }
 
-const REPEAT_LABEL = { off: 'Repeat off', track: 'Repeat whole track', ab: 'Loop A–B section' } as const;
+const REPEAT_LABEL = { off: tr('Repeat off'), track: tr('Repeat whole track'), ab: tr('Loop A–B section') } as const;
 
 export function TransportControls({ compact = false }: { compact?: boolean }) {
   const queue = useBackingTrackPlayer((s) => s.queue);
@@ -38,20 +39,20 @@ export function TransportControls({ compact = false }: { compact?: boolean }) {
   const size = compact ? 'md' : 'lg';
   return (
     <div className="flex items-center justify-center gap-1 sm:gap-2">
-      <IconButton size={size} label="Previous / restart" onClick={() => void prev()} disabled={disabled}>
+      <IconButton size={size} label={tr('Previous / restart')} onClick={() => void prev()} disabled={disabled}>
         <SkipBack className="h-5 w-5" />
       </IconButton>
-      <IconButton size={size} label="Back 5 seconds (←)" onClick={() => seekBy(-5)} disabled={disabled}>
+      <IconButton size={size} label={tr('Back 5 seconds (←)')} onClick={() => seekBy(-5)} disabled={disabled}>
         <Rewind className="h-5 w-5" />
       </IconButton>
       <PlayPauseButton size={compact ? 'lg' : 'xl'} />
-      <IconButton size={size} label="Forward 5 seconds (→)" onClick={() => seekBy(5)} disabled={disabled}>
+      <IconButton size={size} label={tr('Forward 5 seconds (→)')} onClick={() => seekBy(5)} disabled={disabled}>
         <FastForward className="h-5 w-5" />
       </IconButton>
-      <IconButton size={size} label="Next track" onClick={() => void next()} disabled={queueIndex >= queue.length - 1}>
+      <IconButton size={size} label={tr('Next track')} onClick={() => void next()} disabled={queueIndex >= queue.length - 1}>
         <SkipForward className="h-5 w-5" />
       </IconButton>
-      <IconButton size={size} label="Stop" onClick={stop} disabled={disabled}>
+      <IconButton size={size} label={tr('Stop')} onClick={stop} disabled={disabled}>
         <Square className="h-4.5 w-4.5" />
       </IconButton>
       <IconButton size={size} label={`${REPEAT_LABEL[loopMode]} (L)`} active={loopMode !== 'off'} onClick={cycleRepeat}>
@@ -78,10 +79,10 @@ export function VolumeControl({ className }: { className?: string }) {
   const Icon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   return (
     <div className={cn('flex items-center gap-1', className)}>
-      <IconButton label={muted ? 'Unmute track (M)' : 'Mute track (M)'} active={muted} onClick={toggleMute}>
+      <IconButton label={muted ? tr('Unmute track (M)') : tr('Mute track (M)')} active={muted} onClick={toggleMute}>
         <Icon className="h-5 w-5" />
       </IconButton>
-      <Slider label="Track volume" hideLabel min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={setVolume} className="w-28 sm:w-36" format={(v) => `${Math.round(v * 100)}%`} />
+      <Slider label={tr('Track volume')} hideLabel min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={setVolume} className="w-28 sm:w-36" format={(v) => `${Math.round(v * 100)}%`} />
     </div>
   );
 }

@@ -13,6 +13,8 @@ import { useSequencePlayer } from '../../audio/useSequencePlayer';
 import { BlockShell } from '../BlockShell';
 import { ExerciseInput, type NoteInput } from './ExerciseInput';
 import { Feedback, LoadBadge, ProgressDots, StopwatchBadge, useStopwatch } from './ExerciseBits';
+import { tr, trn } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /**
  * Follow Notes: the next target is highlighted; playing it (exact pitch, any
@@ -104,7 +106,7 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
 
   return (
     <BlockShell
-      kicker={challenge ? 'Challenge · Follow Notes' : 'Follow Notes'}
+      kicker={challenge ? tr('Challenge · Follow Notes') : tr('Follow Notes')}
       title={block.title}
       icon={<Target className="h-4 w-4" />}
       actions={
@@ -115,15 +117,15 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
       }
     >
       {block.instructions && !challenge && <p className="mb-3 text-sm text-muted">{block.instructions}</p>}
-      {challenge && <p className="mb-3 text-sm text-muted">No highlighted keys — read the note name and find it yourself. The clock starts with your first note.</p>}
+      {challenge && <p className="mb-3 text-sm text-muted">{tr('No highlighted keys — read the note name and find it yourself. The clock starts with your first note.')}</p>}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {!challenge && (
           <Button size="sm" disabled={!instrument} icon={<Play className="h-3.5 w-3.5" />} onClick={() => (player.playing ? player.stop() : demo())}>
-            {player.playing ? 'Stop demo' : 'Hear it'}
+            {player.playing ? tr('Stop demo') : tr('Hear it')}
           </Button>
         )}
         <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={reset}>
-          Restart
+          {tr('Restart')}
         </Button>
         <div className="ml-auto">
           <ProgressDots total={targets.length} done={index} current={done ? undefined : index} />
@@ -132,7 +134,7 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
 
       {/* upcoming notes strip */}
       <div className="scroll-x mb-3">
-        <ol className="inline-flex gap-1.5" aria-label="Notes to play">
+        <ol className="inline-flex gap-1.5" aria-label={tr('Notes to play')}>
           {targets.map((t, i) => {
             const isCur = i === index && !done;
             const past = i < index;
@@ -147,7 +149,7 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
                 )}
               >
                 <span className={cn('font-mono text-sm font-bold', isCur ? 'text-blue' : past ? 'text-green' : 'text-fg')}>{hidden ? '?' : name(t.midi)}</span>
-                {t.label && !challenge && <span className="text-[10px] font-semibold text-subtle">{/^\d$/.test(t.label) ? `fing. ${t.label}` : t.label}</span>}
+                {t.label && !challenge && <span className="text-[10px] font-semibold text-subtle">{/^\d$/.test(t.label) ? tr('fing. {label}', { label: t.label }) : t.label}</span>}
               </li>
             );
           })}
@@ -167,22 +169,22 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
       <div className="mt-3">
         {done ? (
           <Feedback tone="success">
-            Done! {targets.length} notes with {misses} {misses === 1 ? 'miss' : 'misses'} — accuracy <span className="font-mono">{Math.round(accuracy * 100)}%</span>
+            {trx('Done! {count} notes with {misses} — accuracy {accuracy}', { count: targets.length, misses: trn('{n} miss', '{n} misses', misses), accuracy: <span className="font-mono">{Math.round(accuracy * 100)}%</span> })}
             {sw.elapsed > 0 ? (
               <>
                 {' '}
-                in <span className="font-mono">{sw.elapsed.toFixed(1)}s</span>
+                {trx('in {elapsed}', { elapsed: <span className="font-mono">{sw.elapsed.toFixed(1)}s</span> })}
               </>
             ) : null}
             .
           </Feedback>
         ) : flash && !flash.ok ? (
           <Feedback tone="error">
-            That was {name(flash.midi)} — {challenge ? 'try again.' : `look for ${name(target.midi)}.`}
+            {tr('That was {name} — {value}', { name: name(flash.midi), value: challenge ? tr('try again.') : tr('look for {name}.', { name: name(target.midi) }) })}
           </Feedback>
         ) : (
           <Feedback tone="info">
-            Next: <strong>{name(target.midi)}</strong> ({index + 1} of {targets.length}){misses ? ` · ${misses} ${misses === 1 ? 'miss' : 'misses'}` : ''}
+            {trx('Next: {name} ({index} of {count}){value}', { name: <strong>{name(target.midi)}</strong>, index: index + 1, count: targets.length, value: misses ? trn(' · {n} miss', ' · {n} misses', misses) : '' })}
           </Feedback>
         )}
       </div>

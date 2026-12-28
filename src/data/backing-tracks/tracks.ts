@@ -1,6 +1,9 @@
 import type { BackingTrack, PlayAlongInstrument, StemRole, TrackDifficulty, TrackInstrument } from '@/services/backing-tracks/types';
 import type { FocusInstrument, SkillLevel } from '@/stores/settingsStore';
 import { GENERATED_TRACKS } from './tracks.generated';
+import { tr } from '@/i18n';
+import { localize } from '@/i18n/localize';
+import { nameOf } from '@/i18n/names';
 
 /**
  * MUSORA demo backing-track library.
@@ -10,7 +13,7 @@ import { GENERATED_TRACKS } from './tracks.generated';
  * signature, bars, chord timeline, downbeat) is emitted by the same script that
  * renders the audio, so it is exact. License: see public/audio/tracks/LICENSE.md.
  */
-export const TRACKS: BackingTrack[] = GENERATED_TRACKS;
+export const TRACKS: BackingTrack[] = localize(GENERATED_TRACKS);
 
 const byId = new Map(TRACKS.map((t) => [t.id, t]));
 
@@ -27,20 +30,20 @@ export const TIME_SIGNATURES = uniq(TRACKS.map((t) => `${t.timeSignature[0]}/${t
 export const DIFFICULTIES: TrackDifficulty[] = ['Easy', 'Medium', 'Hard'];
 export const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
 export const INSTRUMENTS: { id: TrackInstrument; label: string }[] = [
-  { id: 'guitar', label: 'Guitar' },
-  { id: 'piano', label: 'Piano / keys' },
-  { id: 'bass', label: 'Bass' },
-  { id: 'drums', label: 'Drums' },
-  { id: 'vocals', label: 'Vocals' },
+  { id: 'guitar', label: tr('Guitar') },
+  { id: 'piano', label: tr('Piano / keys') },
+  { id: 'bass', label: tr('Bass') },
+  { id: 'drums', label: tr('Drums') },
+  { id: 'vocals', label: tr('Vocals') },
 ];
 export const BPM_RANGE: [number, number] = [Math.min(...TRACKS.map((t) => t.bpm)), Math.max(...TRACKS.map((t) => t.bpm))];
 
 export const PLAY_ALONG_INSTRUMENTS: { id: PlayAlongInstrument; label: string; stemRoles: StemRole[] }[] = [
-  { id: 'guitar', label: 'Guitar', stemRoles: ['guitar'] },
-  { id: 'piano', label: 'Piano / keys', stemRoles: ['keys'] },
-  { id: 'bass', label: 'Bass', stemRoles: ['bass'] },
-  { id: 'drums', label: 'Drums', stemRoles: ['drums'] },
-  { id: 'vocals', label: 'Vocals', stemRoles: [] },
+  { id: 'guitar', label: tr('Guitar'), stemRoles: ['guitar'] },
+  { id: 'piano', label: tr('Piano / keys'), stemRoles: ['keys'] },
+  { id: 'bass', label: tr('Bass'), stemRoles: ['bass'] },
+  { id: 'drums', label: tr('Drums'), stemRoles: ['drums'] },
+  { id: 'vocals', label: tr('Vocals'), stemRoles: [] },
 ];
 
 /** Map the user's focus instrument (settings) to the track instrument vocabulary. */
@@ -74,7 +77,7 @@ export function recommendTracks(focus: FocusInstrument, skill: SkillLevel, limit
     const instMatch = inst === 'any' || t.instrumentFocus.includes(inst) || t.instrumentFocus.includes('any');
     const gap = Math.abs(SKILL_RANK[t.skillLevel] - SKILL_RANK[skill]);
     const score = (instMatch ? 0 : 3) + gap;
-    const reason = [instMatch && inst !== 'any' ? `Good for ${inst}` : null, gap === 0 ? `${skill} level` : gap === 1 ? 'Close to your level' : null].filter(Boolean).join(' · ') || 'Try something new';
+    const reason = [instMatch && inst !== 'any' ? tr('Good for {instrument}', { instrument: nameOf(inst).toLowerCase() }) : null, gap === 0 ? tr('{level} level', { level: tr(skill) }) : gap === 1 ? tr('Close to your level') : null].filter(Boolean).join(' · ') || tr('Try something new');
     return { track: t, score, reason };
   });
   return scored

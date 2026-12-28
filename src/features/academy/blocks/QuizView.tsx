@@ -9,6 +9,8 @@ import { playNow } from '../audio/useSequencePlayer';
 import { BlockShell } from './BlockShell';
 import { RichText } from './RichText';
 import { StaffView } from './StaffView';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 export interface QuizResult {
   correct: number;
@@ -44,17 +46,17 @@ export function QuizView({ block, onResult, bestScore }: { block: QuizBlock; onR
 
   return (
     <BlockShell
-      kicker="Assessment"
-      title={block.title ?? 'Lesson quiz'}
+      kicker={tr('Assessment')}
+      title={block.title ?? tr('Lesson quiz')}
       icon={<ListChecks className="h-4 w-4" />}
       actions={
         <>
           <Badge tone="neutral">
-            Pass: <span className="font-mono">{Math.round(passMark * 100)}%</span>
+            {trx('Pass: {passMark}', { passMark: <span className="font-mono">{Math.round(passMark * 100)}%</span> })}
           </Badge>
           {bestScore !== undefined && (
             <Badge tone={bestScore >= passMark ? 'green' : 'amber'}>
-              Best: <span className="font-mono">{Math.round(bestScore * 100)}%</span>
+              {trx('Best: {bestScore}', { bestScore: <span className="font-mono">{Math.round(bestScore * 100)}%</span> })}
             </Badge>
           )}
         </>
@@ -72,16 +74,16 @@ export function QuizView({ block, onResult, bestScore }: { block: QuizBlock; onR
                 </p>
                 {q.listen && (
                   <Button size="sm" variant="blue" icon={<Volume2 className="h-3.5 w-3.5" />} onClick={() => void playNow(instrument, q.listen!, q.listen!.length > 3 ? 'melody' : 'chord', 0.42)}>
-                    Listen
+                    {tr('Listen')}
                   </Button>
                 )}
               </div>
               {q.staff && (
                 <div className="pl-8">
-                  <StaffView notes={q.staff} className="max-w-[220px]" label="Note on the treble staff" />
+                  <StaffView notes={q.staff} className="max-w-[220px]" label={tr('Note on the treble staff')} />
                 </div>
               )}
-              <div role="radiogroup" aria-label={`Question ${qi + 1}`} className="grid grid-cols-1 gap-2 pl-8 sm:grid-cols-2">
+              <div role="radiogroup" aria-label={tr('Question {qi}', { qi: qi + 1 })} className="grid grid-cols-1 gap-2 pl-8 sm:grid-cols-2">
                 {q.options.map((opt, oi) => {
                   const isChosen = chosen === oi;
                   const isAnswer = q.answer === oi;
@@ -126,21 +128,21 @@ export function QuizView({ block, onResult, bestScore }: { block: QuizBlock; onR
                 <span className="font-mono">{Math.round(submitted.score * 100)}%</span>
               </div>
               <div className="text-sm text-muted">
-                {submitted.correct} of {submitted.total} correct · {submitted.passed ? 'Passed — score saved and lesson marked complete.' : `Score saved. You need ${Math.round(passMark * 100)}% to pass.`}
+                {tr('{correct} of {total} correct · {value}', { correct: submitted.correct, total: submitted.total, value: submitted.passed ? tr('Passed — score saved and lesson marked complete.') : tr('Score saved. You need {passMark}% to pass.', { passMark: Math.round(passMark * 100) }) })}
               </div>
             </div>
-            <ProgressBar value={submitted.score} tone={submitted.passed ? 'green' : 'amber'} label="Quiz score" />
+            <ProgressBar value={submitted.score} tone={submitted.passed ? 'green' : 'amber'} label={tr('Quiz score')} />
             <Button icon={<RotateCcw className="h-4 w-4" />} onClick={retry}>
-              Try again
+              {tr('Try again')}
             </Button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-muted">
-              <span className="font-mono">{answered}</span>/<span className="font-mono">{block.questions.length}</span> answered
+              {trx('{answered}/{count} answered', { answered: <span className="font-mono">{answered}</span>, count: <span className="font-mono">{block.questions.length}</span> })}
             </span>
             <Button variant="primary" onClick={submit} disabled={answered < block.questions.length}>
-              Submit answers
+              {tr('Submit answers')}
             </Button>
           </div>
         )}

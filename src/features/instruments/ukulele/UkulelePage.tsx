@@ -3,6 +3,7 @@ import { usePracticeActivity } from '@/hooks/usePracticeActivity';
 import { useSettings } from '@/stores/settingsStore';
 import { StudioHeader } from '../shared/StudioHeader';
 import { FrettedStudio } from '../shared/FrettedStudio';
+import { tr } from '@/i18n';
 
 export default function UkulelePage() {
   usePracticeActivity('ukulele');
@@ -10,7 +11,7 @@ export default function UkulelePage() {
   useEffect(() => setSetting('lastInstrumentRoute', '/studio/ukulele'), [setSetting]);
   return (
     <div>
-      <StudioHeader title="Ukulele" subtitle="Re-entrant G C E A by default. Chord shapes are generated for the selected tuning." />
+      <StudioHeader title={tr('Ukulele')} subtitle={tr('Re-entrant G C E A by default. Chord shapes are generated for the selected tuning.')} />
       <FrettedStudio
         kind="ukulele"
         instrumentId="ukulele"

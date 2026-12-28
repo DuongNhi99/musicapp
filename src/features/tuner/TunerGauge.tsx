@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 /** Semicircular needle gauge for −50…+50 cents. */
 export function TunerGauge({ cents, status }: { cents: number | null; status: 'idle' | 'in' | 'close' | 'off' }) {
   const w = 320;
@@ -26,7 +28,7 @@ export function TunerGauge({ cents, status }: { cents: number | null; status: 'i
   const color = status === 'in' ? 'var(--c-green)' : status === 'close' ? 'var(--c-amber)' : status === 'off' ? 'var(--c-red)' : 'var(--c-subtle)';
   const [nx, ny] = point(needleAngle, r - 22);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-md" role="img" aria-label={cents === null ? 'No pitch detected' : `${cents > 0 ? '+' : ''}${cents.toFixed(0)} cents`}>
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-md" role="img" aria-label={cents === null ? tr('No pitch detected') : tr('{cents} cents', { cents: `${cents > 0 ? '+' : ''}${cents.toFixed(0)}` })}>
       <path d={arc(-50, 50, r + 6)} stroke="var(--c-elevated-2)" strokeWidth={6} fill="none" strokeLinecap="round" />
       <path d={arc(-5, 5, r + 6)} stroke="var(--c-green)" strokeWidth={6} fill="none" strokeLinecap="round" />
       <path d={arc(-15, -5, r + 6)} stroke="var(--c-amber)" strokeWidth={6} fill="none" opacity={0.6} />

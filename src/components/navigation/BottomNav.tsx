@@ -4,6 +4,7 @@ import { Ellipsis } from 'lucide-react';
 import { NAV_ITEMS, isNavActive } from './navItems';
 import { cn } from '@/utils/cn';
 import { Modal } from '@/components/ui/Modal';
+import { tr } from '@/i18n';
 
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -14,7 +15,7 @@ export function BottomNav() {
 
   return (
     <>
-      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-safe backdrop-blur md:hidden">
+      <nav aria-label={tr('Main navigation')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-safe backdrop-blur md:hidden">
         <div className="grid h-16 grid-cols-5">
           {primary.map((item) => (
             <Link
@@ -29,11 +30,11 @@ export function BottomNav() {
           ))}
           <button type="button" onClick={() => setMoreOpen(true)} className={cn('flex flex-col items-center justify-center gap-1 text-[11px] font-semibold', moreActive ? 'text-amber' : 'text-subtle')} aria-haspopup="dialog">
             <Ellipsis className="h-5 w-5" />
-            More
+            {tr('More')}
           </button>
         </div>
       </nav>
-      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={tr('More')}>
         <div className="grid grid-cols-2 gap-2">
           {secondary.map((item) => (
             <Link

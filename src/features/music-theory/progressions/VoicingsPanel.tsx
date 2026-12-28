@@ -6,6 +6,7 @@ import { Panel } from '@/components/ui/Card';
 import { pretty } from '@/utils/music/notes';
 import type { ProgChord } from './generate';
 import { guitarVoicing, keyboardMidi } from './playbackPlan';
+import { tr } from '@/i18n';
 
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'E'];
 
@@ -22,16 +23,16 @@ export function VoicingsPanel({ chords, onAudition }: { chords: ProgChord[]; onA
 
   return (
     <Panel
-      title="Voicings"
+      title={tr('Voicings')}
       action={
         <Segmented
-          label="Voicing instrument"
+          label={tr('Voicing instrument')}
           size="sm"
           value={view}
           onChange={setView}
           options={[
-            { value: 'guitar', label: 'Guitar' },
-            { value: 'piano', label: 'Piano' },
+            { value: 'guitar', label: tr('Guitar') },
+            { value: 'piano', label: tr('Piano') },
           ]}
         />
       }
@@ -45,7 +46,7 @@ export function VoicingsPanel({ chords, onAudition }: { chords: ProgChord[]; onA
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-subtle">Guitar shapes are computed for standard tuning (lowest-reach voicing). Piano shows a compact root-position voicing — tap a card to hear it.</p>
+      <p className="mt-2 text-xs text-subtle">{tr('Guitar shapes are computed for standard tuning (lowest-reach voicing). Piano shows a compact root-position voicing — tap a card to hear it.')}</p>
     </Panel>
   );
 }
@@ -56,7 +57,7 @@ function GuitarBox({ chord }: { chord: ProgChord }) {
     return (
       <div className="grid h-42.5 place-items-center text-center text-xs text-muted">
         <span>
-          <span className="block text-base font-bold text-fg">{pretty(chord.symbol)}</span>No compact shape found
+          <span className="block text-base font-bold text-fg">{pretty(chord.symbol)}</span>{tr('No compact shape found')}
         </span>
       </div>
     );
@@ -73,7 +74,7 @@ function PianoVoicing({ chord }: { chord: ProgChord }) {
   return (
     <div className="w-full">
       <div className="mb-1 text-center text-sm font-bold">{pretty(chord.symbol)}</div>
-      <PianoKeyboard startMidi={start} endMidi={end} highlights={highlights} labels="none" showMinimap={false} minWhiteWidth={9} height={60} ariaLabel={`${chord.symbol} piano voicing`} />
+      <PianoKeyboard startMidi={start} endMidi={end} highlights={highlights} labels="none" showMinimap={false} minWhiteWidth={9} height={60} ariaLabel={tr('{symbol} piano voicing', { symbol: chord.symbol })} />
       <div className="mt-1 truncate text-center font-mono text-[10px] text-muted">{chord.chord.notes.map(pretty).join(' ')}</div>
     </div>
   );

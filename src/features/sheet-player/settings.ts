@@ -1,5 +1,6 @@
 import { trackKey, type PlaybackScore } from '@/services/notation/types';
 import type { PracticeMode } from './prefs';
+import { tr } from '@/i18n';
 
 export interface PlayerSettings {
   mode: PracticeMode;
@@ -37,10 +38,10 @@ export function scoreTracks(score: PlaybackScore): TrackOption[] {
       if (!noteCount) continue;
       if (p.isGrandStaff) {
         const right = st.number === 1;
-        out.push({ key, label: `${score.parts.length > 1 ? `${p.name} – ` : ''}${right ? 'Right hand (treble)' : 'Left hand (bass)'}`, hand: right ? 'right' : 'left', noteCount });
+        out.push({ key, label: `${score.parts.length > 1 ? `${p.name} – ` : ''}${right ? tr('Right hand (treble)') : tr('Left hand (bass)')}`, hand: right ? 'right' : 'left', noteCount });
       } else {
         const multi = p.staves.filter((s) => counts.get(`${pi}:${s.number}`)).length > 1;
-        out.push({ key, label: multi ? `${p.name} (staff ${st.number})` : p.name, noteCount });
+        out.push({ key, label: multi ? tr('{name} (staff {number})', { name: p.name, number: st.number }) : p.name, noteCount });
       }
     }
   });
@@ -48,12 +49,12 @@ export function scoreTracks(score: PlaybackScore): TrackOption[] {
 }
 
 export const MODE_INFO: Record<PracticeMode, { label: string; help: string }> = {
-  listen: { label: 'Listen', help: 'Plays every part. The view stays put so you can read freely.' },
-  follow: { label: 'Follow', help: 'Plays with the cursor, measure highlight and auto-scroll following along.' },
-  slow: { label: 'Slow', help: 'Same as Follow at 60 % speed. Adjust the speed slider any time.' },
-  loop: { label: 'Loop', help: 'Repeats the A–B measure range. Pick the range below or click measures.' },
-  wait: { label: 'Wait', help: 'Playback stops at each of your notes until you play the right pitches on the instrument below (or your computer keys).' },
-  challenge: { label: 'Challenge', help: 'Play your part in time while the rest plays on — no waiting. Each note is scored for pitch and timing (±150 ms).' },
+  listen: { label: tr('Listen'), help: tr('Plays every part. The view stays put so you can read freely.') },
+  follow: { label: tr('Follow'), help: tr('Plays with the cursor, measure highlight and auto-scroll following along.') },
+  slow: { label: tr('Slow'), help: tr('Same as Follow at 60 % speed. Adjust the speed slider any time.') },
+  loop: { label: tr('Loop'), help: tr('Repeats the A–B measure range. Pick the range below or click measures.') },
+  wait: { label: tr('Wait'), help: tr('Playback stops at each of your notes until you play the right pitches on the instrument below (or your computer keys).') },
+  challenge: { label: tr('Challenge'), help: tr('Play your part in time while the rest plays on — no waiting. Each note is scored for pitch and timing (±150 ms).') },
 };
 
 /** Applying a mode is a preset over the individual settings, which stay editable. */

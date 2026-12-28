@@ -1,17 +1,9 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
-import { router } from '@/app/router/routes';
-import { installAudioUnlock } from '@/stores/audioStore';
-import { practiceTracker } from '@/services/practice/practiceTracker';
-import '@/stores/settingsStore';
 import '@/styles/index.css';
+import { initialLanguage, loadLanguage } from '@/i18n';
 
-installAudioUnlock();
-practiceTracker.init();
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+// The app is imported only after the dictionary is in place: many modules resolve
+// their text in top-level constants. If it can't be loaded, start in English.
+void loadLanguage(initialLanguage())
+  .catch((e) => console.warn('[i18n] dictionary unavailable, using English', e))
+  .then(() => import('@/app/App'))
+  .then(({ start }) => start());

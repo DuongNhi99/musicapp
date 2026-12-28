@@ -10,6 +10,8 @@ import { useSequencePlayer } from '../audio/useSequencePlayer';
 import { BlockShell } from './BlockShell';
 import { RichText } from './RichText';
 import { StaffView } from './StaffView';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /**
  * Tablature rendered from note data (so the tab you read is exactly what
@@ -37,8 +39,8 @@ export function TabView({ block }: { block: TabBlock }) {
 
   return (
     <BlockShell
-      kicker="Tab"
-      title={block.title ?? 'Tablature'}
+      kicker={tr('Tab')}
+      title={block.title ?? tr('Tablature')}
       icon={<ListMusic className="h-4 w-4" />}
       actions={
         <Button
@@ -48,11 +50,11 @@ export function TabView({ block }: { block: TabBlock }) {
           icon={player.playing ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           onClick={() => (player.playing ? player.stop() : instrument && void player.play({ instrument, events, bpm: block.bpm }))}
         >
-          {player.playing ? 'Stop' : 'Play'}
+          {player.playing ? tr('Stop') : tr('Play')}
         </Button>
       }
     >
-      <div className="scroll-x rounded-lg bg-elevated/50 p-2" role="img" aria-label={`Tab: ${block.notes.map((n) => `${names[n.string]} string fret ${n.fret}`).join(', ')}`}>
+      <div className="scroll-x rounded-lg bg-elevated/50 p-2" role="img" aria-label={tr('Tab: {notes}', { notes: block.notes.map((n) => tr('{string} string fret {fret}', { string: names[n.string], fret: n.fret })).join(', ') })}>
         <div className="inline-flex font-mono text-[13px] leading-6">
           <div className="pr-1 text-subtle">
             {strings.map((s) => (
@@ -79,7 +81,7 @@ export function TabView({ block }: { block: TabBlock }) {
         </div>
       </div>
       <p className="mt-2 text-xs text-muted">
-        <span className="font-mono">{block.bpm}</span> BPM · top line = highest string{block.caption ? ' · ' : ''}
+        {trx('{bpm} BPM · top line = highest string{value}', { bpm: <span className="font-mono">{block.bpm}</span>, value: block.caption ? ' · ' : '' })}
         {block.caption && <RichText text={block.caption} />}
       </p>
     </BlockShell>
@@ -104,7 +106,7 @@ export function StaffBlockView({ block }: { block: StaffBlock }) {
               player.playing ? player.stop() : instrument && void player.play({ instrument, bpm: 84, events: midis.map((m, i) => ({ beat: i, beats: 0.9, midi: [m] })) })
             }
           >
-            {player.playing ? 'Stop' : 'Play'}
+            {player.playing ? tr('Stop') : tr('Play')}
           </Button>
         )}
       </div>

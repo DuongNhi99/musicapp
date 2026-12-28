@@ -1,4 +1,5 @@
 import type { BackingTrack, ChordEvent } from './types';
+import { keyName } from '@/utils/music/keys';
 
 /**
  * Pure track-time helpers. "Track time" is musical time in seconds at 100 %
@@ -137,7 +138,7 @@ export function formatTimeSignature(track: Pick<BackingTrack, 'timeSignature'>):
 
 /** Display key with ♭/♯ glyphs, e.g. "B♭ major". */
 export function formatKey(track: Pick<BackingTrack, 'key' | 'mode'>): string {
-  return `${prettyNote(track.key)} ${track.mode}`;
+  return keyName(prettyNote(track.key), track.mode);
 }
 
 export function prettyNote(s: string): string {

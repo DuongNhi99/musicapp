@@ -3,19 +3,20 @@ import { Layers, SlidersHorizontal, Compass, ListMusic, Ear, ArrowRight } from '
 import { PageHeader, Badge } from '@/components/ui/display';
 import { CHORD_TYPES } from '@/utils/music/chords';
 import { SCALE_TYPES } from '@/utils/music/scales';
+import { tr } from '@/i18n';
 
 const SECTIONS = [
-  { to: '/theory/chords', title: 'Chord Library', icon: Layers, desc: `${CHORD_TYPES.length} chord types in every key plus slash chords — notes, formulas, guitar/ukulele shapes and piano voicings.`, badge: 'Playable' },
-  { to: '/theory/scales', title: 'Scale Library', icon: SlidersHorizontal, desc: `${SCALE_TYPES.length} scales and modes with step patterns, fingerings and practice exercises.`, badge: 'Playable' },
-  { to: '/theory/circle-of-fifths', title: 'Circle of Fifths', icon: Compass, desc: 'Interactive key map: signatures, relative keys, diatonic chords and neighbouring keys.', badge: 'Interactive' },
-  { to: '/theory/progressions', title: 'Progression Generator', icon: ListMusic, desc: 'Generate genre-based progressions with roman numerals, play them back and export MIDI.', badge: 'MIDI export' },
-  { to: '/theory/ear-training', title: 'Ear Training', icon: Ear, desc: 'Notes, intervals, chord qualities, rhythm and melodic dictation with scored sessions.', badge: 'Scored' },
+  { to: '/theory/chords', title: tr('Chord Library'), icon: Layers, desc: tr('{count} chord types in every key plus slash chords — notes, formulas, guitar/ukulele shapes and piano voicings.', { count: CHORD_TYPES.length }), badge: tr('Playable') },
+  { to: '/theory/scales', title: tr('Scale Library'), icon: SlidersHorizontal, desc: tr('{count} scales and modes with step patterns, fingerings and practice exercises.', { count: SCALE_TYPES.length }), badge: tr('Playable') },
+  { to: '/theory/circle-of-fifths', title: tr('Circle of Fifths'), icon: Compass, desc: tr('Interactive key map: signatures, relative keys, diatonic chords and neighbouring keys.'), badge: tr('Interactive') },
+  { to: '/theory/progressions', title: tr('Progression Generator'), icon: ListMusic, desc: tr('Generate genre-based progressions with roman numerals, play them back and export MIDI.'), badge: tr('MIDI export') },
+  { to: '/theory/ear-training', title: tr('Ear Training'), icon: Ear, desc: tr('Notes, intervals, chord qualities, rhythm and melodic dictation with scored sessions.'), badge: tr('Scored') },
 ];
 
 export default function TheoryHome() {
   return (
     <div>
-      <PageHeader title="Music Theory" subtitle="Everything here works offline and is computed from first principles — correct note spelling in every key." />
+      <PageHeader title={tr('Music Theory')} subtitle={tr('Everything here works offline and is computed from first principles — correct note spelling in every key.')} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {SECTIONS.map((s) => (
           <Link key={s.to} to={s.to} className="card group flex flex-col p-5 hover:border-line-strong">

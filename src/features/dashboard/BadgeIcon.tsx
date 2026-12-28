@@ -1,6 +1,7 @@
 import { Flame, Clock, BookOpen, Ear, Target, Trophy, Star, EighthNote } from 'lucide-react';
 import type { Badge } from '@/services/practice/progress';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 const ICONS = { flame: Flame, clock: Clock, book: BookOpen, ear: Ear, target: Target, trophy: Trophy, star: Star, music: EighthNote };
 
@@ -15,7 +16,7 @@ export function BadgeTile({ badge, compact }: { badge: Badge; compact?: boolean 
         <p className={cn('truncate text-sm font-bold', !badge.unlocked && 'text-muted')}>{badge.name}</p>
         {!compact && <p className="truncate text-xs text-muted">{badge.description}</p>}
         {!badge.unlocked && (
-          <div className="mt-1 h-1 overflow-hidden rounded-full bg-elevated-2" role="progressbar" aria-valuenow={Math.round(badge.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`${badge.name} progress`}>
+          <div className="mt-1 h-1 overflow-hidden rounded-full bg-elevated-2" role="progressbar" aria-valuenow={Math.round(badge.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={tr('{name} progress', { name: badge.name })}>
             <div className="h-full bg-subtle" style={{ width: `${badge.progress * 100}%` }} />
           </div>
         )}

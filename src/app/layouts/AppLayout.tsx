@@ -16,6 +16,7 @@ import { audioBus } from '@/services/audio/audioBus';
 import { useOnline } from '@/hooks/useMediaQuery';
 import { useAudio } from '@/stores/audioStore';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 const MiniPlayer = lazy(() => import('@/features/backing-tracks/MiniPlayer').then((m) => ({ default: m.MiniPlayer })));
 
@@ -55,7 +56,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only z-[100] rounded-lg bg-amber px-3 py-2 font-bold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
-        Skip to content
+        {tr('Skip to content')}
       </a>
       <Sidebar collapsed={collapsed} onToggle={toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -65,20 +66,20 @@ export function AppLayout() {
           <div className="flex items-center gap-1">
             {!online && (
               <span className="mr-1 flex items-center gap-1 rounded-md bg-elevated px-2 py-1 text-[11px] font-semibold text-muted">
-                <WifiOff className="h-3.5 w-3.5" /> Offline
+                <WifiOff className="h-3.5 w-3.5" /> {tr('Offline')}
               </span>
             )}
-            <button type="button" aria-label={muted ? 'Unmute audio' : 'Mute audio'} onClick={() => setMuted(!muted)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+            <button type="button" aria-label={muted ? tr('Unmute audio') : tr('Mute audio')} onClick={() => setMuted(!muted)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
-            <button type="button" aria-label="Search" onClick={() => setPaletteOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+            <button type="button" aria-label={tr('Search')} onClick={() => setPaletteOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
               <Search className="h-5 w-5" />
             </button>
           </div>
         </header>
         {!online && (
           <div className="hidden items-center justify-center gap-2 border-b border-line bg-elevated px-4 py-1.5 text-xs font-semibold text-muted md:flex" role="status">
-            <WifiOff className="h-3.5 w-3.5" /> You're offline — instruments, theory tools and saved lessons still work. Backing tracks play only if saved offline.
+            <WifiOff className="h-3.5 w-3.5" /> {tr("You're offline — instruments, theory tools and saved lessons still work. Backing tracks play only if saved offline.")}
           </div>
         )}
         <AudioStatusBanner />

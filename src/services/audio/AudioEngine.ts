@@ -1,5 +1,6 @@
 import * as Tone from 'tone';
 import { audioBus, gainToDb, type EngineStatus, type Releasable } from './audioBus';
+import { tr } from '@/i18n';
 
 export type { EngineStatus, Releasable };
 export { gainToDb };
@@ -21,7 +22,7 @@ export interface Disposable {
  */
 export class AudioUnsupportedError extends Error {
   constructor() {
-    super('This browser does not support the Web Audio API.');
+    super(tr('This browser does not support the Web Audio API.'));
   }
 }
 
@@ -37,7 +38,7 @@ export class AudioEngine {
     // Require the standard, unprefixed AudioContext (Safari ≥ 14.1, all current browsers).
     this.supported = typeof window !== 'undefined' && typeof window.AudioContext === 'function';
     if (!this.supported) {
-      audioBus.setStatus('unsupported', 'This browser does not support the Web Audio API.');
+      audioBus.setStatus('unsupported', tr('This browser does not support the Web Audio API.'));
       return;
     }
     // Low-latency context for live playing. Tone's default lookAhead (0.1s) is
@@ -118,7 +119,7 @@ export class AudioEngine {
         this.setStatus(Tone.getContext().state === 'running' ? 'running' : 'suspended');
         return audioBus.status === 'running';
       } catch (e) {
-        this.setStatus('error', e instanceof Error ? e.message : 'Audio could not be started.');
+        this.setStatus('error', e instanceof Error ? e.message : tr('Audio could not be started.'));
         return false;
       } finally {
         this.startPromise = undefined;

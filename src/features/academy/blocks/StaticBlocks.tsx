@@ -12,6 +12,8 @@ import { SURFACE_STRING_NAMES, SURFACE_TUNING, fretChord, voicingMidi } from '@/
 import { useBankInstrument } from '../audio/InstrumentBank';
 import { playNow } from '../audio/useSequencePlayer';
 import { RichText } from './RichText';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 export function TextView({ block }: { block: TextBlock }) {
   return (
@@ -44,9 +46,9 @@ export function ListView({ block }: { block: ListBlock }) {
 
 export function CalloutView({ block }: { block: CalloutBlock }) {
   const tone = {
-    tip: { icon: <Lightbulb className="h-4 w-4" />, cls: 'border-amber/30 bg-amber-soft', ic: 'text-amber', label: 'Tip' },
-    info: { icon: <Info className="h-4 w-4" />, cls: 'border-blue/30 bg-blue-soft', ic: 'text-blue', label: 'Note' },
-    warning: { icon: <AlertTriangle className="h-4 w-4" />, cls: 'border-red/30 bg-red-soft', ic: 'text-red', label: 'Watch out' },
+    tip: { icon: <Lightbulb className="h-4 w-4" />, cls: 'border-amber/30 bg-amber-soft', ic: 'text-amber', label: tr('Tip') },
+    info: { icon: <Info className="h-4 w-4" />, cls: 'border-blue/30 bg-blue-soft', ic: 'text-blue', label: tr('Note##callout') },
+    warning: { icon: <AlertTriangle className="h-4 w-4" />, cls: 'border-red/30 bg-red-soft', ic: 'text-red', label: tr('Watch out') },
   }[block.tone];
   return (
     <aside className={cn('flex gap-3 rounded-xl border p-3 sm:p-4', tone.cls)}>
@@ -69,16 +71,16 @@ export function CalloutView({ block }: { block: CalloutBlock }) {
 /** Honest placeholder: this sample course ships without video. */
 export function VideoPlaceholderView({ block }: { block: VideoPlaceholderBlock }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-dashed border-line-strong bg-elevated/40" aria-label={`Video placeholder: ${block.title}`}>
+    <figure className="overflow-hidden rounded-xl border border-dashed border-line-strong bg-elevated/40" aria-label={tr('Video placeholder: {title}', { title: block.title })}>
       <div className="flex aspect-video max-h-64 w-full flex-col items-center justify-center gap-2 px-4 text-center">
         <div className="grid h-12 w-12 place-items-center rounded-full bg-elevated text-subtle">
           <Video className="h-6 w-6" />
         </div>
-        <Badge tone="neutral">Placeholder</Badge>
-        <p className="text-sm font-bold text-fg">Video not included in this sample course</p>
+        <Badge tone="neutral">{tr('Placeholder')}</Badge>
+        <p className="text-sm font-bold text-fg">{tr('Video not included in this sample course')}</p>
         <p className="max-w-sm text-xs text-muted">
-          Planned video: <span className="font-semibold text-fg">{block.title}</span>
-          {block.minutes ? <span className="font-mono"> · ~{block.minutes} min</span> : null}. {block.description}
+          {trx('Planned video: {title}', { title: <span className="font-semibold text-fg">{block.title}</span> })}
+          {block.minutes ? <span className="font-mono"> {tr('· ~{minutes} min', { minutes: block.minutes })}</span> : null}. {block.description}
         </p>
       </div>
     </figure>
@@ -99,12 +101,12 @@ export function ChordDiagramView({ block }: { block: ChordDiagramBlock }) {
               type="button"
               onClick={() => void playNow(instrument, voicingMidi(voicing, block.instrument), 'strum')}
               className="group rounded-xl p-1 transition-colors hover:bg-elevated"
-              aria-label={`Play ${symbol}`}
-              title={`Play ${pretty(symbol)}`}
+              aria-label={tr('Play {symbol}', { symbol })}
+              title={tr('Play {symbol}', { symbol: pretty(symbol) })}
             >
               <ChordDiagram voicing={voicing} title={symbol} stringNames={names} />
               <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-subtle group-hover:text-amber">
-                <Play className="h-3 w-3" /> Play
+                <Play className="h-3 w-3" /> {tr('Play')}
               </span>
             </button>
           ) : (
@@ -132,12 +134,12 @@ export function PianoDiagramView({ block }: { block: PianoDiagramBlock }) {
           {block.title && <figcaption className="text-sm font-bold text-fg">{block.title}</figcaption>}
           {block.play && (
             <Button size="sm" icon={<Play className="h-3.5 w-3.5" />} onClick={() => void playNow(instrument, block.highlight, block.play === 'chord' ? 'chord' : 'melody', 0.42)}>
-              Play
+              {tr('Play')}
             </Button>
           )}
         </div>
       )}
-      <PianoKeyboard startMidi={block.range[0]} endMidi={block.range[1]} highlights={highlights} labels={block.labels ?? 'c'} height={120} minWhiteWidth={26} showMinimap={false} ariaLabel={block.title ?? 'Piano diagram'} />
+      <PianoKeyboard startMidi={block.range[0]} endMidi={block.range[1]} highlights={highlights} labels={block.labels ?? 'c'} height={120} minWhiteWidth={26} showMinimap={false} ariaLabel={block.title ?? tr('Piano diagram')} />
       {block.caption && <p className="mt-2 text-xs text-muted">{block.caption}</p>}
     </figure>
   );
@@ -160,7 +162,7 @@ export function FretboardDiagramView({ block }: { block: FretboardDiagramBlock }
         noteLabels={block.noteLabels ?? 'marked'}
         stringNames={SURFACE_STRING_NAMES[block.instrument]}
         onPlay={(_s, _f, midi) => void playNow(instrument, [midi])}
-        ariaLabel={block.title ?? 'Fretboard diagram'}
+        ariaLabel={block.title ?? tr('Fretboard diagram')}
       />
       {block.caption && <p className="mt-2 text-xs text-muted">{block.caption}</p>}
     </figure>

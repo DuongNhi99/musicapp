@@ -1,5 +1,6 @@
 import { scaleNotes } from '@/utils/music/scales';
 import { LETTERS, nameToMidi, parseSpelled } from '@/utils/music/notes';
+import { tr } from '@/i18n';
 
 /**
  * Sight-reading drill generator: produces a *new, unseen* single-staff melody
@@ -11,9 +12,9 @@ import { LETTERS, nameToMidi, parseSpelled } from '@/utils/music/notes';
 export type SightLevel = 1 | 2 | 3;
 
 export const SIGHT_LEVELS: { level: SightLevel; label: string; description: string }[] = [
-  { level: 1, label: 'Level 1 — five-finger C', description: 'C major, notes C–G, quarters and halves, steps only.' },
-  { level: 2, label: 'Level 2 — C, G, F major', description: 'One octave, 3/4 or 4/4, eighth-note pairs, skips of a third.' },
-  { level: 3, label: 'Level 3 — more keys & rhythms', description: 'Up to two sharps/flats, dotted rhythms, leaps up to a fifth, 8 bars.' },
+  { level: 1, label: tr('Level 1 — five-finger C'), description: tr('C major, notes C–G, quarters and halves, steps only.') },
+  { level: 2, label: tr('Level 2 — C, G, F major'), description: tr('One octave, 3/4 or 4/4, eighth-note pairs, skips of a third.') },
+  { level: 3, label: tr('Level 3 — more keys & rhythms'), description: tr('Up to two sharps/flats, dotted rhythms, leaps up to a fifth, 8 bars.') },
 ];
 
 interface LevelSpec {
@@ -155,7 +156,7 @@ export function generateSightReading(level: SightLevel, seed: number): SightPiec
     });
     bars.push(bar);
   }
-  const title = `Sight-reading · L${level} · ${key.replace('b', '♭')} major · #${seed % 10000}`;
+  const title = tr('Sight-reading · L{level} · {key} major · #{seed}', { level, key: key.replace('b', '♭'), seed: seed % 10000 });
   return { title, key, timeSig, bpm: spec.bpm, bars, xml: toMusicXml(title, key, timeSig, spec.bpm, bars) };
 }
 

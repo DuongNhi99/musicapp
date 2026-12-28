@@ -1,5 +1,6 @@
 import { buildChord, type Chord } from './chords';
 import { scaleNotes } from './scales';
+import { tr, trn } from '@/i18n';
 
 export type Mode = 'major' | 'minor';
 
@@ -38,9 +39,14 @@ export function keySignatureNotes(accidentals: number): string[] {
 }
 
 export function describeKeySignature(accidentals: number): string {
-  if (accidentals === 0) return 'No sharps or flats';
+  if (accidentals === 0) return tr('No sharps or flats');
   const n = Math.abs(accidentals);
-  return `${n} ${accidentals > 0 ? (n === 1 ? 'sharp' : 'sharps') : n === 1 ? 'flat' : 'flats'}`;
+  return accidentals > 0 ? trn('{n} sharp', '{n} sharps', n) : trn('{n} flat', '{n} flats', n);
+}
+
+/** "B♭ major": pass the tonic the way it should be printed. */
+export function keyName(tonic: string, mode: Mode): string {
+  return mode === 'major' ? tr('{key} major', { key: tonic }) : tr('{key} minor', { key: tonic });
 }
 
 export interface DiatonicChord {

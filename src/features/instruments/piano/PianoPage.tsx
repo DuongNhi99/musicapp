@@ -8,6 +8,7 @@ import { ArrowDownToLine } from 'lucide-react';
 import { useSettings } from '@/stores/settingsStore';
 import { LoadStateBadge, StudioHeader } from '../shared/StudioHeader';
 import { PlayableKeyboard } from '../shared/PlayableKeyboard';
+import { tr } from '@/i18n';
 
 export default function PianoPage() {
   usePracticeActivity('piano');
@@ -26,15 +27,15 @@ export default function PianoPage() {
   return (
     <div>
       <StudioHeader
-        title="Piano & Keyboard"
+        title={tr('Piano & Keyboard')}
         subtitle={<LoadStateBadge state={loadState} readyLabel={PRESET_META[preset].engine} />}
         actions={
           <>
-          <ButtonLink to="/sheet?view=falling" size="md" icon={<ArrowDownToLine className="h-4 w-4" />} title="Play songs with falling notes, Wait and Challenge modes">
-            Play-along songs
+          <ButtonLink to="/sheet?view=falling" size="md" icon={<ArrowDownToLine className="h-4 w-4" />} title={tr('Play songs with falling notes, Wait and Challenge modes')}>
+            {tr('Play-along songs')}
           </ButtonLink>
           <Select
-            label="Sound"
+            label={tr('Sound')}
             hideLabel
             className="w-48"
             value={preset}

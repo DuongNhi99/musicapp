@@ -5,6 +5,7 @@ import { computeProgress, type ProgressSummary } from '@/services/practice/progr
 import { useSettings } from '@/stores/settingsStore';
 import { COURSES } from '@/data/courses';
 import { toast } from '@/components/feedback/toast';
+import { tr } from '@/i18n';
 
 /** Live practice/gamification summary derived from IndexedDB. */
 export function useProgress(): ProgressSummary | undefined {
@@ -40,7 +41,7 @@ export function useProgress(): ProgressSummary | undefined {
       for (const b of summary.badges) {
         if (b.unlocked && !known.has(b.id)) {
           await db.achievements.put({ id: b.id, unlockedAt: Date.now() });
-          toast.success(`Achievement unlocked: ${b.name}`, b.description);
+          toast.success(tr('Achievement unlocked: {name}', { name: b.name }), b.description);
         }
       }
     })();

@@ -1,6 +1,7 @@
 import type { BackingTrack } from '@/services/backing-tracks/types';
 import { prettyChord } from '@/services/backing-tracks/timing';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 /** Bar-by-bar chord chart ("%" = same chord as previous bar). Optionally highlights the current bar and shows transposed chords. */
 export function ChordChart({ track, currentBar = -1, display = (s: string) => s }: { track: BackingTrack; currentBar?: number; display?: (symbol: string) => string }) {
@@ -10,7 +11,7 @@ export function ChordChart({ track, currentBar = -1, display = (s: string) => s 
     for (let i = 0; i < bars; i++) perBar[c.startBar + i] = { symbol: c.symbol, first: i === 0 };
   }
   return (
-    <ol className="grid grid-cols-4 gap-1.5" aria-label="Chord chart">
+    <ol className="grid grid-cols-4 gap-1.5" aria-label={tr('Chord chart')}>
       {perBar.map((b, i) => (
         <li
           key={i}

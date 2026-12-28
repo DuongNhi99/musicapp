@@ -3,6 +3,7 @@ import { pretty } from '@/utils/music/notes';
 import type { LyreString } from '@/utils/music/lyre';
 import { cn } from '@/utils/cn';
 import { Minimap, type KeyTone } from './PianoKeyboard';
+import { tr } from '@/i18n';
 
 export interface LyreStringsProps {
   /** lowest to highest */
@@ -60,7 +61,7 @@ export const LyreStrings = memo(function LyreStrings({
   minStringWidth = 34,
   height = 260,
   focusMidi,
-  ariaLabel = 'Lyre strings',
+  ariaLabel = tr('Lyre strings'),
 }: LyreStringsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -183,7 +184,7 @@ export const LyreStrings = memo(function LyreStrings({
                   style={{ top: `${6 + pitchPos * 34}%`, width: (tone ? 2 : 0) + 3 - pitchPos * 1.75 }}
                 />
                 <span aria-hidden className={cn('absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface', tone ? 'border-fg' : 'border-[var(--c-fret)]')} style={{ top: `${6 + pitchPos * 34}%` }} />
-                {interactive && <span className="sr-only">{`${s.name}${hint ? ` (key ${hint})` : ''}`}</span>}
+                {interactive && <span className="sr-only">{`${s.name}${hint ? tr(' (key {hint})', { hint }) : ''}`}</span>}
                 <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-14 flex-col items-center justify-center gap-0.5">
                   {showNames && (
                     <span className={cn('rounded px-1 font-mono text-xs font-bold leading-4', active ? 'bg-[#f5c46b] text-[#1a1204]' : 'text-white')}>

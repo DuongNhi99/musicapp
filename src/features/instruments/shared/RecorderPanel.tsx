@@ -10,6 +10,8 @@ import { toast } from '@/components/feedback/toast';
 import { useAudio } from '@/stores/audioStore';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/feedback/States';
+import { tr } from '@/i18n';
+import { nameOf } from '@/i18n/names';
 
 export interface RecorderApi {
   isRecording: boolean;
@@ -31,28 +33,28 @@ export function RecorderPanel({ api, instrument, preset, elapsed }: { api: Recor
 
   const save = async () => {
     if (!api.recording || !noteCount) return;
-    const name = `${instrument[0].toUpperCase()}${instrument.slice(1)} take ${(saved?.length ?? 0) + 1}`;
+    const name = tr('{instrument} take {n}', { instrument: nameOf(instrument), n: (saved?.length ?? 0) + 1 });
     try {
       await db.recordings.add({ name, instrument, preset, events: api.recording.events, duration: api.recording.duration, createdAt: Date.now() });
-      toast.success('Recording saved', name);
+      toast.success(tr('Recording saved'), name);
     } catch {
-      toast.error('Could not save recording', 'Storage may be full or unavailable.');
+      toast.error(tr('Could not save recording'), tr('Storage may be full or unavailable.'));
     }
   };
 
   return (
     <Panel
-      title="Recorder"
+      title={tr('Recorder')}
       action={
         <Button size="sm" variant="ghost" icon={<ListMusic className="h-4 w-4" />} onClick={() => setLibraryOpen(true)}>
-          Saved ({saved?.length ?? 0})
+          {tr('Saved ({count})', { count: saved?.length ?? 0 })}
         </Button>
       }
     >
       <div className="flex flex-wrap items-center gap-2">
         {api.isRecording ? (
           <Button variant="danger" icon={<Square className="h-4 w-4" />} onClick={api.stop}>
-            Stop
+            {tr('Stop')}
           </Button>
         ) : (
           <Button
@@ -64,12 +66,12 @@ export function RecorderPanel({ api, instrument, preset, elapsed }: { api: Recor
             }}
             disabled={api.isPlaying}
           >
-            Record
+            {tr('Record')}
           </Button>
         )}
         {api.isPlaying ? (
           <Button icon={<Square className="h-4 w-4" />} onClick={api.stopPlayback}>
-            Stop playback
+            {tr('Stop playback')}
           </Button>
         ) : (
           <Button
@@ -80,25 +82,25 @@ export function RecorderPanel({ api, instrument, preset, elapsed }: { api: Recor
             }}
             disabled={!noteCount || api.isRecording}
           >
-            Play
+            {tr('Play')}
           </Button>
         )}
-        <IconButton label="Save recording" variant="secondary" onClick={save} disabled={!noteCount || api.isRecording}>
+        <IconButton label={tr('Save recording')} variant="secondary" onClick={save} disabled={!noteCount || api.isRecording}>
           <Save className="h-4 w-4" />
         </IconButton>
         <span className="ml-auto font-mono text-sm tabular text-muted" aria-live="polite">
           {api.isRecording ? (
-            <span className="text-red">● REC {formatClock(elapsed)}</span>
+            <span className="text-red">{tr('● REC {elapsed}', { elapsed: formatClock(elapsed) })}</span>
           ) : noteCount ? (
-            `${noteCount} notes · ${formatClock(api.recording!.duration)}`
+            tr('{noteCount} notes · {duration}', { noteCount, duration: formatClock(api.recording!.duration) })
           ) : (
-            'No take yet'
+            tr('No take yet')
           )}
         </span>
       </div>
-      <Modal open={libraryOpen} onClose={() => setLibraryOpen(false)} title="Saved recordings" variant="drawer">
+      <Modal open={libraryOpen} onClose={() => setLibraryOpen(false)} title={tr('Saved recordings')} variant="drawer">
         {!saved?.length ? (
-          <EmptyState title="No saved recordings" description="Record a take and press save — it stays on this device." />
+          <EmptyState title={tr('No saved recordings')} description={tr('Record a take and press save — it stays on this device.')} />
         ) : (
           <ul className="space-y-2">
             {saved.map((r: SavedRecording) => (
@@ -106,11 +108,11 @@ export function RecorderPanel({ api, instrument, preset, elapsed }: { api: Recor
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{r.name}</p>
                   <p className="text-xs text-muted">
-                    {r.events.filter((e) => e.type === 'on').length} notes · {formatClock(r.duration)} · {formatRelative(r.createdAt)}
+                    {tr('{count} notes · {duration} · {time}', { count: r.events.filter((e) => e.type === 'on').length, duration: formatClock(r.duration), time: formatRelative(r.createdAt) })}
                   </p>
                 </div>
                 <IconButton
-                  label={`Play ${r.name}`}
+                  label={tr('Play {name}', { name: r.name })}
                   variant="secondary"
                   onClick={async () => {
                     await ensureStarted();
@@ -122,7 +124,7 @@ export function RecorderPanel({ api, instrument, preset, elapsed }: { api: Recor
                 >
                   <Play className="h-4 w-4" />
                 </IconButton>
-                <IconButton label={`Delete ${r.name}`} variant="ghost" onClick={() => r.id && db.recordings.delete(r.id)}>
+                <IconButton label={tr('Delete {name}', { name: r.name })} variant="ghost" onClick={() => r.id && db.recordings.delete(r.id)}>
                   <Trash2 className="h-4 w-4" />
                 </IconButton>
               </li>

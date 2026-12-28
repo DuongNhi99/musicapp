@@ -5,6 +5,7 @@ import { Gauge, Headphones } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { StudioHeader } from '../shared/StudioHeader';
 import { FrettedStudio } from '../shared/FrettedStudio';
+import { tr } from '@/i18n';
 
 export default function GuitarPage() {
   usePracticeActivity('guitar');
@@ -13,16 +14,16 @@ export default function GuitarPage() {
   return (
     <div>
       <StudioHeader
-        title="Guitar"
-        subtitle="Pick a chord and strum, or tap any fret."
+        title={tr('Guitar')}
+        subtitle={tr('Pick a chord and strum, or tap any fret.')}
         switcher={false}
         actions={
           <>
             <ButtonLink to="/tuner" size="sm" icon={<Gauge className="h-4 w-4" />}>
-              Tune
+              {tr('Tune')}
             </ButtonLink>
             <ButtonLink to="/backing-tracks" size="sm" icon={<Headphones className="h-4 w-4" />}>
-              Jam
+              {tr('Jam')}
             </ButtonLink>
           </>
         }

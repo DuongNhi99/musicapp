@@ -1,5 +1,6 @@
 import { pretty } from '@/utils/music/notes';
 import type { FretVoicing } from '@/utils/music/fretVoicings';
+import { tr } from '@/i18n';
 
 /**
  * Vertical chord box (guitar/ukulele). Strings left→right are low→high, as in
@@ -32,7 +33,7 @@ export function ChordDiagram({
   const base = voicing.baseFret;
   const x = (s: number) => padX + s * gap;
   const y = (fret: number) => top + (fret - base + 0.5) * fretH;
-  const label = `${title ?? 'Chord'} diagram: ${voicing.frets.map((f, i) => `${stringNames?.[i] ?? `string ${i + 1}`} ${f === null ? 'muted' : f === 0 ? 'open' : `fret ${f}`}`).join(', ')}`;
+  const label = tr('{title} diagram: {notes}', { title: title ?? tr('Chord'), notes: voicing.frets.map((f, i) => `${stringNames?.[i] ?? tr('string {count}', { count: i + 1 })} ${f === null ? tr('muted') : f === 0 ? tr('open') : tr('fret {fret}', { fret: f })}`).join(', ') });
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width={width * size} height={height * size} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className="text-fg">
@@ -46,7 +47,7 @@ export function ChordDiagram({
         <rect x={x(0) - 1} y={top - 4} width={x(n - 1) - x(0) + 2} height={4} rx={1} fill="currentColor" />
       ) : (
         <text x={x(0) - 8} y={top + fretH * 0.65} textAnchor="end" style={{ font: '600 10px JetBrains Mono, monospace' }} fill="var(--c-muted)">
-          {base}fr
+          {tr('{base}fr', { base })}
         </text>
       )}
       {Array.from({ length: rows + 1 }, (_, r) => (

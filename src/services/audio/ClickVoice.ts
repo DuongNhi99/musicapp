@@ -1,13 +1,14 @@
 import * as Tone from 'tone';
 import { audioEngine } from './AudioEngine';
+import { tr } from '@/i18n';
 
 export type ClickSound = 'woodblock' | 'beep' | 'hihat' | 'cowbell';
 
 export const CLICK_SOUNDS: { id: ClickSound; name: string }[] = [
-  { id: 'woodblock', name: 'Woodblock' },
-  { id: 'beep', name: 'Digital beep' },
-  { id: 'hihat', name: 'Hi-hat' },
-  { id: 'cowbell', name: 'Cowbell' },
+  { id: 'woodblock', name: tr('Woodblock') },
+  { id: 'beep', name: tr('Digital beep') },
+  { id: 'hihat', name: tr('Hi-hat') },
+  { id: 'cowbell', name: tr('Cowbell') },
 ];
 
 export type ClickLevel = 'accent' | 'beat' | 'sub';

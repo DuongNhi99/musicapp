@@ -14,6 +14,8 @@ import { checkFrettedChord, checkPianoChord, type ChordCheckResult } from '../..
 import { BlockShell } from '../BlockShell';
 import { ExerciseInput, type NoteInput } from './ExerciseInput';
 import { Feedback, LoadBadge, StopwatchBadge, useStopwatch } from './ExerciseBits';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /**
  * Play the Chord. Piano: each tap toggles a key into the selection (held keys
@@ -115,7 +117,7 @@ export function PlayChordView({ block, challenge = false, onResult }: { block: P
 
   return (
     <BlockShell
-      kicker={challenge ? 'Challenge · Play the chord' : 'Play the chord'}
+      kicker={challenge ? tr('Challenge · Play the chord') : tr('Play the chord')}
       title={block.title}
       icon={<Hand className="h-4 w-4" />}
       actions={
@@ -132,50 +134,50 @@ export function PlayChordView({ block, challenge = false, onResult }: { block: P
           {block.instructions && !challenge && <p className="mt-2 text-sm text-muted">{block.instructions}</p>}
           {!block.instructions && !challenge && (
             <p className="mt-2 text-sm text-muted">
-              {fretted ? 'Tap the frets for each string (tap the left column for an open string, tap again to mute). It is checked automatically.' : 'Tap each key of the chord — taps toggle keys on and off. It is checked automatically.'}
+              {fretted ? tr('Tap the frets for each string (tap the left column for an open string, tap again to mute). It is checked automatically.') : tr('Tap each key of the chord — taps toggle keys on and off. It is checked automatically.')}
             </p>
           )}
-          {challenge && <p className="mt-2 text-sm text-muted">No diagram, no note names. The clock starts with your first tap.</p>}
+          {challenge && <p className="mt-2 text-sm text-muted">{tr('No diagram, no note names. The clock starts with your first tap.')}</p>}
           {!fretted && !challenge && showHint && chord && <p className="mt-2 font-mono text-sm text-blue">{chord.notes.map(pretty).join(' – ')}</p>}
         </div>
         {reference && (
-          <div className="shrink-0 rounded-xl border border-line bg-elevated/40 p-1" aria-label="Reference diagram">
+          <div className="shrink-0 rounded-xl border border-line bg-elevated/40 p-1" aria-label={tr('Reference diagram')}>
             <ChordDiagram voicing={reference} stringNames={stringNames} size={0.85} />
           </div>
         )}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button variant="primary" size="sm" icon={<Check className="h-3.5 w-3.5" />} onClick={check} disabled={!hasInput || solved}>
-          Check
+          {tr('Check')}
         </Button>
         <Button size="sm" icon={<Volume2 className="h-3.5 w-3.5" />} onClick={strumCurrent} disabled={!hasInput}>
-          {fretted ? 'Strum it' : 'Play together'}
+          {fretted ? tr('Strum it') : tr('Play together')}
         </Button>
         {!challenge && (
           <Button size="sm" variant="ghost" icon={showHint ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} onClick={() => setShowHint((h) => !h)}>
-            {showHint ? 'Hide hint' : 'Show hint'}
+            {showHint ? tr('Hide hint') : tr('Show hint')}
           </Button>
         )}
         <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={reset}>
-          Clear
+          {tr('Clear')}
         </Button>
       </div>
       <ExerciseInput surface={block.surface} instrument={instrument} range={block.range} frets={block.frets} onNote={onNote} highlights={highlights} marks={marks} noteLabels="none" />
       <div className="mt-3">
         {solved ? (
           <Feedback tone="success">
-            {result?.message ?? 'Correct!'}
-            {checks > 1 ? ` (${checks} checks)` : ''}
+            {result?.message ?? tr('Correct!')}
+            {checks > 1 ? tr(' ({checks} checks)', { checks }) : ''}
             {challenge ? (
               <>
                 {' '}
-                Time: <span className="font-mono">{sw.elapsed.toFixed(1)}s</span>.
+                {trx('Time: {elapsed}.', { elapsed: <span className="font-mono">{sw.elapsed.toFixed(1)}s</span> })}
               </>
             ) : null}{' '}
-            Strum it to hear your chord.
+            {tr('Strum it to hear your chord.')}
           </Feedback>
         ) : result ? (
-          <Feedback tone="error">{challenge ? 'Not quite — keep going.' : result.message}</Feedback>
+          <Feedback tone="error">{challenge ? tr('Not quite — keep going.') : result.message}</Feedback>
         ) : null}
       </div>
     </BlockShell>

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 export interface RhythmExercise {
   id: string;
   name: string;
@@ -11,16 +13,16 @@ export interface RhythmExercise {
 }
 
 export const RHYTHM_EXERCISES: RhythmExercise[] = [
-  { id: 'quarters', name: 'Steady quarters', level: 1, description: 'Clap on every beat.', onsets: [0, 1, 2, 3], windowMs: 110, suggestedBpm: 80 },
-  { id: 'halves', name: 'Halves & quarters', level: 1, description: 'Half note, then two quarters — feel the held note.', onsets: [0, 2, 3], windowMs: 110, suggestedBpm: 80 },
-  { id: 'eighths', name: 'Straight eighths', level: 2, description: '“1 and 2 and…” — two even claps per beat.', onsets: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], windowMs: 90, suggestedBpm: 80 },
-  { id: 'mixed', name: 'Quarters + eighths', level: 2, description: 'Mix of quarter and eighth notes.', onsets: [0, 1, 1.5, 2, 3, 3.5], windowMs: 90, suggestedBpm: 85 },
-  { id: 'offbeats', name: 'Off-beats', level: 3, description: 'Clap only on the “and”s — the click marks the beats.', onsets: [0.5, 1.5, 2.5, 3.5], windowMs: 80, suggestedBpm: 80 },
-  { id: 'syncopation', name: 'Syncopation', level: 3, description: 'Accents that land between the beats.', onsets: [0, 0.5, 1.5, 2.5, 3], windowMs: 80, suggestedBpm: 84 },
-  { id: 'dotted', name: 'Dotted eighth + sixteenth', level: 4, description: 'Long–short “gallop” on every beat.', onsets: [0, 0.75, 1, 1.75, 2, 2.75, 3, 3.75], windowMs: 70, suggestedBpm: 72 },
-  { id: 'triplets', name: 'Triplets', level: 4, description: 'Three even claps per beat on beats 1 and 3.', onsets: [0, 1 / 3, 2 / 3, 1, 2, 2 + 1 / 3, 2 + 2 / 3, 3], windowMs: 70, suggestedBpm: 70 },
-  { id: 'sixteenths', name: 'Sixteenth runs', level: 5, description: 'Four claps per beat on beats 1 and 3.', onsets: [0, 0.25, 0.5, 0.75, 1, 2, 2.25, 2.5, 2.75, 3], windowMs: 60, suggestedBpm: 70 },
-  { id: 'funk', name: 'Funk sixteenths', level: 5, description: 'Syncopated sixteenth-note groove.', onsets: [0, 0.75, 1.5, 2, 2.75, 3.25], windowMs: 60, suggestedBpm: 76 },
+  { id: 'quarters', name: tr('Steady quarters'), level: 1, description: tr('Clap on every beat.'), onsets: [0, 1, 2, 3], windowMs: 110, suggestedBpm: 80 },
+  { id: 'halves', name: tr('Halves & quarters'), level: 1, description: tr('Half note, then two quarters — feel the held note.'), onsets: [0, 2, 3], windowMs: 110, suggestedBpm: 80 },
+  { id: 'eighths', name: tr('Straight eighths'), level: 2, description: tr('“1 and 2 and…” — two even claps per beat.'), onsets: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], windowMs: 90, suggestedBpm: 80 },
+  { id: 'mixed', name: tr('Quarters + eighths'), level: 2, description: tr('Mix of quarter and eighth notes.'), onsets: [0, 1, 1.5, 2, 3, 3.5], windowMs: 90, suggestedBpm: 85 },
+  { id: 'offbeats', name: tr('Off-beats'), level: 3, description: tr('Clap only on the “and”s — the click marks the beats.'), onsets: [0.5, 1.5, 2.5, 3.5], windowMs: 80, suggestedBpm: 80 },
+  { id: 'syncopation', name: tr('Syncopation'), level: 3, description: tr('Accents that land between the beats.'), onsets: [0, 0.5, 1.5, 2.5, 3], windowMs: 80, suggestedBpm: 84 },
+  { id: 'dotted', name: tr('Dotted eighth + sixteenth'), level: 4, description: tr('Long–short “gallop” on every beat.'), onsets: [0, 0.75, 1, 1.75, 2, 2.75, 3, 3.75], windowMs: 70, suggestedBpm: 72 },
+  { id: 'triplets', name: tr('Triplets'), level: 4, description: tr('Three even claps per beat on beats 1 and 3.'), onsets: [0, 1 / 3, 2 / 3, 1, 2, 2 + 1 / 3, 2 + 2 / 3, 3], windowMs: 70, suggestedBpm: 70 },
+  { id: 'sixteenths', name: tr('Sixteenth runs'), level: 5, description: tr('Four claps per beat on beats 1 and 3.'), onsets: [0, 0.25, 0.5, 0.75, 1, 2, 2.25, 2.5, 2.75, 3], windowMs: 60, suggestedBpm: 70 },
+  { id: 'funk', name: tr('Funk sixteenths'), level: 5, description: tr('Syncopated sixteenth-note groove.'), onsets: [0, 0.75, 1.5, 2, 2.75, 3.25], windowMs: 60, suggestedBpm: 76 },
 ];
 
 export interface HitResult {

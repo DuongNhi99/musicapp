@@ -6,6 +6,7 @@ import { useAudio } from '@/stores/audioStore';
 import { useSettings } from '@/stores/settingsStore';
 import type { ExerciseSurface } from '@/data/courses';
 import { SURFACE_STRING_NAMES, SURFACE_TUNING } from '@/data/courses/shapes';
+import { tr } from '@/i18n';
 
 export interface NoteInput {
   midi: number;
@@ -89,7 +90,7 @@ export function ExerciseInput({
         height={150}
         minWhiteWidth={30}
         focusMidi={focusMidi}
-        ariaLabel="Exercise piano — play here"
+        ariaLabel={tr('Exercise piano — play here')}
       />
     );
   }
@@ -103,7 +104,7 @@ export function ExerciseInput({
       noteLabels={noteLabels ?? 'marked'}
       preferFlats={preferFlats}
       stringNames={SURFACE_STRING_NAMES[surface]}
-      ariaLabel="Exercise fretboard — tap a string and fret"
+      ariaLabel={tr('Exercise fretboard — tap a string and fret')}
       onPlay={(s, f, midi) => {
         void useAudio.getState().ensureStarted();
         instrument?.playNote(midi, 1.6, undefined, 0.8);

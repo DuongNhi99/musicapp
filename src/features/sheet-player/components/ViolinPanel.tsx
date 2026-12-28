@@ -7,6 +7,8 @@ import { Badge, Kbd } from '@/components/ui/display';
 import { useViolinHold } from '@/hooks/useViolinHold';
 import { midiToName } from '@/utils/music/notes';
 import { onViolin, placeKey, placeMidi, placeNotes, placesInPosition, VIOLIN_POSITIONS } from '@/utils/music/violin';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 interface ViolinPanelProps {
   /** notes sounding or waited for */
@@ -57,11 +59,11 @@ export const ViolinPanel = memo(function ViolinPanel({ highlights, pressed, hits
   }, [active, activeKeys, pressed, position]);
 
   return (
-    <section className="card p-3 sm:p-4" aria-label="Violin">
+    <section className="card p-3 sm:p-4" aria-label={tr('Violin')}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <Badge tone={position.id === '1' ? 'neutral' : 'amber'}>{position.label} position</Badge>
+        <Badge tone={position.id === '1' ? 'neutral' : 'amber'}>{tr('{label} position', { label: position.label })}</Badge>
         <span className="hidden items-center gap-1 sm:flex">
-          Keys <Kbd>A</Kbd>–<Kbd>K</Kbd> from <span className="font-mono">{midiToName(baseMidi)}</span> · <Kbd>Z</Kbd>/<Kbd>X</Kbd> octave
+          {trx('Keys {A}–{K} from {note} · {Z}/{X} octave', { A: <Kbd>A</Kbd>, K: <Kbd>K</Kbd>, note: <span className="font-mono">{midiToName(baseMidi)}</span>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd> })}
         </span>
         {surfaceSwitch}
       </div>
@@ -69,20 +71,19 @@ export const ViolinPanel = memo(function ViolinPanel({ highlights, pressed, hits
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <p role="status">
           {playable === total ? (
-            `All ${total} notes are in the violin’s range.`
+            tr('All {total} notes are in the violin’s range.', { total })
           ) : (
             <>
-              <span className="font-semibold text-fg">
-                {playable} of {total}
-              </span>{' '}
-              notes are in the violin’s range.{hasUserPart && ' The app plays the others for you.'}
+              {trx('{playable} notes are in the violin’s range.', { playable: <span className="font-semibold text-fg">
+                {tr('{playable} of {total}', { playable, total })}
+              </span> })}{hasUserPart && tr(' The app plays the others for you.')}
             </>
           )}
-          {left > 0 && ' These notes don’t all fit under one hand — play them one after another.'}
+          {left > 0 && tr(' These notes don’t all fit under one hand — play them one after another.')}
         </p>
         {octaveShift !== 0 && (
-          <Button size="sm" icon={<MoveVertical className="h-3.5 w-3.5" />} onClick={() => onShift(octaveShift)} title="Same key, more notes within the violin's range">
-            Move {octaveShift > 0 ? 'up' : 'down'} {Math.abs(octaveShift) === 12 ? 'an octave' : 'two octaves'}
+          <Button size="sm" icon={<MoveVertical className="h-3.5 w-3.5" />} onClick={() => onShift(octaveShift)} title={tr("Same key, more notes within the violin's range")}>
+            {octaveShift === 12 ? tr('Move up an octave') : octaveShift === -12 ? tr('Move down an octave') : octaveShift > 0 ? tr('Move up two octaves') : tr('Move down two octaves')}
           </Button>
         )}
       </div>

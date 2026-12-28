@@ -3,17 +3,18 @@ import { CircleCheck, Loader2, Timer } from 'lucide-react';
 import { Badge } from '@/components/ui/display';
 import type { LoadState } from '@/services/audio/instruments/Instrument';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export function LoadBadge({ state }: { state: LoadState }) {
   if (state === 'ready') return null;
   if (state === 'loading')
     return (
       <Badge tone="neutral">
-        <Loader2 className="h-3 w-3 animate-spin" /> Loading sound
+        <Loader2 className="h-3 w-3 animate-spin" /> {tr('Loading sound')}
       </Badge>
     );
-  if (state === 'fallback') return <Badge tone="amber">Synth fallback</Badge>;
-  return <Badge tone="red">Sound unavailable</Badge>;
+  if (state === 'fallback') return <Badge tone="amber">{tr('Synth fallback')}</Badge>;
+  return <Badge tone="red">{tr('Sound unavailable')}</Badge>;
 }
 
 /** Wall-clock stopwatch for Challenge mode (display only — not a musical clock). */
@@ -55,7 +56,7 @@ export function StopwatchBadge({ seconds, running }: { seconds: number; running:
 /** Row of dots showing progress through a sequence. */
 export function ProgressDots({ total, done, current, failedAt }: { total: number; done: number; current?: number; failedAt?: number | null }) {
   return (
-    <div className="flex flex-wrap gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Progress">
+    <div className="flex flex-wrap gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={tr('Progress')}>
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}

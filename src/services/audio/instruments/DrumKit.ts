@@ -1,5 +1,6 @@
 import * as Tone from 'tone';
 import { audioEngine } from '../AudioEngine';
+import { tr } from '@/i18n';
 
 export type DrumVoiceId = 'kick' | 'snare' | 'clap' | 'hihat' | 'openhat' | 'tom-high' | 'tom-mid' | 'tom-low' | 'crash' | 'ride' | 'rim' | 'cowbell';
 
@@ -12,18 +13,18 @@ export interface DrumVoiceMeta {
 }
 
 export const DRUM_VOICES: DrumVoiceMeta[] = [
-  { id: 'crash', name: 'Crash', short: 'CR', key: 'Q', color: 'amber' },
-  { id: 'ride', name: 'Ride', short: 'RD', key: 'W', color: 'amber' },
-  { id: 'openhat', name: 'Open Hi-hat', short: 'OH', key: 'E', color: 'amber' },
-  { id: 'cowbell', name: 'Cowbell', short: 'CB', key: 'R', color: 'slate' },
-  { id: 'tom-high', name: 'High Tom', short: 'T1', key: 'A', color: 'blue' },
-  { id: 'tom-mid', name: 'Mid Tom', short: 'T2', key: 'S', color: 'blue' },
-  { id: 'tom-low', name: 'Floor Tom', short: 'T3', key: 'D', color: 'blue' },
-  { id: 'hihat', name: 'Closed Hi-hat', short: 'HH', key: 'F', color: 'amber' },
-  { id: 'kick', name: 'Kick', short: 'KK', key: 'Z', color: 'green' },
-  { id: 'snare', name: 'Snare', short: 'SN', key: 'X', color: 'slate' },
-  { id: 'clap', name: 'Clap', short: 'CL', key: 'C', color: 'slate' },
-  { id: 'rim', name: 'Rimshot', short: 'RM', key: 'V', color: 'slate' },
+  { id: 'crash', name: tr('Crash'), short: 'CR', key: 'Q', color: 'amber' },
+  { id: 'ride', name: tr('Ride'), short: 'RD', key: 'W', color: 'amber' },
+  { id: 'openhat', name: tr('Open Hi-hat'), short: 'OH', key: 'E', color: 'amber' },
+  { id: 'cowbell', name: tr('Cowbell'), short: 'CB', key: 'R', color: 'slate' },
+  { id: 'tom-high', name: tr('High Tom'), short: 'T1', key: 'A', color: 'blue' },
+  { id: 'tom-mid', name: tr('Mid Tom'), short: 'T2', key: 'S', color: 'blue' },
+  { id: 'tom-low', name: tr('Floor Tom'), short: 'T3', key: 'D', color: 'blue' },
+  { id: 'hihat', name: tr('Closed Hi-hat'), short: 'HH', key: 'F', color: 'amber' },
+  { id: 'kick', name: tr('Kick'), short: 'KK', key: 'Z', color: 'green' },
+  { id: 'snare', name: tr('Snare'), short: 'SN', key: 'X', color: 'slate' },
+  { id: 'clap', name: tr('Clap'), short: 'CL', key: 'C', color: 'slate' },
+  { id: 'rim', name: tr('Rimshot'), short: 'RM', key: 'V', color: 'slate' },
 ];
 
 /**

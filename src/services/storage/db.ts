@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { tr } from '@/i18n';
 
 export type ActivityKind =
   | 'piano'
@@ -231,8 +232,8 @@ export async function exportAllData(): Promise<ExportBundle> {
 
 export async function importAllData(bundle: unknown, mode: 'replace' | 'merge' = 'replace'): Promise<void> {
   const b = bundle as ExportBundle;
-  if (!b || b.app !== 'musora' || typeof b.tables !== 'object') throw new Error('This file is not a MUSORA export.');
-  if (b.schemaVersion > DB_SCHEMA_VERSION) throw new Error('This export comes from a newer version of MUSORA.');
+  if (!b || b.app !== 'musora' || typeof b.tables !== 'object') throw new Error(tr('This file is not a MUSORA export.'));
+  if (b.schemaVersion > DB_SCHEMA_VERSION) throw new Error(tr('This export comes from a newer version of MUSORA.'));
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) {
       const rows = b.tables[t.name];

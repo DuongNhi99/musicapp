@@ -5,6 +5,7 @@ import type { BackingTrack } from '@/services/backing-tracks/types';
 import { cn } from '@/utils/cn';
 import { useBackingTrackPlayer } from '../useBackingTrackPlayer';
 import { usePlayheadFrame, type BeatClock } from '../usePlayhead';
+import { tr } from '@/i18n';
 
 function cssVar(name: string, fallback: string) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -124,7 +125,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
   return (
     <div className="select-none">
       {/* chord timeline from metadata */}
-      <div className={cn('relative mb-1', compact ? 'h-6' : 'h-8')} aria-label="Chord timeline">
+      <div className={cn('relative mb-1', compact ? 'h-6' : 'h-8')} aria-label={tr('Chord timeline')}>
         {track.chords.map((c, i) => {
           const s = chordStartSec(track, c);
           const e = chordEndSec(track, c);
@@ -138,7 +139,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
                 active ? 'border-amber bg-amber text-on-amber' : 'border-line bg-elevated text-muted',
               )}
               style={{ left: `calc(${pct(s)} + 1px)`, width: `calc(${pct(e - s)} - 2px)` }}
-              title={`${display(c.symbol)} · bar ${c.startBar + 1}`}
+              title={tr('{chord} · bar {bar}', { chord: display(c.symbol), bar: c.startBar + 1 })}
             >
               <span className={compact ? "overflow-hidden whitespace-nowrap" : "truncate"}>{display(c.symbol)}</span>
             </div>
@@ -150,11 +151,11 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
         ref={wrapRef}
         role="slider"
         tabIndex={0}
-        aria-label="Seek (waveform)"
+        aria-label={tr('Seek (waveform)')}
         aria-valuemin={0}
         aria-valuemax={Math.round(dur)}
         aria-valuenow={Math.round(position)}
-        aria-valuetext={`${formatTime(position)} of ${formatTime(dur)}`}
+        aria-valuetext={tr('{time} of {time2}', { time: formatTime(position), time2: formatTime(dur) })}
         className="touch-none-select relative cursor-pointer overflow-hidden rounded-lg bg-elevated/40"
         style={{ height }}
         onPointerDown={onDown}
@@ -167,7 +168,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
         <div ref={progressRef} className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden" style={{ width: '0%' }}>
           <canvas ref={playedRef} className="absolute inset-y-0 left-0" />
         </div>
-        {!peaks && <div className="absolute inset-0 grid place-items-center text-xs text-subtle">{playerStatus === 'error' ? 'Waveform unavailable' : 'Analysing audio…'}</div>}
+        {!peaks && <div className="absolute inset-0 grid place-items-center text-xs text-subtle">{playerStatus === 'error' ? tr('Waveform unavailable') : tr('Analysing audio…')}</div>}
         {abA !== null && <Marker at={pct(abA)} label="A" />}
         {abB !== null && <Marker at={pct(abB)} label="B" />}
         <div ref={headRef} className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-fg shadow-[0_0_6px_rgba(0,0,0,0.5)]" style={{ left: '0%' }} />
@@ -195,7 +196,7 @@ export function BeatIndicator({ track, clock, className }: { track: BackingTrack
   const bpb = track.timeSignature[0];
   const bar = Math.max(0, clock.bar);
   return (
-    <div className={cn('flex items-center gap-2', className)} aria-label={`Bar ${bar + 1}, beat ${clock.beat + 1}`}>
+    <div className={cn('flex items-center gap-2', className)} aria-label={tr('Bar {bar}, beat {beat}', { bar: bar + 1, beat: clock.beat + 1 })}>
       <div className="flex gap-1">
         {Array.from({ length: bpb }, (_, i) => (
           <span
@@ -205,7 +206,7 @@ export function BeatIndicator({ track, clock, className }: { track: BackingTrack
         ))}
       </div>
       <span className="font-mono text-xs text-muted tabular">
-        Bar {String(bar + 1).padStart(2, ' ')}/{track.bars} · {clock.beat + 1}
+        {tr('Bar {bar}/{bars} · {beat}', { bar: String(bar + 1).padStart(2, ' '), bars: track.bars, beat: clock.beat + 1 })}
       </span>
     </div>
   );

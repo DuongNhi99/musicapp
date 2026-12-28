@@ -23,6 +23,7 @@ import { LoopPanel, MetronomePanel, PlayAlongDisplay, PracticePanel, QueuePanel,
 import { ChordChart } from './components/ChordChart';
 import { OfflineButton } from './components/OfflineControls';
 import { transposeChord } from '@/services/backing-tracks/timing';
+import { tr } from '@/i18n';
 
 export default function JamStudioPage() {
   usePracticeActivity('backing-track');
@@ -38,7 +39,7 @@ export default function JamStudioPage() {
   }, [wanted, open]);
 
   if (!track) {
-    if (wanted && !getTrack(wanted)) return <EmptyState title="Track not found" description={`There's no backing track with id “${wanted}”.`} action={<ButtonLink to="/backing-tracks">Browse tracks</ButtonLink>} />;
+    if (wanted && !getTrack(wanted)) return <EmptyState title={tr('Track not found')} description={tr("There's no backing track with id “{wanted}”.", { wanted })} action={<ButtonLink to="/backing-tracks">{tr('Browse tracks')}</ButtonLink>} />;
     return <NoTrack loading={status === 'loading'} />;
   }
   return <Studio track={track} />;
@@ -46,10 +47,10 @@ export default function JamStudioPage() {
 
 function NoTrack({ loading }: { loading: boolean }) {
   const open = useBackingTrackPlayer((s) => s.open);
-  if (loading) return <LoadingBlock label="Loading track…" />;
+  if (loading) return <LoadingBlock label={tr('Loading track…')} />;
   return (
     <div>
-      <PageHeader icon={<Sparkles className="h-5 w-5" />} title="Jam Studio" subtitle="Pick a backing track to start jamming." />
+      <PageHeader icon={<Sparkles className="h-5 w-5" />} title={tr('Jam Studio')} subtitle={tr('Pick a backing track to start jamming.')} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {TRACKS.map((t) => (
           <button key={t.id} type="button" onClick={() => void open(t.id, { autoplay: true, queue: TRACKS.map((x) => x.id) })} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2 text-left hover:border-line-strong">
@@ -182,7 +183,7 @@ function Studio({ track }: { track: BackingTrack }) {
       <section className="card mb-4 flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <TrackCover track={track} className="h-16 w-16 sm:h-24 sm:w-24" label={!isMobile} />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">Jam Studio</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Jam Studio')}</p>
           <h1 className="truncate text-lg font-extrabold tracking-tight sm:text-2xl">
             <Link to={`/backing-tracks/${track.id}`} className="hover:text-amber">
               {track.title}
@@ -202,10 +203,10 @@ function Studio({ track }: { track: BackingTrack }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
-          <IconButton label={fav ? 'Remove from favorites' : 'Add to favorites'} active={fav} onClick={() => void toggleFavorite(track.id)}>
+          <IconButton label={fav ? tr('Remove from favorites') : tr('Add to favorites')} active={fav} onClick={() => void toggleFavorite(track.id)}>
             <Heart className={cn('h-5 w-5', fav && 'fill-current')} />
           </IconButton>
-          <IconButton label={isFullscreen ? 'Exit full screen' : 'Full screen'} onClick={() => void toggle()}>
+          <IconButton label={isFullscreen ? tr('Exit full screen') : tr('Full screen')} onClick={() => void toggle()}>
             {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
           </IconButton>
         </div>
@@ -214,15 +215,15 @@ function Studio({ track }: { track: BackingTrack }) {
       {status === 'error' && (
         <ErrorState
           className="mb-4"
-          title={online ? "This track couldn't be loaded" : 'Track unavailable offline'}
+          title={online ? tr("This track couldn't be loaded") : tr('Track unavailable offline')}
           description={error ?? undefined}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button icon={<RefreshCw className="h-4 w-4" />} onClick={() => void retry()}>
-                Try again
+                {tr('Try again')}
               </Button>
               <ButtonLink to="/backing-tracks" variant="ghost">
-                Choose another track
+                {tr('Choose another track')}
               </ButtonLink>
             </div>
           }
@@ -230,24 +231,24 @@ function Studio({ track }: { track: BackingTrack }) {
       )}
       {!online && status !== 'error' && (
         <p className="mb-3 flex items-center gap-2 text-xs text-muted">
-          <WifiOff className="h-4 w-4" /> Offline — playing from your device if this track was saved offline.
+          <WifiOff className="h-4 w-4" /> {tr('Offline — playing from your device if this track was saved offline.')}
         </p>
       )}
 
       <div className={cn('grid gap-4', isDesktop && 'grid-cols-[minmax(0,1fr)_360px]')}>
         <div className="min-w-0 space-y-4">
           {/* waveform + transport */}
-          <section className="card relative p-3 sm:p-4" aria-label="Player">
+          <section className="card relative p-3 sm:p-4" aria-label={tr('Player')}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <BeatIndicator track={track} clock={clock} />
               <TimeReadout />
             </div>
-            {loading ? <LoadingBlock label="Loading & decoding audio…" className="h-[120px]" /> : <Waveform track={track} peaks={peaks} clock={clock} height={isMobile ? 72 : 104} compact={isMobile} />}
+            {loading ? <LoadingBlock label={tr('Loading & decoding audio…')} className="h-[120px]" /> : <Waveform track={track} peaks={peaks} clock={clock} height={isMobile ? 72 : 104} compact={isMobile} />}
             {countIn > 0 && (
               <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-[var(--radius-card)] bg-bg/60" aria-live="assertive">
                 <div className="text-center">
                   <div className="text-6xl font-extrabold text-amber tabular">{countIn}</div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-muted">Count-in</div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-muted">{tr('Count-in')}</div>
                 </div>
               </div>
             )}
@@ -259,14 +260,14 @@ function Studio({ track }: { track: BackingTrack }) {
 
           {practiceMode === 'play-along' && <PlayAlongDisplay track={track} clock={clock} />}
 
-          <JamSection title="Stem mixer" defaultOpen={!isMobile}>
+          <JamSection title={tr('Stem mixer')} defaultOpen={!isMobile}>
             <StemMixer track={track} />
           </JamSection>
 
           {!isMobile && (
-            <JamSection title="Chord chart" defaultOpen>
+            <JamSection title={tr('Chord chart')} defaultOpen>
               <ChordChart track={track} currentBar={clock.bar} display={display} />
-              {transpose !== 0 && <p className="mt-2 text-xs text-subtle">Chords shown transposed to what you hear ({transpose > 0 ? '+' : ''}{transpose} st).</p>}
+              {transpose !== 0 && <p className="mt-2 text-xs text-subtle">{tr('Chords shown transposed to what you hear ({transpose} st).', { transpose: `${transpose > 0 ? '+' : ''}${transpose}` })}</p>}
             </JamSection>
           )}
 
@@ -274,24 +275,24 @@ function Studio({ track }: { track: BackingTrack }) {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <JamSection title="Practice mode" defaultOpen={!isMobile}>
+          <JamSection title={tr('Practice mode')} defaultOpen={!isMobile}>
             <PracticePanel track={track} />
           </JamSection>
-          <JamSection title="Tempo & pitch" defaultOpen={!isMobile}>
+          <JamSection title={tr('Tempo & pitch')} defaultOpen={!isMobile}>
             <TempoPitchPanel track={track} />
           </JamSection>
-          <JamSection title="Loop & A–B" defaultOpen={!isMobile}>
+          <JamSection title={tr('Loop & A–B')} defaultOpen={!isMobile}>
             <LoopPanel track={track} snap={snap} onSnapChange={setSnap} />
           </JamSection>
-          <JamSection title="Metronome, count-in & fades" defaultOpen={!isMobile}>
+          <JamSection title={tr('Metronome, count-in & fades')} defaultOpen={!isMobile}>
             <MetronomePanel track={track} />
           </JamSection>
-          <JamSection title="Queue" defaultOpen={!isMobile}>
+          <JamSection title={tr('Queue')} defaultOpen={!isMobile}>
             <QueuePanel />
           </JamSection>
-          <JamSection title="Offline" defaultOpen={!isMobile}>
+          <JamSection title={tr('Offline')} defaultOpen={!isMobile}>
             <OfflineButton track={track} size="sm" />
-            <p className="mt-2 text-xs text-muted">Saved tracks play without a connection. Unsaved tracks need the network.</p>
+            <p className="mt-2 text-xs text-muted">{tr('Saved tracks play without a connection. Unsaved tracks need the network.')}</p>
           </JamSection>
         </div>
       </div>
@@ -313,26 +314,26 @@ function JamSection({ title, defaultOpen, children }: { title: string; defaultOp
 
 function ShortcutHelp() {
   const keys: [ReactNode, string][] = [
-    [<Kbd key="s">Space</Kbd>, 'Play / pause'],
+    [<Kbd key="s">Space</Kbd>, tr('Play / pause')],
     [
       <span key="a" className="inline-flex gap-1">
         <Kbd>←</Kbd>
         <Kbd>→</Kbd>
       </span>,
-      'Seek ±5 s',
+      tr('Seek ±5 s'),
     ],
-    [<Kbd key="m">M</Kbd>, 'Mute'],
-    [<Kbd key="l">L</Kbd>, 'Loop on/off'],
+    [<Kbd key="m">M</Kbd>, tr('Mute')],
+    [<Kbd key="l">L</Kbd>, tr('Loop on/off')],
     [
       <span key="ab" className="inline-flex gap-1">
         <Kbd>[</Kbd>
         <Kbd>]</Kbd>
       </span>,
-      'Set A / B',
+      tr('Set A / B'),
     ],
   ];
   return (
-    <section className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-muted" aria-label="Keyboard shortcuts">
+    <section className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-muted" aria-label={tr('Keyboard shortcuts')}>
       <Keyboard className="h-4 w-4" />
       {keys.map(([k, label]) => (
         <span key={label} className="inline-flex items-center gap-1.5">

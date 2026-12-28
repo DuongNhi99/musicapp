@@ -13,6 +13,8 @@ import { eventToHeardAudioTime } from '@/features/practice/timing';
 import { cn } from '@/utils/cn';
 import { BlockShell } from '../BlockShell';
 import { Feedback } from './ExerciseBits';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 type Phase = 'idle' | 'demo' | 'countin' | 'playing' | 'done';
 
@@ -125,11 +127,11 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
   const pos = (t: number) => (r ? ((t - r.first) / beat / total) * 100 : 0);
 
   return (
-    <BlockShell title={block.title} kicker={challenge ? 'Challenge · tap the rhythm' : 'Tap the rhythm'} icon={<Target className="h-4 w-4" />}>
+    <BlockShell title={block.title} kicker={challenge ? tr('Challenge · tap the rhythm') : tr('Tap the rhythm')} icon={<Target className="h-4 w-4" />}>
       {block.instructions && <p className="mb-3 text-sm text-muted">{block.instructions}</p>}
       {/* one bar of the pattern (hidden in challenge mode) */}
       {!challenge && (
-        <div className="relative mb-3 h-10 rounded-lg border border-line bg-elevated" role="img" aria-label={`Pattern: hits on beats ${block.onsets.map((o) => (o + 1).toString()).join(', ')}`}>
+        <div className="relative mb-3 h-10 rounded-lg border border-line bg-elevated" role="img" aria-label={tr('Pattern: hits on beats {notes}', { notes: block.onsets.map((o) => (o + 1).toString()).join(', ') })}>
           {[0, 1, 2, 3].map((b) => (
             <div key={b} className="absolute top-0 h-full border-l border-line-strong" style={{ left: `${(b / 4) * 100}%` }}>
               <span className="ml-1 font-mono text-[10px] text-subtle">{b + 1}</span>
@@ -164,7 +166,7 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
         className={cn('touch-none-select flex h-20 w-full flex-col items-center justify-center rounded-xl border-2 text-sm font-bold', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
       >
         <Hand className="mb-1 h-6 w-6" />
-        {phase === 'countin' ? 'Count-in… get ready' : phase === 'playing' ? 'Tap here (or Space)' : 'Tap pad'}
+        {phase === 'countin' ? tr('Count-in… get ready') : phase === 'playing' ? tr('Tap here (or Space)') : tr('Tap pad')}
       </button>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {active || phase === 'demo' ? (
@@ -176,27 +178,26 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
               setPhase('idle');
             }}
           >
-            Stop
+            {tr('Stop')}
           </Button>
         ) : (
           <>
             <Button variant="primary" icon={<Play className="h-4 w-4" />} onClick={start}>
-              {phase === 'done' ? 'Try again' : 'Start'}
+              {phase === 'done' ? tr('Try again') : tr('Start')}
             </Button>
             <Button icon={<Ear className="h-4 w-4" />} onClick={demo}>
-              Listen
+              {tr('Listen')}
             </Button>
           </>
         )}
         <span className="text-xs text-muted">
-          {block.bpm} BPM · 1-bar count-in · {bars} bars · <Kbd>Space</Kbd> or <Kbd>J</Kbd>
+          {trx('{bpm} BPM · 1-bar count-in · {bars} bars · {space} or {J}', { bpm: block.bpm, bars, space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
         </span>
       </div>
       {score && phase === 'done' && (
         <div className="mt-3">
           <Feedback tone={score.accuracy >= 0.8 && score.extraTaps <= 1 ? 'success' : 'info'}>
-            {score.hits}/{score.results.length} hits within ±{windowMs} ms{score.extraTaps ? ` · ${score.extraTaps} extra taps` : ''} · average {score.meanOffsetMs >= 0 ? '+' : ''}
-            {Math.round(score.meanOffsetMs)} ms ({Math.abs(score.meanOffsetMs) < 15 ? 'nicely centred' : score.meanOffsetMs < 0 ? 'you rush a little' : 'you drag a little'})
+            {tr('{hits}/{count} hits within ±{windowMs} ms{extra} · average {offset} ms ({feel})', { hits: score.hits, count: score.results.length, windowMs, extra: score.extraTaps ? tr(' · {extraTaps} extra taps', { extraTaps: score.extraTaps }) : '', offset: `${score.meanOffsetMs >= 0 ? '+' : ''}${Math.round(score.meanOffsetMs)}`, feel: Math.abs(score.meanOffsetMs) < 15 ? tr('nicely centred') : score.meanOffsetMs < 0 ? tr('you rush a little') : tr('you drag a little') })}
           </Feedback>
         </div>
       )}

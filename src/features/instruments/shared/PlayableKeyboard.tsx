@@ -15,14 +15,16 @@ import { keyHintsFor, useComputerPiano } from './useComputerPiano';
 import { useRecorder } from './useRecorder';
 import { RecorderPanel } from './RecorderPanel';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 export type KeyRange = '25' | '49' | '61' | '88';
 
 const RANGES: Record<KeyRange, { octaves: number; label: string }> = {
-  '25': { octaves: 2, label: '25 keys' },
-  '49': { octaves: 4, label: '49 keys' },
-  '61': { octaves: 5, label: '61 keys' },
-  '88': { octaves: 7.25, label: '88 keys' },
+  '25': { octaves: 2, label: tr('25 keys') },
+  '49': { octaves: 4, label: tr('49 keys') },
+  '61': { octaves: 5, label: tr('61 keys') },
+  '88': { octaves: 7.25, label: tr('88 keys') },
 };
 
 /** Visible range for a key count, anchored at a starting C. */
@@ -119,20 +121,20 @@ export function PlayableKeyboard({ instrument, instrumentId, presetId, extraCont
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="min-w-0 rounded-xl border border-line bg-elevated px-3 py-2" aria-live="polite">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">Notes</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">{tr('Notes')}</div>
               <div className="h-6 truncate font-mono text-sm font-semibold">{sounding.length ? sounding.map((m) => pretty(midiToName(m, preferFlats))).join(' ') : '—'}</div>
             </div>
             <div className="rounded-xl border border-line bg-elevated px-3 py-2" aria-live="polite">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">Chord</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">{tr('Chord')}</div>
               <div className="h-6 min-w-[4rem] font-mono text-sm font-bold text-amber">{recentChord ? pretty(recentChord) : '—'}</div>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <IconButton label="Octave down (Z)" variant="secondary" onClick={() => shiftOctave(-1)} disabled={size === '88' && kbOctave <= 1}>
+            <IconButton label={tr('Octave down (Z)')} variant="secondary" onClick={() => shiftOctave(-1)} disabled={size === '88' && kbOctave <= 1}>
               <ChevronLeft className="h-4 w-4" />
             </IconButton>
-            <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted">Keys C{kbOctave}</span>
-            <IconButton label="Octave up (X)" variant="secondary" onClick={() => shiftOctave(1)}>
+            <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted">{tr('Keys C{kbOctave}', { kbOctave })}</span>
+            <IconButton label={tr('Octave up (X)')} variant="secondary" onClick={() => shiftOctave(1)}>
               <ChevronRight className="h-4 w-4" />
             </IconButton>
             <Button
@@ -140,9 +142,9 @@ export function PlayableKeyboard({ instrument, instrumentId, presetId, extraCont
               icon={<Footprints className="h-4 w-4" />}
               onClick={() => setSustainLatch((s) => !s)}
               aria-pressed={sustainOn}
-              title="Sustain pedal (hold Space, or click to latch)"
+              title={tr('Sustain pedal (hold Space, or click to latch)')}
             >
-              Sustain
+              {tr('Sustain')}
             </Button>
           </div>
         </div>
@@ -160,17 +162,17 @@ export function PlayableKeyboard({ instrument, instrumentId, presetId, extraCont
           focusMidi={baseMidi}
         />
         <p className="mt-2 hidden text-xs text-subtle sm:block">
-          Computer keys: <Kbd>A</Kbd>–<Kbd>'</Kbd> play notes (<Kbd>W</Kbd> <Kbd>E</Kbd> <Kbd>T</Kbd> <Kbd>Y</Kbd> <Kbd>U</Kbd> black keys) · <Kbd>Z</Kbd>/<Kbd>X</Kbd> octave · hold <Kbd>Space</Kbd> for sustain. Press lower on a key to play louder.
+          {trx('Computer keys: {A}–{key} play notes ({W} {E} {T} {Y} {U} black keys) · {Z}/{X} octave · hold {space} for sustain. Press lower on a key to play louder.', { A: <Kbd>A</Kbd>, key: <Kbd>'</Kbd>, W: <Kbd>W</Kbd>, E: <Kbd>E</Kbd>, T: <Kbd>T</Kbd>, Y: <Kbd>Y</Kbd>, U: <Kbd>U</Kbd>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd>, space: <Kbd>Space</Kbd> })}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Panel title="Keyboard">
+        <Panel title={tr('Keyboard')}>
           <div className="space-y-3">
-            <Segmented label="Keyboard size" value={size} onChange={setSize} options={(Object.keys(RANGES) as KeyRange[]).map((k) => ({ value: k, label: k }))} fullWidth />
-            <Select label="Note labels" value={labels} onChange={setLabels} options={[{ value: 'c', label: 'C notes only' }, { value: 'all', label: 'All notes' }, { value: 'none', label: 'Hidden' }]} />
-            <Slider label="Volume" icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
-            <Toggle label="Sustain latch" checked={sustainLatch} onChange={setSustainLatch} description="Same as holding the Space bar" />
+            <Segmented label={tr('Keyboard size')} value={size} onChange={setSize} options={(Object.keys(RANGES) as KeyRange[]).map((k) => ({ value: k, label: k }))} fullWidth />
+            <Select label={tr('Note labels')} value={labels} onChange={setLabels} options={[{ value: 'c', label: tr('C notes only') }, { value: 'all', label: tr('All notes') }, { value: 'none', label: tr('Hidden') }]} />
+            <Slider label={tr('Volume')} icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
+            <Toggle label={tr('Sustain latch')} checked={sustainLatch} onChange={setSustainLatch} description={tr('Same as holding the Space bar')} />
           </div>
         </Panel>
         {extraControls}

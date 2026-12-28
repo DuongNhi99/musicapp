@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export interface ModalProps {
   open: boolean;
@@ -81,7 +82,7 @@ export function Modal({ open, onClose, title, children, footer, variant = 'dialo
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden />
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <h2 className="text-base font-bold">{title}</h2>
-          <button data-close type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg">
+          <button data-close type="button" onClick={onClose} aria-label={tr('Close')} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg">
             <X className="h-5 w-5" />
           </button>
         </div>

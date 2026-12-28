@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { isBlackKey, midiToName, pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export type KeyTone = 'amber' | 'blue' | 'green' | 'red' | 'muted';
 
@@ -94,7 +95,7 @@ export const PianoKeyboard = memo(function PianoKeyboard({
   className,
   showMinimap = true,
   focusMidi,
-  ariaLabel = 'Piano keyboard',
+  ariaLabel = tr('Piano keyboard'),
   above,
 }: PianoKeyboardProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -234,7 +235,7 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 )}
                 style={{ left: `${(i / nWhite) * 100}%`, width: `${100 / nWhite}%`, height: '100%' }}
               >
-                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? ` (key ${keyHints.get(m)})` : ''}`}</span>}
+                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? tr(' (key {hint})', { hint: keyHints.get(m)! }) : ''}`}</span>}
                 {keyHints?.get(m) && <span aria-hidden className="mb-1 rounded bg-black/10 px-1 font-mono text-[10px] font-bold text-[#2b323d]">{keyHints.get(m)}</span>}
                 <span aria-hidden className="text-[10px] font-bold text-[#3b4350]">{label(m)}</span>
               </div>
@@ -258,7 +259,7 @@ export const PianoKeyboard = memo(function PianoKeyboard({
                 )}
                 style={{ left: `${left}%`, width: `${(100 / nWhite) * 0.6}%`, height: '62%' }}
               >
-                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? ` (key ${keyHints.get(m)})` : ''}`}</span>}
+                {interactive && <span className="sr-only">{`${midiToName(m, preferFlats)}${keyHints?.get(m) ? tr(' (key {hint})', { hint: keyHints.get(m)! }) : ''}`}</span>}
                 {keyHints?.get(m) && <span aria-hidden className="rounded bg-white/15 px-0.5 font-mono text-[9px] font-bold text-white/80">{keyHints.get(m)}</span>}
                 {labels === 'all' && <span aria-hidden className="mt-0.5 text-[8px] font-bold text-white/70">{pretty(midiToName(m, preferFlats, false))}</span>}
               </div>

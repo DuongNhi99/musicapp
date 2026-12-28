@@ -12,6 +12,9 @@ import { scaleMidiSequence, scaleNotes } from '@/utils/music/scales';
 import { chordMidiNotes } from '@/utils/music/chords';
 import { pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
+import { keyName } from '@/utils/music/keys';
 
 const SIZE = 420;
 const C = SIZE / 2;
@@ -82,10 +85,10 @@ export default function CircleOfFifthsPage() {
 
   return (
     <div>
-      <PageHeader title="Circle of Fifths" subtitle="Keys arranged by perfect fifths. Neighbours share six of seven notes — the map for modulation and chord choice." />
+      <PageHeader title={tr('Circle of Fifths')} subtitle={tr('Keys arranged by perfect fifths. Neighbours share six of seven notes — the map for modulation and chord choice.')} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div className="card p-3 sm:p-5">
-          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto w-full max-w-[460px]" role="group" aria-label="Circle of fifths">
+          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto w-full max-w-[460px]" role="group" aria-label={tr('Circle of fifths')}>
             {CIRCLE.map((k) => {
               const selMajor = index === k.index && mode === 'major';
               const selMinor = index === k.index && mode === 'minor';
@@ -100,7 +103,7 @@ export default function CircleOfFifthsPage() {
                     strokeWidth={2}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${k.major} major${k.majorAlt ? ` (${k.majorAlt})` : ''}, ${describeKeySignature(k.accidentals)}`}
+                    aria-label={`${keyName(k.major, 'major')}${k.majorAlt ? ` (${k.majorAlt})` : ''}, ${describeKeySignature(k.accidentals)}`}
                     aria-pressed={selMajor}
                     onClick={() => select(k.index, 'major')}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), select(k.index, 'major'))}
@@ -119,7 +122,7 @@ export default function CircleOfFifthsPage() {
                     strokeWidth={2}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${k.minor} minor`}
+                    aria-label={keyName(k.minor, 'minor')}
                     aria-pressed={selMinor}
                     onClick={() => select(k.index, 'minor')}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), select(k.index, 'minor'))}
@@ -136,12 +139,12 @@ export default function CircleOfFifthsPage() {
               {mode === 'minor' ? 'm' : ''}
             </text>
             <text x={C} y={C + 14} textAnchor="middle" fill="var(--c-muted)" style={{ font: '600 12px Manrope, sans-serif' }}>
-              {key.accidentals === 0 ? 'no ♯/♭' : `${Math.abs(key.accidentals)}${key.accidentals > 0 ? '♯' : '♭'}`}
+              {key.accidentals === 0 ? tr('no ♯/♭') : `${Math.abs(key.accidentals)}${key.accidentals > 0 ? '♯' : '♭'}`}
             </text>
           </svg>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <Segmented label="Mode" value={mode} onChange={setMode} options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} />
-            <Toggle label="Play on click" checked={playSound} onChange={setPlaySound} />
+            <Segmented label={tr('Mode')} value={mode} onChange={setMode} options={[{ value: 'major', label: tr('Major') }, { value: 'minor', label: tr('Minor') }]} />
+            <Toggle label={tr('Play on click')} checked={playSound} onChange={setPlaySound} />
           </div>
         </div>
 
@@ -149,16 +152,15 @@ export default function CircleOfFifthsPage() {
           <div className="card p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-extrabold">
-                {pretty(tonic)} {mode}
+                {keyName(pretty(tonic), mode)}
               </h2>
               <Badge tone={mode === 'major' ? 'amber' : 'blue'}>
-                Relative {mode === 'major' ? 'minor' : 'major'}: {pretty(mode === 'major' ? key.minor : key.major)}
-                {mode === 'major' ? 'm' : ''}
+                {tr('Relative {mode}: {key}', { mode: mode === 'major' ? tr('minor') : tr('major'), key: `${pretty(mode === 'major' ? key.minor : key.major)}${mode === 'major' ? 'm' : ''}` })}
               </Badge>
-              {(mode === 'major' ? key.majorAlt : key.minorAlt) && <Badge>Enharmonic: {pretty((mode === 'major' ? key.majorAlt : key.minorAlt)!)}</Badge>}
+              {(mode === 'major' ? key.majorAlt : key.minorAlt) && <Badge>{tr('Enharmonic: {value}', { value: pretty((mode === 'major' ? key.majorAlt : key.minorAlt)!) })}</Badge>}
             </div>
             <p className="mt-2 text-sm text-muted">
-              Key signature: <span className="font-semibold text-fg">{describeKeySignature(key.accidentals)}</span>
+              {trx('Key signature: {signature}', { signature: <span className="font-semibold text-fg">{describeKeySignature(key.accidentals)}</span> })}
               {key.accidentals !== 0 && <> — {keySignatureNotes(key.accidentals).map(pretty).join(' ')}</>}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -170,52 +172,52 @@ export default function CircleOfFifthsPage() {
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button icon={<Play className="h-4 w-4" />} onClick={playScale}>
-                Scale
+                {tr('Scale')}
               </Button>
               <Button icon={<Play className="h-4 w-4" />} onClick={playCadence}>
-                Cadence {mode === 'major' ? 'I–IV–V–I' : 'i–iv–v–i'}
+                {tr('Cadence {value}', { value: mode === 'major' ? 'I–IV–V–I' : 'i–iv–v–i' })}
               </Button>
             </div>
           </div>
 
-          <Panel title="Diatonic chords" action={<Toggle label="7ths" checked={sevenths} onChange={setSevenths} />}>
+          <Panel title={tr('Diatonic chords')} action={<Toggle label={tr('7ths')} checked={sevenths} onChange={setSevenths} />}>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {chords.map((d) => (
                 <button key={d.degree} type="button" onClick={() => playChord(chordMidiNotes(d.chord, 3))} className="flex flex-col items-center rounded-xl border border-line bg-elevated py-2 hover:border-line-strong">
                   <span className="font-mono text-[11px] text-muted">{d.roman}</span>
                   <span className="font-mono text-sm font-bold">{pretty(d.chord.symbol)}</span>
-                  <span className="mt-0.5 text-[9px] uppercase tracking-wider text-subtle">{d.function}</span>
+                  <span className="mt-0.5 text-[9px] uppercase tracking-wider text-subtle">{tr(d.function)}</span>
                 </button>
               ))}
             </div>
-            {mode === 'minor' && <p className="mt-2 text-xs text-muted">Natural minor shown. In practice the v chord is often made major (V or V7) using the harmonic minor’s raised 7th.</p>}
+            {mode === 'minor' && <p className="mt-2 text-xs text-muted">{tr('Natural minor shown. In practice the v chord is often made major (V or V7) using the harmonic minor’s raised 7th.')}</p>}
           </Panel>
 
-          <Panel title="Neighbouring keys">
+          <Panel title={tr('Neighbouring keys')}>
             <ul className="space-y-2 text-sm">
               <li>
                 <button type="button" className="font-bold text-amber hover:underline" onClick={() => select(dom.index, mode)}>
                   {pretty(mode === 'major' ? dom.major : dom.minor)}
                   {mode === 'minor' ? 'm' : ''}
                 </button>{' '}
-                — dominant (one step clockwise): adds one sharp / removes one flat. Its tonic is the V chord of {pretty(tonic)}.
+                {tr('— dominant (one step clockwise): adds one sharp / removes one flat. Its tonic is the V chord of {tonic}.', { tonic: pretty(tonic) })}
               </li>
               <li>
                 <button type="button" className="font-bold text-amber hover:underline" onClick={() => select(sub.index, mode)}>
                   {pretty(mode === 'major' ? sub.major : sub.minor)}
                   {mode === 'minor' ? 'm' : ''}
                 </button>{' '}
-                — subdominant (counter-clockwise): adds one flat. Its tonic is the IV chord.
+                {tr('— subdominant (counter-clockwise): adds one flat. Its tonic is the IV chord.')}
               </li>
               <li>
                 <button type="button" className="font-bold text-blue hover:underline" onClick={() => select(index, mode === 'major' ? 'minor' : 'major')}>
                   {pretty(mode === 'major' ? key.minor : key.major)}
                   {mode === 'major' ? 'm' : ''}
                 </button>{' '}
-                — relative {mode === 'major' ? 'minor' : 'major'}: identical key signature, different home note.
+                {tr('— relative {mode}: identical key signature, different home note.', { mode: mode === 'major' ? tr('minor') : tr('major') })}
               </li>
             </ul>
-            <p className="mt-3 text-xs text-muted">The three chords I, IV and V of any major key sit side by side on the circle — that’s why so many songs use exactly those keys’ tonic chords.</p>
+            <p className="mt-3 text-xs text-muted">{tr('The three chords I, IV and V of any major key sit side by side on the circle — that’s why so many songs use exactly those keys’ tonic chords.')}</p>
           </Panel>
         </div>
       </div>

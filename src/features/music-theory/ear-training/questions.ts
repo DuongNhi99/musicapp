@@ -7,6 +7,8 @@
 import { buildChord, CHORD_TYPE_BY_ID } from '@/utils/music/chords';
 import { getInterval, INTERVALS, SIMPLE_INTERVAL_IDS } from '@/utils/music/intervals';
 import { DEFAULT_ROOTS, FLAT_NAMES, SHARP_NAMES, midiToName, mod, pretty } from '@/utils/music/notes';
+import { tr } from '@/i18n';
+import { keyName } from '@/utils/music/keys';
 
 export type EarMode = 'note' | 'interval' | 'chord' | 'majmin' | 'rhythm' | 'dictation';
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -75,18 +77,18 @@ export interface QuestionOptions {
 }
 
 export const MODES: { id: EarMode; name: string; description: string }[] = [
-  { id: 'note', name: 'Notes', description: 'Name a single pitch' },
-  { id: 'interval', name: 'Intervals', description: 'Distance between two notes' },
-  { id: 'chord', name: 'Chord quality', description: 'Major, minor, diminished, 7ths…' },
-  { id: 'majmin', name: 'Major vs minor', description: 'Bright or dark?' },
-  { id: 'rhythm', name: 'Rhythm', description: 'Match a one-bar rhythm' },
-  { id: 'dictation', name: 'Dictation', description: 'Play back a short melody' },
+  { id: 'note', name: tr('Notes'), description: tr('Name a single pitch') },
+  { id: 'interval', name: tr('Intervals'), description: tr('Distance between two notes') },
+  { id: 'chord', name: tr('Chord quality'), description: tr('Major, minor, diminished, 7ths…') },
+  { id: 'majmin', name: tr('Major vs minor'), description: tr('Bright or dark?') },
+  { id: 'rhythm', name: tr('Rhythm'), description: tr('Match a one-bar rhythm') },
+  { id: 'dictation', name: tr('Dictation'), description: tr('Play back a short melody') },
 ];
 
 export const DIFFICULTIES: { id: Difficulty; name: string }[] = [
-  { id: 'easy', name: 'Easy' },
-  { id: 'medium', name: 'Medium' },
-  { id: 'hard', name: 'Hard' },
+  { id: 'easy', name: tr('Easy') },
+  { id: 'medium', name: tr('Medium') },
+  { id: 'hard', name: tr('Hard') },
 ];
 
 /* ---------------- helpers ---------------- */
@@ -162,7 +164,7 @@ function noteQuestion(d: Difficulty, reference: boolean, rng: Rng): ChoiceQuesti
   return {
     kind: 'choice',
     mode: 'note',
-    prompt: reference ? 'You hear C4 first, then a mystery note. Which note is it?' : 'Which note is this?',
+    prompt: reference ? tr('You hear C4 first, then a mystery note. Which note is it?') : tr('Which note is this?'),
     options,
     answer: pcs.indexOf(pc),
     playback: notePlayback(midi, reference),
@@ -179,7 +181,7 @@ export function intervalIdsFor(d: Difficulty): string[] {
 }
 
 export function intervalLabel(id: string): string {
-  return id === 'A4' ? 'Tritone' : INTERVALS[id].name;
+  return id === 'A4' ? tr('Tritone') : INTERVALS[id].name;
 }
 
 function intervalPlayback(low: number, high: number, dir: IntervalDirection): Playback {
@@ -210,7 +212,7 @@ function intervalQuestion(d: Difficulty, dir: IntervalDirection, rng: Rng): Choi
   return {
     kind: 'choice',
     mode: 'interval',
-    prompt: dir === 'harmonic' ? 'Two notes together — which interval?' : `Two notes ${dir === 'ascending' ? 'going up' : 'going down'} — which interval?`,
+    prompt: dir === 'harmonic' ? tr('Two notes together — which interval?') : tr('Two notes {value} — which interval?', { value: dir === 'ascending' ? tr('going up') : tr('going down') }),
     options,
     answer: ids.indexOf(id),
     playback: intervalPlayback(low, high, dir),
@@ -247,7 +249,7 @@ function chordQuestion(d: Difficulty, rng: Rng): ChoiceQuestion {
   return {
     kind: 'choice',
     mode: 'chord',
-    prompt: 'Which chord quality do you hear? (block chord, then arpeggio)',
+    prompt: tr('Which chord quality do you hear? (block chord, then arpeggio)'),
     options: types.map((t) => ({
       id: t,
       label: CHORD_TYPE_BY_ID[t].name,
@@ -284,18 +286,18 @@ function majMinQuestion(d: Difficulty, rng: Rng): ChoiceQuestion {
     return { kind: 'notes', events: [{ midis: triad, at: 0, dur: d === 'hard' ? 1 : 1.6, velocity: 0.72 }] };
   };
   const root = DEFAULT_ROOTS[mod(rootMidi, 12)];
-  const what = useScale ? 'scale fragment' : inversion ? `chord (${inversion === 1 ? '1st' : '2nd'} inversion)` : 'chord';
+  const what = useScale ? tr('scale fragment') : inversion === 1 ? tr('chord, 1st inversion') : inversion === 2 ? tr('chord, 2nd inversion') : tr('chord');
   return {
     kind: 'choice',
     mode: 'majmin',
-    prompt: useScale ? 'Is this five-note scale fragment major or minor?' : 'Is this chord major or minor?',
+    prompt: useScale ? tr('Is this five-note scale fragment major or minor?') : tr('Is this chord major or minor?'),
     options: [
-      { id: 'major', label: 'Major', sub: 'bright', playback: build(true) },
-      { id: 'minor', label: 'Minor', sub: 'dark', playback: build(false) },
+      { id: 'major', label: tr('Major'), sub: tr('bright'), playback: build(true) },
+      { id: 'minor', label: tr('Minor'), sub: tr('dark'), playback: build(false) },
     ],
     answer: isMajor ? 0 : 1,
     playback: build(isMajor),
-    reveal: `${pretty(root)} ${isMajor ? 'major' : 'minor'} ${what}`,
+    reveal: `${keyName(pretty(root), isMajor ? 'major' : 'minor')} · ${what}`,
   };
 }
 
@@ -370,13 +372,13 @@ function rhythmQuestion(d: Difficulty, rng: Rng): ChoiceQuestion {
   return {
     kind: 'choice',
     mode: 'rhythm',
-    prompt: `After a 4-click count-in (${bpm} BPM) you hear one bar. Which rhythm is it?`,
-    options: all.map((p, i) => ({ id: p.id, label: `Rhythm ${String.fromCharCode(65 + i)}`, rhythm: p, playback: { kind: 'rhythm', bpm, pattern: p, pitch } })),
+    prompt: tr('After a 4-click count-in ({bpm} BPM) you hear one bar. Which rhythm is it?', { bpm }),
+    options: all.map((p, i) => ({ id: p.id, label: tr('Rhythm {letter}', { letter: String.fromCharCode(65 + i) }), rhythm: p, playback: { kind: 'rhythm', bpm, pattern: p, pitch } })),
     answer: all.indexOf(answer),
     playback: { kind: 'rhythm', bpm, pattern: answer, pitch },
-    reveal: `Rhythm ${String.fromCharCode(65 + all.indexOf(answer))} — notes start on ${rhythmOnsets(answer)
+    reveal: tr('Rhythm {letter} — notes start on {notes}', { letter: String.fromCharCode(65 + all.indexOf(answer)), notes: rhythmOnsets(answer)
       .map((u) => (u % 2 === 0 ? String(u / 2 + 1) : '&'))
-      .join(' ')}`,
+      .join(' ') }),
   };
 }
 
@@ -422,8 +424,8 @@ function dictationQuestion(d: Difficulty, rng: Rng): DictationQuestion {
   return {
     kind: 'dictation',
     mode: 'dictation',
-    prompt: `Listen to the ${n}-note melody, then play it back on the keyboard in order.`,
-    hint: d === 'hard' ? 'A C4 reference plays first. The melody may use any note between C4 and C5.' : 'The melody starts on C4 and uses only white keys (C major).',
+    prompt: tr('Listen to the {n}-note melody, then play it back on the keyboard in order.', { n }),
+    hint: d === 'hard' ? tr('A C4 reference plays first. The melody may use any note between C4 and C5.') : tr('The melody starts on C4 and uses only white keys (C major).'),
     target,
     playback: { kind: 'notes', events },
     reveal: target.map(noteName).join(' – '),
@@ -465,8 +467,16 @@ export function sessionModeKey(mode: EarMode, opts: QuestionOptions): string {
   return mode;
 }
 
+const VARIANT_LABEL: Record<string, string> = {
+  ascending: tr('ascending'),
+  descending: tr('descending'),
+  harmonic: tr('harmonic'),
+  relative: tr('relative'),
+  absolute: tr('absolute'),
+};
+
 export function describeModeKey(key: string): string {
   const [mode, variant] = key.split(':');
   const name = MODES.find((m) => m.id === mode)?.name ?? mode;
-  return variant ? `${name} · ${variant}` : name;
+  return variant ? `${name} · ${VARIANT_LABEL[variant] ?? variant}` : name;
 }

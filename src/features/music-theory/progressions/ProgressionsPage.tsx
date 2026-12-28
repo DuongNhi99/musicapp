@@ -17,6 +17,9 @@ import { compStyleFor, useProgressionPlayer } from './useProgressionPlayer';
 import { ChordStrip } from './ChordStrip';
 import { VoicingsPanel } from './VoicingsPanel';
 import { SavedProgressions, type SavedProgressionRow } from './SavedProgressions';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
+import { keyName } from '@/utils/music/keys';
 
 const PRESETS: InstrumentPresetId[] = ['acoustic-guitar', 'grand-piano', 'electric-piano', 'organ', 'strings'];
 /** General MIDI programs for export */
@@ -40,7 +43,7 @@ function keyForMode(key: string, mode: Mode): string {
   return list.find((k) => pitchClass(k) === pc) ?? list[0];
 }
 
-const keyLabel = (key: string, mode: Mode) => `${pretty(key)} ${mode}`;
+const keyLabel = (key: string, mode: Mode) => keyName(pretty(key), mode);
 
 export default function ProgressionsPage() {
   const [gen, setGen] = useState<GenSettings>({ key: 'C', mode: 'major', genre: 'pop', bars: 4, quickChange: false, seed: randomSeed() });
@@ -84,13 +87,13 @@ export default function ProgressionsPage() {
     };
     await db.savedProgressions.add(row);
     setName('');
-    toast.success('Progression saved', row.name);
+    toast.success(tr('Progression saved'), row.name);
   };
 
   const addToPractice = async () => {
     const ref = JSON.stringify({ key: progression.key, mode: progression.mode, genre: progression.genre, bpm, chords: chordsLine, romans: progression.chords.map((c) => c.roman), beats: progression.chords.map((c) => c.beats) });
     await db.practiceItems.add({ type: 'progression', ref, label: `${defaultName}: ${chordsLine.slice(0, 4).map(pretty).join(' – ')}${chordsLine.length > 4 ? ' …' : ''}`, done: false, createdAt: Date.now() });
-    toast.success('Added to your practice list');
+    toast.success(tr('Added to your practice list'));
   };
 
   const exportMidi = () => {
@@ -104,19 +107,19 @@ export default function ProgressionsPage() {
     });
     const file = `${progression.key.replace('#', 's')}-${progression.mode}-${progression.genre}.mid`;
     downloadMidi(bytes, file);
-    toast.success('MIDI exported', `${file} — ${bass ? 'chords + bass tracks' : 'chord track'}`);
+    toast.success(tr('MIDI exported'), `${file} — ${bass ? tr('chords + bass tracks') : tr('chord track')}`);
   };
 
   const load = (row: SavedProgressionRow) => {
     const p = progressionFromSymbols(row);
     if (!p.chords.length) {
-      toast.error('Could not load progression', 'Its chord symbols were not recognised.');
+      toast.error(tr('Could not load progression'), tr('Its chord symbols were not recognised.'));
       return;
     }
     setLoaded({ name: row.name, progression: p });
     setGen((g) => ({ ...g, key: row.key, mode: row.mode, genre: p.genre, bars: supportedBars(p.genre).includes(p.bars) ? p.bars : g.bars }));
     setBpm(row.bpm);
-    toast.info('Loaded', row.name);
+    toast.info(tr('Loaded'), row.name);
   };
 
   const keys = gen.mode === 'major' ? MAJOR_KEYS : MINOR_KEYS;
@@ -125,71 +128,71 @@ export default function ProgressionsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Progression Generator" subtitle="Theory-correct chord progressions by genre — play them, save them, export MIDI." icon={<ListMusic className="h-5 w-5" />} />
+      <PageHeader title={tr('Progression Generator')} subtitle={tr('Theory-correct chord progressions by genre — play them, save them, export MIDI.')} icon={<ListMusic className="h-5 w-5" />} />
 
       <Card className="space-y-4 p-3 sm:p-5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Select label="Key" value={gen.key} onChange={(key) => update({ key })} options={keys.map((k) => ({ value: k, label: keyLabel(k, gen.mode) }))} />
+          <Select label={tr('Key')} value={gen.key} onChange={(key) => update({ key })} options={keys.map((k) => ({ value: k, label: keyLabel(k, gen.mode) }))} />
           <div className="min-w-0">
-            <span className="mb-1 block text-xs font-semibold text-muted">Mode</span>
+            <span className="mb-1 block text-xs font-semibold text-muted">{tr('Mode')}</span>
             <Segmented
-              label="Mode"
+              label={tr('Mode')}
               fullWidth
               value={gen.mode}
               onChange={(mode) => update({ mode, key: keyForMode(gen.key, mode) })}
               options={[
-                { value: 'major', label: 'Major' },
-                { value: 'minor', label: 'Minor' },
+                { value: 'major', label: tr('Major') },
+                { value: 'minor', label: tr('Minor') },
               ]}
             />
           </div>
           <Select
-            label="Bars"
+            label={tr('Bars')}
             value={String(gen.bars)}
             onChange={(v) => update({ bars: Number(v) })}
-            options={BAR_OPTIONS.map((b) => ({ value: String(b), label: `${b} bars${allowedBars.includes(b) ? '' : ' (n/a for blues)'}`, disabled: !allowedBars.includes(b) }))}
+            options={BAR_OPTIONS.map((b) => ({ value: String(b), label: tr('{bars} bars{note}', { bars: b, note: allowedBars.includes(b) ? '' : tr(' (n/a for blues)') }), disabled: !allowedBars.includes(b) }))}
           />
-          <Select label="Instrument" value={preset} onChange={setPreset} options={PRESETS.map((p) => ({ value: p, label: PRESET_META[p].name + (p === 'acoustic-guitar' ? ' (strum)' : '') }))} />
+          <Select label={tr('Instrument')} value={preset} onChange={setPreset} options={PRESETS.map((p) => ({ value: p, label: PRESET_META[p].name + (p === 'acoustic-guitar' ? tr(' (strum)') : '') }))} />
         </div>
 
         <div className="min-w-0">
-          <span className="mb-1 block text-xs font-semibold text-muted">Genre / mood</span>
-          <Segmented label="Genre" value={gen.genre} onChange={setGenre} options={GENRES.map((g) => ({ value: g.id, label: g.label }))} />
+          <span className="mb-1 block text-xs font-semibold text-muted">{tr('Genre / mood')}</span>
+          <Segmented label={tr('Genre')} value={gen.genre} onChange={setGenre} options={GENRES.map((g) => ({ value: g.id, label: g.label }))} />
           <p className="mt-1 text-xs text-muted">
             {genreInfo?.blurb}
-            {gen.genre === 'blues' && ' Blues comes in 8, 12 and 16-bar forms, so a 4-bar loop is not offered.'}
+            {gen.genre === 'blues' && tr(' Blues comes in 8, 12 and 16-bar forms, so a 4-bar loop is not offered.')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Slider label="Tempo" value={bpm} min={50} max={200} onChange={setBpm} format={(v) => `${v} BPM`} />
-          <Toggle label="Drums" description="Genre groove" checked={drums} onChange={setDrums} />
-          <Toggle label="Bass line" description="Also exported to MIDI" checked={bass} onChange={setBass} />
-          <Toggle label="Click" description="Metronome on every beat" checked={click} onChange={setClick} />
-          {gen.genre === 'blues' && gen.bars !== 8 && <Toggle label="Quick change" description="IV7 in bar 2" checked={gen.quickChange} onChange={(quickChange) => update({ quickChange })} />}
+          <Slider label={tr('Tempo')} value={bpm} min={50} max={200} onChange={setBpm} format={(v) => `${v} BPM`} />
+          <Toggle label={tr('Drums')} description={tr('Genre groove')} checked={drums} onChange={setDrums} />
+          <Toggle label={tr('Bass line')} description={tr('Also exported to MIDI')} checked={bass} onChange={setBass} />
+          <Toggle label={tr('Click')} description={tr('Metronome on every beat')} checked={click} onChange={setClick} />
+          {gen.genre === 'blues' && gen.bars !== 8 && <Toggle label={tr('Quick change')} description={tr('IV7 in bar 2')} checked={gen.quickChange} onChange={(quickChange) => update({ quickChange })} />}
         </div>
 
         <div className="flex flex-wrap gap-2">
           {player.playing ? (
             <Button variant="primary" icon={<Square className="h-4 w-4" />} onClick={player.stop}>
-              Stop
+              {tr('Stop')}
             </Button>
           ) : (
             <Button variant="primary" icon={<Play className="h-4 w-4" />} onClick={() => void player.play()}>
-              Play loop
+              {tr('Play loop')}
             </Button>
           )}
           <Button icon={<Shuffle className="h-4 w-4" />} onClick={() => update({ seed: randomSeed() })}>
-            Regenerate
+            {tr('Regenerate')}
           </Button>
           <Button icon={<ListPlus className="h-4 w-4" />} onClick={() => void addToPractice()}>
-            Add to practice
+            {tr('Add to practice')}
           </Button>
           <Button icon={<Download className="h-4 w-4" />} onClick={exportMidi}>
-            Export MIDI
+            {tr('Export MIDI')}
           </Button>
         </div>
-        {player.playing && <p className="text-xs text-subtle">Chord, tempo and instrument changes take effect from the next bar line (the loop restarts from bar 1).</p>}
+        {player.playing && <p className="text-xs text-subtle">{tr('Chord, tempo and instrument changes take effect from the next bar line (the loop restarts from bar 1).')}</p>}
       </Card>
 
       <Card className="space-y-3 p-3 sm:p-5">
@@ -197,18 +200,18 @@ export default function ProgressionsPage() {
           <h2 className="text-base font-bold">{loaded ? loaded.name : keyLabel(progression.key, progression.mode)}</h2>
           <Badge tone="amber">{GENRE_LABEL[progression.genre]}</Badge>
           <Badge>
-            <span className="font-mono tabular">{progression.bars}</span> bars
+            {trx('{bars} bars', { bars: <span className="font-mono tabular">{progression.bars}</span> })}
           </Badge>
-          {player.loadState === 'loading' && <Badge tone="blue">Loading piano samples…</Badge>}
+          {player.loadState === 'loading' && <Badge tone="blue">{tr('Loading piano samples…')}</Badge>}
         </div>
         <p className="text-xs text-muted">
-          {loaded ? 'Loaded from your saved progressions.' : `Built from: ${progression.sources.join(' + ')}.`} Tap a chord to hear it.
+          {tr('{value} Tap a chord to hear it.', { value: loaded ? tr('Loaded from your saved progressions.') : tr('Built from: {sources}.', { sources: progression.sources.join(' + ') }) })}
         </p>
         <ChordStrip progression={progression} activeIndex={player.activeIndex} onAudition={(i) => void player.audition(i)} />
         <div className="flex flex-wrap items-end gap-2 pt-1">
-          <TextInput label="Name" value={name} onChange={setName} placeholder={defaultName} className="min-w-0 flex-1 sm:max-w-xs" />
+          <TextInput label={tr('Name')} value={name} onChange={setName} placeholder={defaultName} className="min-w-0 flex-1 sm:max-w-xs" />
           <Button icon={<Save className="h-4 w-4" />} onClick={() => void save()}>
-            Save
+            {tr('Save')}
           </Button>
         </div>
       </Card>

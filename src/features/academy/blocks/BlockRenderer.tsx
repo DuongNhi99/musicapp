@@ -10,6 +10,8 @@ import { ListenRepeatView } from './exercises/ListenRepeatView';
 import { PlayChordView } from './exercises/PlayChordView';
 import { RhythmTapView } from './exercises/RhythmTapView';
 import { DrumGrooveView } from './DrumGrooveView';
+import { trx } from '@/i18n/rich';
+import { trn } from '@/i18n';
 
 export function BlockRenderer({
   block,
@@ -33,10 +35,10 @@ export function BlockRenderer({
       {view}
       {record && (
         <p className="mt-1.5 px-1 text-xs text-muted">
-          Your best: <span className="font-mono font-semibold text-fg">{Math.round(record.best * 100)}%</span>
-          {record.challengeBest !== undefined && <> · challenge <span className="font-mono">{Math.round(record.challengeBest * 100)}%</span></>}
-          {record.bestSeconds !== undefined && <> · fastest <span className="font-mono">{record.bestSeconds.toFixed(1)}s</span></>}
-          {' '}· {record.attempts} {record.attempts === 1 ? 'completion' : 'completions'}
+          {trx('Your best: {best}', { best: <span className="font-mono font-semibold text-fg">{Math.round(record.best * 100)}%</span> })}
+          {record.challengeBest !== undefined && <> {trx('· challenge {challengeBest}', { challengeBest: <span className="font-mono">{Math.round(record.challengeBest * 100)}%</span> })}</>}
+          {record.bestSeconds !== undefined && <> {trx('· fastest {bestSeconds}', { bestSeconds: <span className="font-mono">{record.bestSeconds.toFixed(1)}s</span> })}</>}
+          {' '}· {trn('{n} completion', '{n} completions', record.attempts)}
         </p>
       )}
     </div>

@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { db } from '@/services/storage/db';
+import { getLanguage, isLanguage, PREFS_KEY, type Language } from '@/i18n';
 
 export type Theme = 'dark' | 'light';
 export type SkillLevel = 'Beginner' | 'Basic' | 'Intermediate' | 'Advanced' | 'Expert';
 export type FocusInstrument = 'piano' | 'guitar' | 'bass' | 'drums' | 'ukulele' | 'lyre' | 'violin' | 'voice' | 'other';
 
 export interface Settings {
+  language: Language;
   displayName: string;
   theme: Theme;
   /** tuner calibration A4 in Hz */
@@ -26,6 +28,8 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  // main.tsx activates the saved or browser language before this module is evaluated
+  language: getLanguage(),
   displayName: '',
   theme: 'dark',
   referencePitch: 440,
@@ -53,10 +57,10 @@ export const useSettings = create<SettingsStore>()(
       ...DEFAULT_SETTINGS,
       set: (key, value) => set({ [key]: value } as Partial<Settings>),
       patch: (p) => set(p),
-      reset: () => set(DEFAULT_SETTINGS),
+      reset: () => set({ ...DEFAULT_SETTINGS, language: getLanguage() }),
     }),
     {
-      name: 'musora-prefs',
+      name: PREFS_KEY,
       version: 1,
       partialize: (s) => {
         const { set: _s, patch: _p, reset: _r, ...rest } = s;
@@ -77,20 +81,29 @@ function applyTheme(theme: Theme) {
 applyTheme(useSettings.getState().theme);
 
 // Mirror preferences into IndexedDB so they are included in data export/import.
+function mirrorToDb(s: SettingsStore) {
+  const { set: _s, patch: _p, reset: _r, ...rest } = s;
+  void _s;
+  void _p;
+  void _r;
+  return db.kv.put({ key: 'settings', value: rest }).catch(() => undefined);
+}
 let mirrorTimer: number | undefined;
-useSettings.subscribe((s) => {
+useSettings.subscribe((s, prev) => {
   applyTheme(s.theme);
   window.clearTimeout(mirrorTimer);
-  mirrorTimer = window.setTimeout(() => {
-    const { set: _s, patch: _p, reset: _r, ...rest } = s;
-    void _s;
-    void _p;
-    void _r;
-    void db.kv.put({ key: 'settings', value: rest }).catch(() => undefined);
-  }, 600);
+  if (s.language !== prev.language && s.language !== getLanguage()) {
+    // Text is also resolved in module-level constants, so a new language needs a fresh page.
+    void mirrorToDb(s).then(() => window.location.reload());
+    return;
+  }
+  mirrorTimer = window.setTimeout(() => void mirrorToDb(s), 600);
 });
 
 export async function restoreSettingsFromDb() {
   const row = await db.kv.get('settings');
-  if (row?.value && typeof row.value === 'object') useSettings.getState().patch({ ...DEFAULT_SETTINGS, ...(row.value as Partial<Settings>) });
+  if (!row?.value || typeof row.value !== 'object') return;
+  const saved = row.value as Partial<Settings>;
+  // backups made before languages existed keep the current one
+  useSettings.getState().patch({ ...DEFAULT_SETTINGS, ...saved, language: isLanguage(saved.language) ? saved.language : getLanguage() });
 }

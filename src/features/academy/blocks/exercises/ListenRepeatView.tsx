@@ -13,6 +13,8 @@ import { useSequencePlayer } from '../../audio/useSequencePlayer';
 import { BlockShell } from '../BlockShell';
 import { ExerciseInput, type NoteInput } from './ExerciseInput';
 import { Feedback, LoadBadge, ProgressDots, StopwatchBadge, useStopwatch } from './ExerciseBits';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 interface RunState {
   heard: boolean;
@@ -105,24 +107,24 @@ export function ListenRepeatView({ block, challenge = false, onResult }: { block
     if (run.done)
       return (
         <Feedback tone="success">
-          Matched all {phrase.length} notes {run.attempts <= 1 ? 'on the first try' : `after ${run.attempts} attempts`}
-          {challenge ? <> in <span className="font-mono">{sw.elapsed.toFixed(1)}s</span></> : null}.
+          {tr('Matched all {count} notes {value}', { count: phrase.length, value: run.attempts <= 1 ? tr('on the first try') : tr('after {attempts} attempts', { attempts: run.attempts }) })}
+          {challenge ? <> {trx('in {elapsed}', { elapsed: <span className="font-mono">{sw.elapsed.toFixed(1)}s</span> })}</> : null}.
         </Feedback>
       );
     if (run.failed)
       return (
         <Feedback tone="error">
-          Note {run.failed.at + 1}: you played <strong>{name(run.failed.played)}</strong>
-          {challenge ? '' : <>, the phrase has <strong>{name(phrase[run.failed.at])}</strong></>}. Listen again, or start the phrase from the first note.
+          {trx('Note {at}: you played {name}', { at: run.failed.at + 1, name: <strong>{name(run.failed.played)}</strong> })}
+          {challenge ? '' : <>{trx(', the phrase has {name}', { name: <strong>{name(phrase[run.failed.at])}</strong> })}</>}{tr('. Listen again, or start the phrase from the first note.')}
         </Feedback>
       );
-    if (!run.heard) return <Feedback tone="info">Press Listen, then play the phrase back on the {block.surface === 'piano' ? 'keyboard' : 'fretboard'}.</Feedback>;
-    return <Feedback tone="info">Your turn — play {phrase.length} notes. {run.matched > 0 ? `${run.matched} correct so far.` : ''}</Feedback>;
+    if (!run.heard) return <Feedback tone="info">{tr('Press Listen, then play the phrase back on the {value}.', { value: block.surface === 'piano' ? tr('keyboard') : tr('fretboard') })}</Feedback>;
+    return <Feedback tone="info">{tr('Your turn — play {count} notes. {value}', { count: phrase.length, value: run.matched > 0 ? tr('{matched} correct so far.', { matched: run.matched }) : '' })}</Feedback>;
   })();
 
   return (
     <BlockShell
-      kicker={challenge ? 'Challenge · Listen & Repeat' : 'Listen & Repeat'}
+      kicker={challenge ? tr('Challenge · Listen & Repeat') : tr('Listen & Repeat')}
       title={block.title}
       icon={<Ear className="h-4 w-4" />}
       actions={
@@ -133,18 +135,18 @@ export function ListenRepeatView({ block, challenge = false, onResult }: { block
       }
     >
       {block.instructions && !challenge && <p className="mb-3 text-sm text-muted">{block.instructions}</p>}
-      {challenge && <p className="mb-3 text-sm text-muted">No hints. The clock starts when you first listen and stops when the phrase is right.</p>}
+      {challenge && <p className="mb-3 text-sm text-muted">{tr('No hints. The clock starts when you first listen and stops when the phrase is right.')}</p>}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={!instrument || player.playing} icon={<Play className="h-4 w-4" />} onClick={listen}>
-          {run.heard ? 'Listen again' : 'Listen'}
+          {run.heard ? tr('Listen again') : tr('Listen')}
         </Button>
         {!challenge && (
           <Button variant="ghost" size="sm" icon={showHint ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} onClick={() => setShowHint((h) => !h)}>
-            {showHint ? 'Hide notes' : 'Show notes'}
+            {showHint ? tr('Hide notes') : tr('Show notes')}
           </Button>
         )}
         <Button variant="ghost" size="sm" icon={<RotateCcw className="h-4 w-4" />} onClick={reset}>
-          Reset
+          {tr('Reset')}
         </Button>
         <div className="ml-auto">
           <ProgressDots total={phrase.length} done={run.matched} current={run.heard && !run.done ? run.matched : undefined} failedAt={run.failed?.at ?? null} />

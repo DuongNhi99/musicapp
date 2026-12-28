@@ -1,4 +1,5 @@
 import { nameToMidi } from './notes';
+import { tr } from '@/i18n';
 
 /**
  * Violin geography. The fingerboard has no frets: a note is a string plus a
@@ -17,10 +18,10 @@ export interface ViolinPosition {
 
 /** The odd positions are the ones usually taught and together cover the whole fingerboard. */
 export const VIOLIN_POSITIONS: ViolinPosition[] = [
-  { id: '1', label: '1st', first: 2 },
-  { id: '3', label: '3rd', first: 5 },
-  { id: '5', label: '5th', first: 9 },
-  { id: '7', label: '7th', first: 12 },
+  { id: '1', label: tr('1st'), first: 2 },
+  { id: '3', label: tr('3rd'), first: 5 },
+  { id: '5', label: tr('5th'), first: 9 },
+  { id: '7', label: tr('7th'), first: 12 },
 ];
 
 /** A hand reaches from a low 1st finger to an extended 4th. */
@@ -57,19 +58,19 @@ export interface Fingering {
 }
 
 const FINGERS: Fingering[] = [
-  { finger: 1, label: 'L1', name: 'low 1st finger' },
-  { finger: 1, label: '1', name: '1st finger' },
-  { finger: 2, label: 'L2', name: 'low 2nd finger' },
-  { finger: 2, label: 'H2', name: 'high 2nd finger' },
-  { finger: 3, label: '3', name: '3rd finger' },
-  { finger: 3, label: 'H3', name: 'high 3rd finger' },
-  { finger: 4, label: '4', name: '4th finger' },
-  { finger: 4, label: '4+', name: 'extended 4th finger' },
+  { finger: 1, label: 'L1', name: tr('low 1st finger') },
+  { finger: 1, label: '1', name: tr('1st finger') },
+  { finger: 2, label: 'L2', name: tr('low 2nd finger') },
+  { finger: 2, label: 'H2', name: tr('high 2nd finger') },
+  { finger: 3, label: '3', name: tr('3rd finger') },
+  { finger: 3, label: 'H3', name: tr('high 3rd finger') },
+  { finger: 4, label: '4', name: tr('4th finger') },
+  { finger: 4, label: '4+', name: tr('extended 4th finger') },
 ];
 
 /** Which finger plays an offset in a position, or null when the hand does not reach it. */
 export function fingering(offset: number, pos: ViolinPosition): Fingering | null {
-  if (offset === 0) return { finger: 0, label: '0', name: 'open string' };
+  if (offset === 0) return { finger: 0, label: '0', name: tr('open string') };
   return FINGERS[offset - pos.first + REACH_DOWN] ?? null;
 }
 

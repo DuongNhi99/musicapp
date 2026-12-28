@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { midiToName, pitchClassOfMidi, pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export type FretMarkTone = 'amber' | 'blue' | 'green' | 'muted' | 'root';
 
@@ -53,7 +54,7 @@ export const Fretboard = memo(function Fretboard({
   onPlay,
   stringNames,
   className,
-  ariaLabel = 'Fretboard',
+  ariaLabel = tr('Fretboard'),
 }: FretboardProps) {
   const columns = useMemo(() => {
     // realistic spacing blended with linear so high frets stay tappable
@@ -211,7 +212,7 @@ function Cell({
       className={cn('group relative flex h-9 w-full items-center justify-center sm:h-10', onPlay ? 'cursor-pointer' : 'cursor-default', open && 'justify-start pl-2')}
       style={{ touchAction: 'manipulation' }}
     >
-      <span className="sr-only">{`${midiToName(midi, preferFlats)}, ${open ? 'open string' : `fret ${fret}`}, string ${stringCount - stringIndex}`}</span>
+      <span className="sr-only">{tr('{note}, {place}, string {string}', { note: midiToName(midi, preferFlats), place: open ? tr('open string') : tr('fret {fret}', { fret }), string: stringCount - stringIndex })}</span>
       {/* string */}
       <span className={cn('pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2', open && 'left-auto right-0 w-3')} style={{ height: px, background: active ? 'var(--c-amber)' : 'var(--c-string)', boxShadow: '0 1px 1px rgba(0,0,0,0.5)' }} />
       {open && <span aria-hidden className="relative z-10 w-6 text-left font-mono text-[11px] font-bold text-muted">{openLabel ? pretty(openLabel) : pretty(name)}</span>}

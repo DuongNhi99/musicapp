@@ -1,5 +1,6 @@
 import { getInterval, transposeName } from './intervals';
 import { mod, nameToMidi, parseSpelled, pitchClass, pitchClassOfMidi, SHARP_NAMES, FLAT_NAMES } from './notes';
+import { tr } from '@/i18n';
 
 export type ChordCategory = 'Triad' | 'Seventh' | 'Sixth' | 'Extended' | 'Suspended' | 'Power' | 'Added';
 
@@ -15,27 +16,27 @@ export interface ChordType {
 }
 
 export const CHORD_TYPES: ChordType[] = [
-  { id: 'maj', suffix: '', name: 'Major', intervals: ['P1', 'M3', 'P5'], category: 'Triad', aliases: ['M', 'maj'], description: 'Bright, stable sound. Built from a major 3rd and a perfect 5th.' },
-  { id: 'min', suffix: 'm', name: 'Minor', intervals: ['P1', 'm3', 'P5'], category: 'Triad', aliases: ['min', '-'], description: 'Darker, softer than major. Lowered 3rd.' },
-  { id: 'dim', suffix: 'dim', name: 'Diminished', intervals: ['P1', 'm3', 'd5'], category: 'Triad', aliases: ['°', 'o'], description: 'Tense and unstable: two stacked minor 3rds.' },
-  { id: 'aug', suffix: 'aug', name: 'Augmented', intervals: ['P1', 'M3', 'A5'], category: 'Triad', aliases: ['+'], description: 'Two stacked major 3rds; dreamy and unresolved.' },
-  { id: 'sus2', suffix: 'sus2', name: 'Suspended 2nd', intervals: ['P1', 'M2', 'P5'], category: 'Suspended', aliases: [], description: 'The 3rd is replaced by the 2nd — open and airy.' },
-  { id: 'sus4', suffix: 'sus4', name: 'Suspended 4th', intervals: ['P1', 'P4', 'P5'], category: 'Suspended', aliases: ['sus'], description: 'The 3rd is replaced by the 4th; wants to resolve to major.' },
-  { id: '5', suffix: '5', name: 'Power chord', intervals: ['P1', 'P5'], category: 'Power', aliases: ['power'], description: 'Root and 5th only — neither major nor minor. Rock staple.' },
-  { id: '6', suffix: '6', name: 'Major 6th', intervals: ['P1', 'M3', 'P5', 'M6'], category: 'Sixth', aliases: ['maj6'], description: 'Major triad plus a major 6th; sweet, vintage colour.' },
-  { id: 'm6', suffix: 'm6', name: 'Minor 6th', intervals: ['P1', 'm3', 'P5', 'M6'], category: 'Sixth', aliases: ['min6'], description: 'Minor triad with a major 6th; jazzy, mysterious.' },
-  { id: '7', suffix: '7', name: 'Dominant 7th', intervals: ['P1', 'M3', 'P5', 'm7'], category: 'Seventh', aliases: ['dom7'], description: 'Major triad + minor 7th. Strong pull to resolve (V7 → I). Blues foundation.' },
-  { id: 'maj7', suffix: 'maj7', name: 'Major 7th', intervals: ['P1', 'M3', 'P5', 'M7'], category: 'Seventh', aliases: ['M7', 'Δ7'], description: 'Major triad + major 7th; lush and relaxed.' },
-  { id: 'm7', suffix: 'm7', name: 'Minor 7th', intervals: ['P1', 'm3', 'P5', 'm7'], category: 'Seventh', aliases: ['min7', '-7'], description: 'Minor triad + minor 7th; smooth, the ii chord in jazz.' },
-  { id: 'mMaj7', suffix: 'm(maj7)', name: 'Minor-major 7th', intervals: ['P1', 'm3', 'P5', 'M7'], category: 'Seventh', aliases: ['mM7'], description: 'Minor triad with a major 7th; cinematic tension.' },
-  { id: 'm7b5', suffix: 'm7b5', name: 'Half-diminished 7th', intervals: ['P1', 'm3', 'd5', 'm7'], category: 'Seventh', aliases: ['ø', 'ø7'], description: 'Diminished triad + minor 7th; the ii chord in minor keys.' },
-  { id: 'dim7', suffix: 'dim7', name: 'Diminished 7th', intervals: ['P1', 'm3', 'd5', 'd7'], category: 'Seventh', aliases: ['°7', 'o7'], description: 'Stack of minor 3rds; symmetrical and highly tense.' },
-  { id: '7sus4', suffix: '7sus4', name: 'Dominant 7th sus4', intervals: ['P1', 'P4', 'P5', 'm7'], category: 'Suspended', aliases: [], description: 'Dominant 7th with suspended 4th.' },
-  { id: 'add9', suffix: 'add9', name: 'Added 9th', intervals: ['P1', 'M3', 'P5', 'M9'], category: 'Added', aliases: ['add2'], description: 'Major triad plus the 9th, no 7th; shimmering pop sound.' },
-  { id: 'madd9', suffix: 'm(add9)', name: 'Minor added 9th', intervals: ['P1', 'm3', 'P5', 'M9'], category: 'Added', aliases: ['madd9'], description: 'Minor triad plus the 9th; emotive and open.' },
-  { id: '9', suffix: '9', name: 'Dominant 9th', intervals: ['P1', 'M3', 'P5', 'm7', 'M9'], category: 'Extended', aliases: ['dom9'], description: 'Dominant 7th plus the 9th; funk and blues favourite.' },
-  { id: 'maj9', suffix: 'maj9', name: 'Major 9th', intervals: ['P1', 'M3', 'P5', 'M7', 'M9'], category: 'Extended', aliases: ['M9'], description: 'Major 7th plus the 9th; sophisticated, warm.' },
-  { id: 'm9', suffix: 'm9', name: 'Minor 9th', intervals: ['P1', 'm3', 'P5', 'm7', 'M9'], category: 'Extended', aliases: ['min9'], description: 'Minor 7th plus the 9th; neo-soul staple.' },
+  { id: 'maj', suffix: '', name: tr('Major'), intervals: ['P1', 'M3', 'P5'], category: 'Triad', aliases: ['M', 'maj'], description: tr('Bright, stable sound. Built from a major 3rd and a perfect 5th.') },
+  { id: 'min', suffix: 'm', name: tr('Minor'), intervals: ['P1', 'm3', 'P5'], category: 'Triad', aliases: ['min', '-'], description: tr('Darker, softer than major. Lowered 3rd.') },
+  { id: 'dim', suffix: 'dim', name: tr('Diminished'), intervals: ['P1', 'm3', 'd5'], category: 'Triad', aliases: ['°', 'o'], description: tr('Tense and unstable: two stacked minor 3rds.') },
+  { id: 'aug', suffix: 'aug', name: tr('Augmented'), intervals: ['P1', 'M3', 'A5'], category: 'Triad', aliases: ['+'], description: tr('Two stacked major 3rds; dreamy and unresolved.') },
+  { id: 'sus2', suffix: 'sus2', name: tr('Suspended 2nd'), intervals: ['P1', 'M2', 'P5'], category: 'Suspended', aliases: [], description: tr('The 3rd is replaced by the 2nd — open and airy.') },
+  { id: 'sus4', suffix: 'sus4', name: tr('Suspended 4th'), intervals: ['P1', 'P4', 'P5'], category: 'Suspended', aliases: ['sus'], description: tr('The 3rd is replaced by the 4th; wants to resolve to major.') },
+  { id: '5', suffix: '5', name: tr('Power chord'), intervals: ['P1', 'P5'], category: 'Power', aliases: ['power'], description: tr('Root and 5th only — neither major nor minor. Rock staple.') },
+  { id: '6', suffix: '6', name: tr('Major 6th##chord'), intervals: ['P1', 'M3', 'P5', 'M6'], category: 'Sixth', aliases: ['maj6'], description: tr('Major triad plus a major 6th; sweet, vintage colour.') },
+  { id: 'm6', suffix: 'm6', name: tr('Minor 6th##chord'), intervals: ['P1', 'm3', 'P5', 'M6'], category: 'Sixth', aliases: ['min6'], description: tr('Minor triad with a major 6th; jazzy, mysterious.') },
+  { id: '7', suffix: '7', name: tr('Dominant 7th'), intervals: ['P1', 'M3', 'P5', 'm7'], category: 'Seventh', aliases: ['dom7'], description: tr('Major triad + minor 7th. Strong pull to resolve (V7 → I). Blues foundation.') },
+  { id: 'maj7', suffix: 'maj7', name: tr('Major 7th##chord'), intervals: ['P1', 'M3', 'P5', 'M7'], category: 'Seventh', aliases: ['M7', 'Δ7'], description: tr('Major triad + major 7th; lush and relaxed.') },
+  { id: 'm7', suffix: 'm7', name: tr('Minor 7th##chord'), intervals: ['P1', 'm3', 'P5', 'm7'], category: 'Seventh', aliases: ['min7', '-7'], description: tr('Minor triad + minor 7th; smooth, the ii chord in jazz.') },
+  { id: 'mMaj7', suffix: 'm(maj7)', name: tr('Minor-major 7th'), intervals: ['P1', 'm3', 'P5', 'M7'], category: 'Seventh', aliases: ['mM7'], description: tr('Minor triad with a major 7th; cinematic tension.') },
+  { id: 'm7b5', suffix: 'm7b5', name: tr('Half-diminished 7th'), intervals: ['P1', 'm3', 'd5', 'm7'], category: 'Seventh', aliases: ['ø', 'ø7'], description: tr('Diminished triad + minor 7th; the ii chord in minor keys.') },
+  { id: 'dim7', suffix: 'dim7', name: tr('Diminished 7th##chord'), intervals: ['P1', 'm3', 'd5', 'd7'], category: 'Seventh', aliases: ['°7', 'o7'], description: tr('Stack of minor 3rds; symmetrical and highly tense.') },
+  { id: '7sus4', suffix: '7sus4', name: tr('Dominant 7th sus4'), intervals: ['P1', 'P4', 'P5', 'm7'], category: 'Suspended', aliases: [], description: tr('Dominant 7th with suspended 4th.') },
+  { id: 'add9', suffix: 'add9', name: tr('Added 9th'), intervals: ['P1', 'M3', 'P5', 'M9'], category: 'Added', aliases: ['add2'], description: tr('Major triad plus the 9th, no 7th; shimmering pop sound.') },
+  { id: 'madd9', suffix: 'm(add9)', name: tr('Minor added 9th'), intervals: ['P1', 'm3', 'P5', 'M9'], category: 'Added', aliases: ['madd9'], description: tr('Minor triad plus the 9th; emotive and open.') },
+  { id: '9', suffix: '9', name: tr('Dominant 9th'), intervals: ['P1', 'M3', 'P5', 'm7', 'M9'], category: 'Extended', aliases: ['dom9'], description: tr('Dominant 7th plus the 9th; funk and blues favourite.') },
+  { id: 'maj9', suffix: 'maj9', name: tr('Major 9th##chord'), intervals: ['P1', 'M3', 'P5', 'M7', 'M9'], category: 'Extended', aliases: ['M9'], description: tr('Major 7th plus the 9th; sophisticated, warm.') },
+  { id: 'm9', suffix: 'm9', name: tr('Minor 9th##chord'), intervals: ['P1', 'm3', 'P5', 'm7', 'M9'], category: 'Extended', aliases: ['min9'], description: tr('Minor 7th plus the 9th; neo-soul staple.') },
 ];
 
 export const CHORD_TYPE_BY_ID: Record<string, ChordType> = Object.fromEntries(CHORD_TYPES.map((c) => [c.id, c]));

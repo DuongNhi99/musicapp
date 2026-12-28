@@ -10,6 +10,8 @@ import { Panel } from '@/components/ui/Card';
 import { Segmented, Select, Slider, Toggle } from '@/components/ui/controls';
 import { Kbd } from '@/components/ui/display';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 interface Saved {
   bpm: number;
@@ -141,7 +143,7 @@ export function MetronomePanel({ onRunningChange }: { onRunningChange?: (running
           })}
         </div>
         <div className="flex items-center gap-3 sm:gap-6">
-          <button type="button" aria-label="Decrease tempo" onClick={() => setBpm(s.bpm - 1)} className="grid h-12 w-12 place-items-center rounded-full border border-line bg-elevated hover:bg-elevated-2">
+          <button type="button" aria-label={tr('Decrease tempo')} onClick={() => setBpm(s.bpm - 1)} className="grid h-12 w-12 place-items-center rounded-full border border-line bg-elevated hover:bg-elevated-2">
             <Minus className="h-5 w-5" />
           </button>
           <div className="text-center">
@@ -152,64 +154,64 @@ export function MetronomePanel({ onRunningChange }: { onRunningChange?: (running
               {ts.unit === 8 ? '♪' : '♩'} = BPM · {tempoName(shownBpm)}
             </div>
           </div>
-          <button type="button" aria-label="Increase tempo" onClick={() => setBpm(s.bpm + 1)} className="grid h-12 w-12 place-items-center rounded-full border border-line bg-elevated hover:bg-elevated-2">
+          <button type="button" aria-label={tr('Increase tempo')} onClick={() => setBpm(s.bpm + 1)} className="grid h-12 w-12 place-items-center rounded-full border border-line bg-elevated hover:bg-elevated-2">
             <Plus className="h-5 w-5" />
           </button>
         </div>
         <div className="mt-4 w-full max-w-md">
-          <Slider label="Tempo" hideLabel value={s.bpm} min={30} max={300} onChange={setBpm} format={(v) => `${v} BPM`} />
+          <Slider label={tr('Tempo')} hideLabel value={s.bpm} min={30} max={300} onChange={setBpm} format={(v) => `${v} BPM`} />
         </div>
         <div className="mt-4 flex w-full max-w-md gap-2">
           <Button size="lg" variant={running ? 'danger' : 'primary'} className="flex-1" icon={running ? <Square className="h-5 w-5" /> : <Play className="h-5 w-5" />} onClick={toggle}>
-            {running ? 'Stop' : 'Start'}
+            {running ? tr('Stop') : tr('Start')}
           </Button>
-          <Button size="lg" icon={<Hand className="h-5 w-5" />} onClick={tap} aria-label="Tap tempo">
-            Tap
+          <Button size="lg" icon={<Hand className="h-5 w-5" />} onClick={tap} aria-label={tr('Tap tempo')}>
+            {tr('Tap')}
           </Button>
         </div>
         <p className="mt-3 h-5 text-sm text-muted" aria-live="polite">
-          {beat?.countIn ? `Count-in… ${beat.beat + 1}` : running ? `Bar ${(beat?.bar ?? 0) + 1}` : ''}
+          {beat?.countIn ? tr('Count-in… {beat}', { beat: beat.beat + 1 }) : running ? tr('Bar {bar}', { bar: (beat?.bar ?? 0) + 1 }) : ''}
         </p>
         <p className="mt-1 hidden text-xs text-subtle sm:block">
-          <Kbd>Space</Kbd> start/stop · <Kbd>T</Kbd> tap tempo · <Kbd>↑</Kbd>/<Kbd>↓</Kbd> ±1 BPM
+          {trx('{space} start/stop · {T} tap tempo · {up}/{down} ±1 BPM', { space: <Kbd>Space</Kbd>, T: <Kbd>T</Kbd>, up: <Kbd>↑</Kbd>, down: <Kbd>↓</Kbd> })}
         </p>
       </div>
 
       <div className="space-y-4">
-        <Panel title="Rhythm">
+        <Panel title={tr('Rhythm')}>
           <div className="space-y-3">
             <div>
-              <span className="mb-1 block text-xs font-semibold text-muted">Time signature</span>
-              <Segmented label="Time signature" value={s.ts} onChange={(v) => setS((p) => ({ ...p, ts: v }))} options={TIME_SIGNATURES.map((t) => ({ value: t.id, label: t.id }))} size="sm" fullWidth />
+              <span className="mb-1 block text-xs font-semibold text-muted">{tr('Time signature')}</span>
+              <Segmented label={tr('Time signature')} value={s.ts} onChange={(v) => setS((p) => ({ ...p, ts: v }))} options={TIME_SIGNATURES.map((t) => ({ value: t.id, label: t.id }))} size="sm" fullWidth />
             </div>
             <div>
-              <span className="mb-1 block text-xs font-semibold text-muted">Subdivision</span>
+              <span className="mb-1 block text-xs font-semibold text-muted">{tr('Subdivision')}</span>
               <Segmented
-                label="Subdivision"
+                label={tr('Subdivision')}
                 value={s.sub}
                 onChange={(v) => setS((p) => ({ ...p, sub: v }))}
-                options={SUBDIVISIONS.map((d) => ({ value: d.value, label: d.label, title: d.value === 1 ? 'Beats only' : d.value === 2 ? 'Eighths' : d.value === 3 ? 'Triplets' : 'Sixteenths' }))}
+                options={SUBDIVISIONS.map((d) => ({ value: d.value, label: d.label, title: d.value === 1 ? tr('Beats only') : d.value === 2 ? tr('Eighths') : d.value === 3 ? tr('Triplets') : tr('Sixteenths') }))}
                 size="sm"
                 fullWidth
               />
             </div>
-            <Toggle label="Accent first beat" checked={s.accent} onChange={(v) => setS((p) => ({ ...p, accent: v }))} />
-            <Select label="Count-in" value={String(s.countIn)} onChange={(v) => setS((p) => ({ ...p, countIn: Number(v) }))} options={[{ value: '0', label: 'None' }, { value: '1', label: '1 bar' }, { value: '2', label: '2 bars' }]} />
+            <Toggle label={tr('Accent first beat')} checked={s.accent} onChange={(v) => setS((p) => ({ ...p, accent: v }))} />
+            <Select label={tr('Count-in')} value={String(s.countIn)} onChange={(v) => setS((p) => ({ ...p, countIn: Number(v) }))} options={[{ value: '0', label: tr('None') }, { value: '1', label: tr('1 bar') }, { value: '2', label: tr('2 bars') }]} />
           </div>
         </Panel>
-        <Panel title="Sound">
+        <Panel title={tr('Sound')}>
           <div className="space-y-3">
-            <Select label="Click sound" value={s.sound} onChange={(v) => setS((p) => ({ ...p, sound: v as ClickSound }))} options={CLICK_SOUNDS.map((c) => ({ value: c.id, label: c.name }))} />
-            <Slider label="Volume" value={s.vol} min={0} max={1} step={0.01} onChange={(v) => setS((p) => ({ ...p, vol: v }))} format={(v) => `${Math.round(v * 100)}%`} />
+            <Select label={tr('Click sound')} value={s.sound} onChange={(v) => setS((p) => ({ ...p, sound: v as ClickSound }))} options={CLICK_SOUNDS.map((c) => ({ value: c.id, label: c.name }))} />
+            <Slider label={tr('Volume')} value={s.vol} min={0} max={1} step={0.01} onChange={(v) => setS((p) => ({ ...p, vol: v }))} format={(v) => `${Math.round(v * 100)}%`} />
           </div>
         </Panel>
-        <Panel title="Speed trainer" action={<TrendingUp className="h-4 w-4 text-subtle" />}>
-          <Toggle label="Gradually increase tempo" checked={rampOn} onChange={setRampOn} description={`+${ramp.step} BPM every ${ramp.everyBars} bars up to ${ramp.target}`} />
+        <Panel title={tr('Speed trainer')} action={<TrendingUp className="h-4 w-4 text-subtle" />}>
+          <Toggle label={tr('Gradually increase tempo')} checked={rampOn} onChange={setRampOn} description={tr('+{step} BPM every {everyBars} bars up to {target}', { step: ramp.step, everyBars: ramp.everyBars, target: ramp.target })} />
           {rampOn && (
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <Slider label="Step" value={ramp.step} min={1} max={10} onChange={(v) => setRamp((r) => ({ ...r, step: v }))} />
-              <Slider label="Bars" value={ramp.everyBars} min={1} max={16} onChange={(v) => setRamp((r) => ({ ...r, everyBars: v }))} />
-              <Slider label="Target" value={ramp.target} min={s.bpm} max={300} onChange={(v) => setRamp((r) => ({ ...r, target: v }))} />
+              <Slider label={tr('Step')} value={ramp.step} min={1} max={10} onChange={(v) => setRamp((r) => ({ ...r, step: v }))} />
+              <Slider label={tr('Bars')} value={ramp.everyBars} min={1} max={16} onChange={(v) => setRamp((r) => ({ ...r, everyBars: v }))} />
+              <Slider label={tr('Target')} value={ramp.target} min={s.bpm} max={300} onChange={(v) => setRamp((r) => ({ ...r, target: v }))} />
             </div>
           )}
         </Panel>

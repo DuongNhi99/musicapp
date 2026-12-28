@@ -1,6 +1,7 @@
 import { useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 /* ---------------- Slider ---------------- */
 
@@ -187,13 +188,13 @@ export function Segmented<T extends string | number>({
 export function Stepper({ label, value, onChange, min, max, step = 1, format }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; format?: (v: number) => string }) {
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" aria-label={`Decrease ${label}`} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
+      <button type="button" aria-label={tr('Decrease {label}', { label })} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         −
       </button>
       <span className="min-w-[3.5rem] text-center font-mono text-sm tabular" aria-live="polite">
         {format ? format(value) : value}
       </span>
-      <button type="button" aria-label={`Increase ${label}`} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
+      <button type="button" aria-label={tr('Increase {label}', { label })} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
         +
       </button>
     </div>

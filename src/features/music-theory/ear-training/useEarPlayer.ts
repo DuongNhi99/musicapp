@@ -5,6 +5,7 @@ import type { Instrument } from '@/services/audio/instruments/Instrument';
 import { useAudio } from '@/stores/audioStore';
 import { toast } from '@/components/feedback/toast';
 import type { Playback } from './questions';
+import { tr } from '@/i18n';
 
 /**
  * Renders a question `Playback` through the shared audio engine. Every note and
@@ -33,7 +34,7 @@ export function useEarPlayer(instrument: Instrument | null) {
       if (!instrument) return;
       const ok = await useAudio.getState().ensureStarted();
       if (!ok) {
-        toast.error('Audio is not available', 'Tap anywhere on the page and try again.');
+        toast.error(tr('Audio is not available'), tr('Tap anywhere on the page and try again.'));
         return;
       }
       instrument.releaseAll();

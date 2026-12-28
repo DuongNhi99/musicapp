@@ -19,6 +19,7 @@ import { useLyre } from '@/stores/lyreStore';
 import { LyreSetupControls } from '@/features/instruments/lyre/LyreSetupControls';
 import { cn } from '@/utils/cn';
 import { TunerGauge } from './TunerGauge';
+import { tr } from '@/i18n';
 
 type TunerMode = 'chromatic' | 'guitar' | 'bass' | 'ukulele' | 'lyre' | 'violin';
 
@@ -33,7 +34,7 @@ const MODE_TUNINGS: Record<Exclude<TunerMode, 'chromatic' | 'lyre'>, StringInstr
 };
 
 const CHROMATIC_TARGETS = (() => {
-  const out: { value: string; label: string }[] = [{ value: 'auto', label: 'Auto (nearest note)' }];
+  const out: { value: string; label: string }[] = [{ value: 'auto', label: tr('Auto (nearest note)') }];
   for (let m = 28; m <= 88; m++) out.push({ value: String(m), label: pretty(midiToName(m)) });
   return out;
 })();
@@ -172,17 +173,17 @@ export default function TunerPage() {
   return (
     <div>
       <PageHeader
-        title="Smart Tuner"
-        subtitle="Chromatic pitch detection from your microphone. Instrument modes pick the nearest string automatically."
+        title={tr('Smart Tuner')}
+        subtitle={tr('Chromatic pitch detection from your microphone. Instrument modes pick the nearest string automatically.')}
         icon={<Mic className="h-5 w-5" />}
         actions={
           running ? (
             <Button variant="danger" icon={<MicOff className="h-4 w-4" />} onClick={stop}>
-              Stop
+              {tr('Stop')}
             </Button>
           ) : (
             <Button variant="primary" icon={<Mic className="h-4 w-4" />} onClick={start} disabled={starting}>
-              {starting ? 'Starting…' : 'Start tuner'}
+              {starting ? tr('Starting…') : tr('Start tuner')}
             </Button>
           )
         }
@@ -193,27 +194,27 @@ export default function TunerPage() {
           <PermissionState
             title={
               error.kind === 'denied'
-                ? 'Microphone access blocked'
+                ? tr('Microphone access blocked')
                 : error.kind === 'no-device'
-                  ? 'No microphone found'
+                  ? tr('No microphone found')
                   : error.kind === 'in-use'
-                    ? 'Microphone unavailable'
+                    ? tr('Microphone unavailable')
                     : error.kind === 'insecure'
-                      ? 'Secure connection required'
-                      : 'Microphone could not start'
+                      ? tr('Secure connection required')
+                      : tr('Microphone could not start')
             }
             description={
               error.kind === 'denied' ? (
-                <>Allow microphone access for this site in your browser's address-bar permissions, then try again. Audio is analysed on your device and never recorded or uploaded.</>
+                <>{tr("Allow microphone access for this site in your browser's address-bar permissions, then try again. Audio is analysed on your device and never recorded or uploaded.")}</>
               ) : error.kind === 'no-device' ? (
-                <>Connect a microphone or headset and try again. You can still tune by ear with the reference tones below.</>
+                <>{tr('Connect a microphone or headset and try again. You can still tune by ear with the reference tones below.')}</>
               ) : (
                 error.message
               )
             }
             action={
               <Button variant="primary" onClick={start}>
-                Try again
+                {tr('Try again')}
               </Button>
             }
           />
@@ -223,8 +224,8 @@ export default function TunerPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="card flex flex-col items-center p-4 sm:p-6">
           <div className="mb-2 flex w-full items-center justify-between">
-            <Badge tone={running ? 'green' : 'neutral'}>{running ? 'Listening' : 'Mic off'}</Badge>
-            <Badge>Chromatic · A4 = {referencePitch} Hz</Badge>
+            <Badge tone={running ? 'green' : 'neutral'}>{running ? tr('Listening') : tr('Mic off')}</Badge>
+            <Badge>{tr('Chromatic · A4 = {referencePitch} Hz', { referencePitch })}</Badge>
           </div>
           <TunerGauge cents={centsClamped} status={status} />
           <div className="-mt-6 flex flex-col items-center" aria-live="polite" aria-atomic="true">
@@ -238,16 +239,16 @@ export default function TunerPage() {
                 {reading.freq ? reading.freq.toFixed(1) : '—'}
               </span>
               <span>
-                <span className="text-subtle">cents </span>
+                <span className="text-subtle">{tr('cents')} </span>
                 {cents !== null ? `${cents > 0 ? '+' : ''}${cents.toFixed(0)}` : '—'}
               </span>
               <span>
-                <span className="text-subtle">target </span>
+                <span className="text-subtle">{tr('target')} </span>
                 {targetMidi !== null ? pretty(activeString !== null ? stringName(activeString) : midiToName(targetMidi, preferFlats)) : '—'}
               </span>
             </div>
             <p className={cn('mt-3 h-6 text-sm font-bold', status === 'in' ? 'text-green' : status === 'close' ? 'text-amber' : 'text-red')}>
-              {!running ? '' : status === 'idle' ? <span className="font-medium text-muted">Play a single note…</span> : farOff ? (cents! > 0 ? 'Far too sharp — tune down' : 'Far too flat — tune up') : status === 'in' ? 'In tune' : cents! > 0 ? 'Sharp — tune down' : 'Flat — tune up'}
+              {!running ? '' : status === 'idle' ? <span className="font-medium text-muted">{tr('Play a single note…')}</span> : farOff ? (cents! > 0 ? tr('Far too sharp — tune down') : tr('Far too flat — tune up')) : status === 'in' ? tr('In tune') : cents! > 0 ? tr('Sharp — tune down') : tr('Flat — tune up')}
             </p>
           </div>
           {/* input meter */}
@@ -255,15 +256,15 @@ export default function TunerPage() {
             <div className="h-1.5 overflow-hidden rounded-full bg-elevated-2">
               <div className="h-full bg-blue transition-[width] duration-75" style={{ width: `${Math.min(100, reading.level * 400)}%` }} />
             </div>
-            <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-subtle">Input level</p>
+            <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-subtle">{tr('Input level')}</p>
           </div>
 
           {stringMidis.length > 0 && (
             <div className="mt-5 w-full">
               <div className="mb-2 flex items-center justify-between text-xs text-muted">
-                <span>{targetIdx === 'auto' ? 'Auto-detecting string' : 'Manual string target'}</span>
+                <span>{targetIdx === 'auto' ? tr('Auto-detecting string') : tr('Manual string target')}</span>
                 <button type="button" className={cn('font-semibold', targetIdx === 'auto' ? 'text-amber' : 'hover:text-fg')} onClick={() => setTargetIdx('auto')}>
-                  Auto
+                  {tr('Auto')}
                 </button>
               </div>
               <div className={cn('grid gap-2', lyre && 'grid-cols-5 sm:grid-cols-8')} style={lyre ? undefined : { gridTemplateColumns: `repeat(${stringMidis.length}, minmax(0, 1fr))` }}>
@@ -288,52 +289,52 @@ export default function TunerPage() {
                       {done && <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-green" />}
                       <span className="text-lg font-extrabold">{pretty(stringName(i, false))}{lyre && <span className="ml-px font-mono text-xs font-bold text-muted">{Math.floor(m / 12) - 1}</span>}</span>
                       <span className="font-mono text-[10px] text-muted">{midiToFreq(m, referencePitch).toFixed(1)}</span>
-                      <span className="sr-only">{` Hz — ${lyre ? `string ${i + 1} from the lowest` : `string ${stringMidis.length - i}`} (${stringName(i)})${done ? ', tuned' : ''}. Target it and hear the reference.`}</span>
+                      <span className="sr-only">{tr(' Hz — {value} ({string}){value2}. Target it and hear the reference.', { value: lyre ? tr('string {i} from the lowest', { i: i + 1 }) : tr('string {count}', { count: stringMidis.length - i }), string: stringName(i), value2: done ? tr(', tuned') : '' })}</span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs text-subtle">Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.{lyre && ' Lyre strings are only a step or less apart, so lock the target when a string is far out — Auto would pick its neighbour.'}{mode === 'violin' && ' Tune the A first. Use the pegs when a string is far out and the fine tuners for the rest.'}</p>
+              <p className="mt-2 text-xs text-subtle">{tr('Tap a string to lock the target and hear its reference tone. A tick appears after holding it in tune for a second.')}{lyre && tr(' Lyre strings are only a step or less apart, so lock the target when a string is far out — Auto would pick its neighbour.')}{mode === 'violin' && tr(' Tune the A first. Use the pegs when a string is far out and the fine tuners for the rest.')}</p>
             </div>
           )}
         </div>
 
         <div className="space-y-4">
-          <Panel title="Mode">
+          <Panel title={tr('Mode')}>
             <Segmented
-              label="Tuner mode"
+              label={tr('Tuner mode')}
               value={mode}
               onChange={setMode}
               fullWidth
               size="sm"
               options={[
-                { value: 'chromatic', label: 'Chromatic' },
-                { value: 'guitar', label: 'Guitar' },
-                { value: 'bass', label: 'Bass' },
-                { value: 'ukulele', label: 'Ukulele' },
-                { value: 'lyre', label: 'Lyre' },
-                { value: 'violin', label: 'Violin' },
+                { value: 'chromatic', label: tr('Chromatic') },
+                { value: 'guitar', label: tr('Guitar') },
+                { value: 'bass', label: tr('Bass') },
+                { value: 'ukulele', label: tr('Ukulele') },
+                { value: 'lyre', label: tr('Lyre') },
+                { value: 'violin', label: tr('Violin') },
               ]}
               columns={3}
             />
             <div className="mt-3">
               {mode === 'chromatic' ? (
-                <Select label="Target note" value={chromaticTarget} onChange={setChromaticTarget} options={CHROMATIC_TARGETS} />
+                <Select label={tr('Target note')} value={chromaticTarget} onChange={setChromaticTarget} options={CHROMATIC_TARGETS} />
               ) : mode === 'lyre' ? (
                 <LyreSetupControls />
               ) : (
-                <Select label="Tuning preset" value={tuningId} onChange={setTuningId} options={tuningOptions.map((t) => ({ value: t.id, label: t.name }))} />
+                <Select label={tr('Tuning preset')} value={tuningId} onChange={setTuningId} options={tuningOptions.map((t) => ({ value: t.id, label: t.name }))} />
               )}
             </div>
             {mode === 'chromatic' && chromaticTarget !== 'auto' && (
               <Button className="mt-2 w-full" icon={<Volume2 className="h-4 w-4" />} onClick={() => playReference(Number(chromaticTarget))}>
-                Play reference {pretty(midiToName(Number(chromaticTarget), preferFlats))}
+                {tr('Play reference {note}', { note: pretty(midiToName(Number(chromaticTarget), preferFlats)) })}
               </Button>
             )}
           </Panel>
-          <Panel title="Calibration">
+          <Panel title={tr('Calibration')}>
             <div className="space-y-3">
-              <Slider label="Reference A4" value={referencePitch} min={415} max={466} onChange={(v) => setSetting('referencePitch', v)} format={(v) => `${v} Hz`} />
+              <Slider label={tr('Reference A4')} value={referencePitch} min={415} max={466} onChange={(v) => setSetting('referencePitch', v)} format={(v) => `${v} Hz`} />
               <div className="flex flex-wrap gap-1.5">
                 {[432, 440, 442, 415].map((hz) => (
                   <Button key={hz} size="sm" variant={referencePitch === hz ? 'primary' : 'secondary'} onClick={() => setSetting('referencePitch', hz)}>
@@ -341,14 +342,14 @@ export default function TunerPage() {
                   </Button>
                 ))}
               </div>
-              <Slider label="Sensitivity" value={sensitivity} min={0} max={1} step={0.05} onChange={setSensitivity} format={(v) => `${Math.round(v * 100)}%`} />
-              <p className="text-xs text-muted">Lower sensitivity in noisy rooms; raise it for quiet instruments.</p>
+              <Slider label={tr('Sensitivity')} value={sensitivity} min={0} max={1} step={0.05} onChange={setSensitivity} format={(v) => `${Math.round(v * 100)}%`} />
+              <p className="text-xs text-muted">{tr('Lower sensitivity in noisy rooms; raise it for quiet instruments.')}</p>
             </div>
           </Panel>
           <div className="flex gap-2 rounded-xl border border-line bg-surface p-3 text-xs text-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue" />
             <p>
-              This is a chromatic tuner: it detects the nearest semitone to a single sustained note. Pluck one string at a time and let it ring, or bow it steadily. Audio is processed locally and never recorded. Requires microphone permission. In-tune threshold ±{IN_TUNE} cents.
+              {tr('This is a chromatic tuner: it detects the nearest semitone to a single sustained note. Pluck one string at a time and let it ring, or bow it steadily. Audio is processed locally and never recorded. Requires microphone permission. In-tune threshold ±{IN_TUNE} cents.', { IN_TUNE })}
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { descendants, parseXml } from './xml';
+import { tr } from '@/i18n';
 
 /**
  * Reads compressed MusicXML (.mxl): a ZIP archive whose META-INF/container.xml
@@ -12,7 +13,7 @@ export class MxlError extends Error {}
 const EOCD_SIG = 0x06054b50;
 const CENTRAL_SIG = 0x02014b50;
 const LOCAL_SIG = 0x04034b50;
-const DAMAGED = 'This .mxl file is damaged or incomplete. Try exporting it again.';
+const DAMAGED = tr('This .mxl file is damaged or incomplete. Try exporting it again.');
 
 interface ZipEntry {
   name: string;
@@ -32,7 +33,7 @@ export async function extractMxl(buf: ArrayBuffer, maxBytes: number): Promise<st
     let score = container && byName.get(rootFile(decodeText(await readEntry(buf, container, maxBytes))) ?? '');
     // Some exporters omit or botch the container: use the first score-like file.
     score ??= entries.find((e) => /\.(musicxml|xml)$/i.test(e.name) && !/^(META-INF|__MACOSX)\//i.test(e.name));
-    if (!score) throw new MxlError('No MusicXML score was found inside this .mxl file.');
+    if (!score) throw new MxlError(tr('No MusicXML score was found inside this .mxl file.'));
     return decodeText(await readEntry(buf, score, maxBytes));
   } catch (e) {
     // DataView reads past the end of a truncated file
@@ -83,7 +84,7 @@ function readDirectory(buf: ArrayBuffer): ZipEntry[] {
 }
 
 async function readEntry(buf: ArrayBuffer, entry: ZipEntry, maxBytes: number): Promise<Uint8Array> {
-  if (entry.flags & 1) throw new MxlError('This .mxl file is password-protected and can’t be opened.');
+  if (entry.flags & 1) throw new MxlError(tr('This .mxl file is password-protected and can’t be opened.'));
   const view = new DataView(buf);
   const o = entry.localOffset;
   if (view.getUint32(o, true) !== LOCAL_SIG) throw new MxlError(DAMAGED);
@@ -93,13 +94,13 @@ async function readEntry(buf: ArrayBuffer, entry: ZipEntry, maxBytes: number): P
   let out: Uint8Array;
   if (entry.method === 0) out = data;
   else if (entry.method === 8) out = await inflate(data, maxBytes);
-  else throw new MxlError('This .mxl file uses an unsupported compression method.');
+  else throw new MxlError(tr('This .mxl file uses an unsupported compression method.'));
   if (out.length > maxBytes) throw tooLarge(maxBytes);
   if (out.length !== entry.size) throw new MxlError(DAMAGED);
   return out;
 }
 
-const tooLarge = (maxBytes: number) => new MxlError(`The score inside this file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB — too big for the in-browser player.`);
+const tooLarge = (maxBytes: number) => new MxlError(tr('The score inside this file is larger than {maxBytes} MB — too big for the in-browser player.', { maxBytes: Math.round(maxBytes / 1024 / 1024) }));
 
 /** Inflate raw deflate data, stopping as soon as the output exceeds the limit. */
 async function inflate(data: Uint8Array<ArrayBuffer>, maxBytes: number): Promise<Uint8Array> {
@@ -107,7 +108,7 @@ async function inflate(data: Uint8Array<ArrayBuffer>, maxBytes: number): Promise
   try {
     stream = new DecompressionStream('deflate-raw');
   } catch {
-    throw new MxlError('This browser can’t open compressed .mxl files. Update it, or export uncompressed MusicXML (.musicxml) instead.');
+    throw new MxlError(tr('This browser can’t open compressed .mxl files. Update it, or export uncompressed MusicXML (.musicxml) instead.'));
   }
   const reader = new Blob([data]).stream().pipeThrough(stream).getReader();
   const chunks: Uint8Array[] = [];

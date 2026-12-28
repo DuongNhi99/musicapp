@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, Inbox, Loader2, MicOff, WifiOff } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export function EmptyState({ icon, title, description, action, className }: { icon?: ReactNode; title: string; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
@@ -13,7 +14,7 @@ export function EmptyState({ icon, title, description, action, className }: { ic
   );
 }
 
-export function ErrorState({ title = 'Something went wrong', description, action, className }: { title?: string; description?: ReactNode; action?: ReactNode; className?: string }) {
+export function ErrorState({ title = tr('Something went wrong'), description, action, className }: { title?: string; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div role="alert" className={cn('flex flex-col items-center rounded-xl border border-red/30 bg-red-soft px-6 py-8 text-center', className)}>
       <AlertTriangle className="mb-2 h-7 w-7 text-red" />
@@ -48,7 +49,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded-lg bg-elevated', className)} aria-hidden />;
 }
 
-export function LoadingBlock({ label = 'Loading…', className }: { label?: string; className?: string }) {
+export function LoadingBlock({ label = tr('Loading…'), className }: { label?: string; className?: string }) {
   return (
     <div role="status" className={cn('flex items-center justify-center gap-2 py-10 text-sm text-muted', className)}>
       <Loader2 className="h-4 w-4 animate-spin" />
@@ -59,7 +60,7 @@ export function LoadingBlock({ label = 'Loading…', className }: { label?: stri
 
 export function PageSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading page">
+    <div className="space-y-4" aria-busy="true" aria-label={tr('Loading page')}>
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-4 w-72" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

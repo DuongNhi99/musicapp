@@ -34,6 +34,8 @@ import { useLyre } from '@/stores/lyreStore';
 import { countPlayable, fitToLyre, lyreStrings } from '@/utils/music/lyre';
 import { fitToViolin, onViolin, VIOLIN_HIGH, VIOLIN_LOW } from '@/utils/music/violin';
 import { ScorePicker } from './components/ScorePicker';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /** sound that goes with the on-screen instrument; the piano view uses whatever suits the score */
 const SURFACE_PRESET: Partial<Record<SheetPrefs['surface'], InstrumentPresetId>> = { lyre: 'lyre', violin: 'violin' };
@@ -72,7 +74,7 @@ function initialSettings(p: SheetPrefs): PlayerSettings {
 function errorMessage(e: unknown): string {
   if (e instanceof ImportError || e instanceof MusicXmlError) return e.message;
   if (e instanceof Error) return e.message;
-  return 'Something went wrong while opening the score.';
+  return tr('Something went wrong while opening the score.');
 }
 
 /** Keyboard range covering the score (C to C, at least three octaves). */
@@ -152,7 +154,7 @@ export default function SheetPlayerPage() {
     } catch (e) {
       if (seq !== loadSeq.current) return;
       const msg = errorMessage(e);
-      toast.error('Could not open score', msg);
+      toast.error(tr('Could not open score'), msg);
       setError((prev) => (loaded ? prev : msg));
     } finally {
       if (seq === loadSeq.current) setBusy(false);
@@ -250,21 +252,21 @@ export default function SheetPlayerPage() {
     patchLyre({ tunedTo: fit.key });
     setSettings((s) => ({ ...s, transpose: fit.transpose }));
     const left = fit.total - fit.playable;
-    const how = `Tuned to ${pretty(fit.key)} major${fit.transpose ? `, transposed ${fit.transpose > 0 ? '+' : ''}${fit.transpose}` : ''}`;
-    toast.info(left ? `${fit.playable} of ${fit.total} notes fit` : 'Every note fits your lyre', `${how}.`);
+    const how = `${tr('Tuned to {key} major', { key: pretty(fit.key) })}${fit.transpose ? tr(', transposed {semitones}', { semitones: `${fit.transpose > 0 ? '+' : ''}${fit.transpose}` }) : ''}`;
+    toast.info(left ? tr('{playable} of {total} notes fit', { playable: fit.playable, total: fit.total }) : tr('Every note fits your lyre'), `${how}.`);
   }, [lyreFit, patchLyre]);
 
   const surfaceSwitch = useMemo(
     () => (
       <Segmented
-        label="Instrument below the score"
+        label={tr('Instrument below the score')}
         size="sm"
         value={prefs.surface}
         onChange={setSurface}
         options={[
-          { value: 'piano', label: 'Piano' },
-          { value: 'lyre', label: 'Lyre' },
-          { value: 'violin', label: 'Violin' },
+          { value: 'piano', label: tr('Piano') },
+          { value: 'lyre', label: tr('Lyre') },
+          { value: 'violin', label: tr('Violin') },
         ]}
       />
     ),
@@ -306,9 +308,9 @@ export default function SheetPlayerPage() {
     const st = status.stats;
     const ch = status.challenge;
     if (settings.challenge && ch.expected > 0) {
-      toast.success(`Challenge: ${Math.round(ch.accuracy * 100)}%`, `${ch.hits}/${ch.expected} notes on time · ${ch.misses} missed · ${ch.wrong} wrong/off-time · avg ${Math.round(ch.meanAbsOffsetMs)} ms off`);
-    } else if (settings.waitForNotes && st.prompts > 0) toast.success('Finished!', `${st.cleanHits}/${st.prompts} played right first time · ${st.wrongNotes} wrong notes`);
-    else toast.info('Finished', 'Playback reached the end of the score.');
+      toast.success(tr('Challenge: {accuracy}%', { accuracy: Math.round(ch.accuracy * 100) }), tr('{hits}/{expected} notes on time · {misses} missed · {wrong} wrong/off-time · avg {meanAbsOffsetMs} ms off', { hits: ch.hits, expected: ch.expected, misses: ch.misses, wrong: ch.wrong, meanAbsOffsetMs: Math.round(ch.meanAbsOffsetMs) }));
+    } else if (settings.waitForNotes && st.prompts > 0) toast.success(tr('Finished!'), tr('{cleanHits}/{prompts} played right first time · {wrongNotes} wrong notes', { cleanHits: st.cleanHits, prompts: st.prompts, wrongNotes: st.wrongNotes }));
+    else toast.info(tr('Finished'), tr('Playback reached the end of the score.'));
   }, [status.endedAt, status.stats, status.challenge, settings.waitForNotes, settings.challenge]);
 
   /* ---------------- actions ---------------- */
@@ -332,7 +334,7 @@ export default function SheetPlayerPage() {
     }
     const ok = await useAudio.getState().ensureStarted();
     if (!ok) {
-      toast.error('Audio is blocked', 'Tap anywhere on the page and try again.');
+      toast.error(tr('Audio is blocked'), tr('Tap anywhere on the page and try again.'));
       return;
     }
     void engine.play();
@@ -448,24 +450,24 @@ export default function SheetPlayerPage() {
   return (
     <div>
       <PageHeader
-        title="Sheet Player"
+        title={tr('Sheet Player')}
         icon={<FileMusic className="h-5 w-5" />}
-        subtitle="Read along, slow down, loop and play your part — with real audio-clock timing."
+        subtitle={tr('Read along, slow down, loop and play your part — with real audio-clock timing.')}
         actions={
           <Button icon={<ListMusic className="h-4 w-4" />} onClick={() => setPickerOpen(true)}>
-            Scores & import
+            {tr('Scores & import')}
           </Button>
         }
       />
 
-      {!loaded && busy && <LoadingBlock label="Opening score…" />}
+      {!loaded && busy && <LoadingBlock label={tr('Opening score…')} />}
       {!loaded && !busy && error && (
         <ErrorState
-          title="Couldn't open a score"
+          title={tr("Couldn't open a score")}
           description={error}
           action={
             <Button variant="primary" onClick={() => setPickerOpen(true)}>
-              Choose a score
+              {tr('Choose a score')}
             </Button>
           }
         />
@@ -481,9 +483,9 @@ export default function SheetPlayerPage() {
                   <h2 className="truncate text-base font-bold text-fg sm:text-lg">{score.title}</h2>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                     {score.composer && <span className="truncate">{score.composer}</span>}
-                    {origin?.kind === 'sample' ? <SampleTag /> : origin?.kind === 'generated' ? <Badge tone="blue">Generated sight-reading</Badge> : <Badge tone="amber">Imported</Badge>}
+                    {origin?.kind === 'sample' ? <SampleTag /> : origin?.kind === 'generated' ? <Badge tone="blue">{tr('Generated sight-reading')}</Badge> : <Badge tone="amber">{tr('Imported')}</Badge>}
                     {origin?.kind === 'sample' && <Badge>{origin.sample.license}</Badge>}
-                    <Badge>{score.source === 'midi' ? 'MIDI' : 'MusicXML'}</Badge>
+                    <Badge>{score.source === 'midi' ? 'MIDI' : tr('MusicXML')}</Badge>
                     {score.measures[0] && (
                       <Badge>
                         <span className="font-mono">
@@ -493,21 +495,21 @@ export default function SheetPlayerPage() {
                     )}
                     {currentChord && (
                       <Badge tone="blue">
-                        Chord <span className="font-mono">{currentChord}</span>
+                        {trx('Chord {currentChord}', { currentChord: <span className="font-mono">{currentChord}</span> })}
                       </Badge>
                     )}
-                    {busy && <Badge tone="amber">Loading…</Badge>}
+                    {busy && <Badge tone="amber">{tr('Loading…')}</Badge>}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <IconButton label="Zoom out" size="sm" onClick={() => setZoom(zoom - 0.1)} disabled={zoom <= 0.5}>
+                  <IconButton label={tr('Zoom out')} size="sm" onClick={() => setZoom(zoom - 0.1)} disabled={zoom <= 0.5}>
                     <ZoomOut className="h-4 w-4" />
                   </IconButton>
                   <span className="w-10 text-center font-mono text-xs tabular text-muted">{Math.round(zoom * 100)}%</span>
-                  <IconButton label="Zoom in" size="sm" onClick={() => setZoom(zoom + 0.1)} disabled={zoom >= 1.5}>
+                  <IconButton label={tr('Zoom in')} size="sm" onClick={() => setZoom(zoom + 0.1)} disabled={zoom >= 1.5}>
                     <ZoomIn className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label={`${prefs.showKeyboard ? 'Hide' : 'Show'} ${prefs.surface === 'piano' ? 'keyboard' : prefs.surface}`} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
+                  <IconButton label={`${prefs.showKeyboard ? tr('Hide') : tr('Show')} ${prefs.surface === 'piano' ? tr('keyboard') : prefs.surface}`} size="sm" active={prefs.showKeyboard} onClick={() => setPrefs((p) => ({ ...p, showKeyboard: !p.showKeyboard }))}>
                     <Keyboard className="h-4 w-4" />
                   </IconButton>
                 </div>
@@ -535,8 +537,8 @@ export default function SheetPlayerPage() {
               ) : (
                 <div className="flex flex-col gap-1.5">
                   <p className="text-xs text-muted">
-                    <span className="font-semibold text-fg">Piano roll</span> —{' '}
-                    {renderError ? `the notation couldn't be drawn (${renderError}). Playback is unaffected.` : 'MIDI files contain no notation (no clefs, spelling or rhythm engraving), so notes are shown as bars over time.'}
+                    <span className="font-semibold text-fg">{tr('Piano roll')}</span> —{' '}
+                    {renderError ? tr("the notation couldn't be drawn ({renderError}). Playback is unaffected.", { renderError }) : tr('MIDI files contain no notation (no clefs, spelling or rhythm engraving), so notes are shown as bars over time.')}
                   </p>
                   <PianoRollView engine={engine} loop={settings.loopOn ? settings.loop : null} onMeasureClick={seekMeasure} zoom={zoom / 0.85} />
                 </div>
@@ -634,7 +636,7 @@ export default function SheetPlayerPage() {
         </>
       )}
 
-      <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title="Scores & import" size="lg">
+      <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title={tr('Scores & import')} size="lg">
         <ScorePicker
           currentId={loaded?.id}
           recent={recent}

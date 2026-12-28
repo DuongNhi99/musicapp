@@ -42,6 +42,7 @@ Asset scripts (outputs are committed, re-run only to regenerate):
 | Backing tracks | `/backing-tracks`, `/jam-studio` | 11 original loopable tracks (major & minor blues, lo-fi, rock, pop, jazz, funk, bossa, 3/4 folk, country, reggae) with exact BPM/key/chord metadata; 4 have real isolated stems (mixer with volume/mute/solo). Real waveform, seek, A/B loop, fades, speed 50–150 % & transpose (labelled granular mode), metronome + count-in on the track's beat grid, practice modes incl. tempo ramp and play-along chord display, favourites, history, playlists, queue, persistent mini player, explicit save-offline |
 | Theory | `/theory/*` | Chord library, scale library, circle of fifths, progression generator (MIDI export), ear training |
 | Academy | `/learn/*` | Eight sample courses — Beginner & Intermediate Guitar (barre chords, 7th chords, pentatonic box, blues soloing), Beginner & Intermediate Piano (inversions/voice leading, left-hand patterns, ii–V–I, scale fingering), Music Theory Basics, Ukulele Starter, Bass Basics, Drum Basics — with verified interactive exercises (follow notes, listen & repeat, play the chord, timed rhythm taps), drum grooves on the kit, quizzes and stored results |
+| Languages | Settings, first-run setup | English and Vietnamese for the whole app, including lessons. Follows the browser language until you choose one; changing it reloads the page |
 | Progress / Settings | `/profile`, `/settings` | 7-day practice chart, daily quests, XP/levels/badges, practice calendar, export/import/reset data, theme, goal, calibration, storage persistence, install |
 
 ## Architecture
@@ -60,6 +61,7 @@ src/
     backing-tracks/  player service (Web Audio), offline cache
     storage/      Dexie database (typed, versioned) + export/import
     practice/     practice-time tracker, derived progress/XP/badges
+  i18n/           tr() helpers and the Vietnamese dictionary (English text is the key)
   stores/         global Zustand stores (settings, audio)
   utils/music/    pure, unit-tested theory: spelling, intervals, chords, scales, keys, tunings, fret voicing generator
   data/           courses, backing-track metadata

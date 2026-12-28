@@ -20,6 +20,8 @@ import { DEFAULT_ROOTS, pitchClass, pretty } from '@/utils/music/notes';
 import { generateVoicings } from '@/utils/music/fretVoicings';
 import { TUNING_BY_ID, tuningMidi } from '@/utils/music/tunings';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
+import { searchKey } from '@/utils/format';
 
 type InstrumentView = 'guitar' | 'piano' | 'ukulele';
 const CATEGORIES: (ChordCategory | 'All' | 'Slash' | 'Favorites')[] = ['All', 'Triad', 'Seventh', 'Sixth', 'Suspended', 'Added', 'Extended', 'Power', 'Slash', 'Favorites'];
@@ -49,9 +51,9 @@ export default function ChordLibraryPage() {
     else if (category === 'Slash') list = COMMON_SLASH_CHORDS.map((s) => buildChord(s.root, s.type, s.bass));
     else list = CHORD_TYPES.filter((t) => category === 'All' || t.category === category).map((t) => buildChord(root, t.id));
     if (q) {
-      const ql = q.toLowerCase();
+      const ql = searchKey(q);
       list = (category === 'All' ? DEFAULT_ROOTS.flatMap((r) => CHORD_TYPES.map((t) => buildChord(r, t.id))) : list).filter(
-        (c) => c.type.name.toLowerCase().includes(ql) || c.symbol.toLowerCase() === ql || c.type.aliases.some((a) => a.toLowerCase() === ql),
+        (c) => searchKey(c.type.name).includes(ql) || c.type.suffix.toLowerCase().includes(ql) || c.symbol.toLowerCase() === ql || c.type.aliases.some((a) => a.toLowerCase() === ql),
       );
       if (category === 'All') list = list.filter((c) => c.root === root || ql.length > 3).slice(0, 40);
     }
@@ -106,25 +108,25 @@ export default function ChordLibraryPage() {
   const addToPractice = async () => {
     const exists = await db.practiceItems.where('ref').equals(current.symbol).first();
     if (exists) {
-      toast.info('Already in your practice list');
+      toast.info(tr('Already in your practice list'));
       return;
     }
-    await db.practiceItems.add({ type: 'chord', ref: current.symbol, label: `Chord ${current.symbol}`, done: false, createdAt: Date.now() });
-    toast.success('Added to practice list', `${pretty(current.symbol)} — see it on your dashboard.`);
+    await db.practiceItems.add({ type: 'chord', ref: current.symbol, label: tr('Chord {symbol}', { symbol: current.symbol }), done: false, createdAt: Date.now() });
+    toast.success(tr('Added to practice list'), tr('{symbol} — see it on your dashboard.', { symbol: pretty(current.symbol) }));
   };
 
   return (
     <div>
-      <PageHeader title="Chord Library" subtitle="Search any chord: notes, formula, sound and fingerings for guitar, piano and ukulele." />
+      <PageHeader title={tr('Chord Library')} subtitle={tr('Search any chord: notes, formula, sound and fingerings for guitar, piano and ukulele.')} />
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_auto]">
-        <TextInput label="Search chords" hideLabel value={query} onChange={setQuery} placeholder='Try "F#m7", "C/E", "sus", "diminished"…' icon={<Search className="h-4 w-4" />} />
-        <Select label="Root" hideLabel value={root} onChange={setRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: `Root ${pretty(r)}` }))} className="sm:w-36" />
-        <Segmented label="Instrument" value={view} onChange={setView} options={[{ value: 'guitar', label: 'Guitar' }, { value: 'piano', label: 'Piano' }, { value: 'ukulele', label: 'Ukulele' }]} />
+        <TextInput label={tr('Search chords')} hideLabel value={query} onChange={setQuery} placeholder={tr('Try "F#m7", "C/E", "sus", "diminished"…')} icon={<Search className="h-4 w-4" />} />
+        <Select label={tr('Root')} hideLabel value={root} onChange={setRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: tr('Root {r}', { r: pretty(r) }) }))} className="sm:w-36" />
+        <Segmented label={tr('Instrument')} value={view} onChange={setView} options={[{ value: 'guitar', label: tr('Guitar') }, { value: 'piano', label: tr('Piano') }, { value: 'ukulele', label: tr('Ukulele') }]} />
       </div>
       <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">
         {CATEGORIES.map((c) => (
           <button key={c} type="button" onClick={() => setCategory(c)} className={cn('h-8 shrink-0 rounded-lg border px-3 text-xs font-bold', category === c ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} aria-pressed={category === c}>
-            {c === 'Favorites' ? `♥ Favorites (${favorites?.length ?? 0})` : c}
+            {c === 'Favorites' ? tr('♥ Favorites ({count})', { count: favorites?.length ?? 0 }) : tr(c)}
           </button>
         ))}
       </div>
@@ -132,9 +134,9 @@ export default function ChordLibraryPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="card max-h-[60vh] overflow-y-auto p-2 lg:max-h-[calc(100dvh-16rem)]">
           {chords.length === 0 ? (
-            <EmptyState title={category === 'Favorites' ? 'No favorites yet' : 'No chords match'} description={category === 'Favorites' ? 'Tap the heart on any chord to save it here.' : 'Try a chord symbol like Am7 or Gsus4.'} className="border-0" />
+            <EmptyState title={category === 'Favorites' ? tr('No favorites yet') : tr('No chords match')} description={category === 'Favorites' ? tr('Tap the heart on any chord to save it here.') : tr('Try a chord symbol like Am7 or Gsus4.')} className="border-0" />
           ) : (
-            <ul aria-label="Chords">
+            <ul aria-label={tr('Chords')}>
               {chords.map((c) => (
                 <li key={c.symbol}>
                   <button
@@ -146,7 +148,7 @@ export default function ChordLibraryPage() {
                     <span className={cn('font-mono text-sm font-bold', current.symbol === c.symbol && 'text-amber')}>{pretty(c.symbol)}</span>
                     <span className="truncate text-xs text-muted">
                       {c.type.name}
-                      {c.bass && ` / ${pretty(c.bass)} bass`}
+                      {c.bass && tr(' / {bass} bass', { bass: pretty(c.bass) })}
                     </span>
                     {favSet.has(c.symbol) && <Heart className="h-3.5 w-3.5 shrink-0 fill-red text-red" />}
                   </button>
@@ -162,25 +164,25 @@ export default function ChordLibraryPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-mono text-3xl font-bold text-amber">{pretty(current.symbol)}</h2>
-                  <Badge>{current.type.category}</Badge>
+                  <Badge>{tr(current.type.category)}</Badge>
                 </div>
                 <p className="text-sm text-muted">
                   {pretty(current.root)} {current.type.name}
-                  {current.bass && ` with ${pretty(current.bass)} in the bass`}
+                  {current.bass && tr(' with {bass} in the bass', { bass: pretty(current.bass) })}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="primary" icon={<Play className="h-4 w-4" />} onClick={playBlock}>
-                  Play
+                  {tr('Play')}
                 </Button>
                 <Button icon={<AudioWaveform className="h-4 w-4" />} onClick={playArp}>
-                  Arpeggio
+                  {tr('Arpeggio')}
                 </Button>
                 <Button variant={favSet.has(current.symbol) ? 'danger' : 'secondary'} icon={<Heart className={cn('h-4 w-4', favSet.has(current.symbol) && 'fill-current')} />} onClick={toggleFavorite} aria-pressed={favSet.has(current.symbol)}>
-                  {favSet.has(current.symbol) ? 'Saved' : 'Save'}
+                  {favSet.has(current.symbol) ? tr('Saved') : tr('Save')}
                 </Button>
                 <Button variant="ghost" icon={<ListPlus className="h-4 w-4" />} onClick={addToPractice}>
-                  Practice
+                  {tr('Practice')}
                 </Button>
               </div>
             </div>
@@ -189,10 +191,10 @@ export default function ChordLibraryPage() {
               <table className="w-full min-w-[360px] text-sm">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wider text-subtle">
-                    <th className="pb-1 font-bold">Note</th>
-                    <th className="pb-1 font-bold">Degree</th>
-                    <th className="pb-1 font-bold">Interval from root</th>
-                    <th className="pb-1 font-bold">Semitones</th>
+                    <th className="pb-1 font-bold">{tr('Note')}</th>
+                    <th className="pb-1 font-bold">{tr('Degree')}</th>
+                    <th className="pb-1 font-bold">{tr('Interval from root')}</th>
+                    <th className="pb-1 font-bold">{tr('Semitones')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -210,8 +212,8 @@ export default function ChordLibraryPage() {
                   {current.bass && (
                     <tr className="border-t border-line">
                       <td className="py-1.5 font-mono font-bold">{pretty(current.bass)}</td>
-                      <td className="py-1.5 font-mono">bass</td>
-                      <td className="py-1.5 text-muted">Slash bass note</td>
+                      <td className="py-1.5 font-mono">{tr('bass')}</td>
+                      <td className="py-1.5 text-muted">{tr('Slash bass note')}</td>
                       <td className="py-1.5 font-mono text-muted">—</td>
                     </tr>
                   )}
@@ -220,7 +222,7 @@ export default function ChordLibraryPage() {
             </div>
           </div>
 
-          <Panel title={view === 'piano' ? 'Piano voicing' : `${view === 'guitar' ? 'Guitar' : 'Ukulele'} shapes`}>
+          <Panel title={view === 'piano' ? tr('Piano voicing') : tr('{instrument} shapes', { instrument: view === 'guitar' ? tr('Guitar') : tr('Ukulele') })}>
             {view === 'piano' ? (
               <>
                 <PianoKeyboard
@@ -237,24 +239,24 @@ export default function ChordLibraryPage() {
                     piano?.noteOn(m, v);
                   }}
                   onNoteOff={(m) => piano?.noteOff(m)}
-                  ariaLabel={`Piano showing ${current.symbol}`}
+                  ariaLabel={tr('Piano showing {symbol}', { symbol: current.symbol })}
                 />
-                <p className="mt-2 text-xs text-muted">Root position{current.bass ? ' with the slash bass in the left hand' : ''}. Amber = root, blue = chord tones. Keys are playable.</p>
+                <p className="mt-2 text-xs text-muted">{tr('Root position{value}. Amber = root, blue = chord tones. Keys are playable.', { value: current.bass ? tr(' with the slash bass in the left hand') : '' })}</p>
               </>
             ) : voicings.length === 0 ? (
-              <p className="text-sm text-muted">No comfortable shape found within four frets for this chord. Try the piano view.</p>
+              <p className="text-sm text-muted">{tr('No comfortable shape found within four frets for this chord. Try the piano view.')}</p>
             ) : (
               <div className="flex flex-wrap gap-3">
                 {voicings.map((v, i) => (
                   <div key={v.frets.join(',')} className="rounded-xl border border-line bg-elevated p-2">
-                    <ChordDiagram voicing={v} stringNames={(view === 'ukulele' ? UKE : GUITAR).notes.map((n) => n.replace(/\d/, ''))} title={i === 0 ? current.symbol : `Alt ${i}`} />
+                    <ChordDiagram voicing={v} stringNames={(view === 'ukulele' ? UKE : GUITAR).notes.map((n) => n.replace(/\d/, ''))} title={i === 0 ? current.symbol : tr('Alt {i}', { i })} />
                   </div>
                 ))}
               </div>
             )}
           </Panel>
           <p className="flex items-center gap-1.5 text-xs text-subtle">
-            <Check className="h-3.5 w-3.5" /> Fingerings are computed for standard tuning and limited to a 4-fret span; numbers show suggested fingers.
+            <Check className="h-3.5 w-3.5" /> {tr('Fingerings are computed for standard tuning and limited to a 4-fret span; numbers show suggested fingers.')}
           </p>
         </div>
       </div>

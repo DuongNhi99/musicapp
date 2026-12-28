@@ -6,16 +6,17 @@ import { Violin } from '@/components/icons/Violin';
 import { cn } from '@/utils/cn';
 import type { LoadState } from '@/services/audio/instruments/Instrument';
 import { useAudio } from '@/stores/audioStore';
+import { tr } from '@/i18n';
 
 const INSTRUMENTS = [
-  { to: '/studio/guitar', label: 'Guitar', icon: Guitar },
-  { to: '/studio/piano', label: 'Piano', icon: Piano },
-  { to: '/studio/bass', label: 'Bass', icon: Guitar },
-  { to: '/studio/drums', label: 'Drums', icon: Drum },
-  { to: '/studio/ukulele', label: 'Ukulele', icon: Guitar },
-  { to: '/studio/lyre', label: 'Lyre', icon: Lyre },
-  { to: '/studio/violin', label: 'Violin', icon: Violin },
-  { to: '/studio/synth', label: 'Synth', icon: KeyboardMusic },
+  { to: '/studio/guitar', label: tr('Guitar'), icon: Guitar },
+  { to: '/studio/piano', label: tr('Piano'), icon: Piano },
+  { to: '/studio/bass', label: tr('Bass'), icon: Guitar },
+  { to: '/studio/drums', label: tr('Drums'), icon: Drum },
+  { to: '/studio/ukulele', label: tr('Ukulele'), icon: Guitar },
+  { to: '/studio/lyre', label: tr('Lyre'), icon: Lyre },
+  { to: '/studio/violin', label: tr('Violin'), icon: Violin },
+  { to: '/studio/synth', label: tr('Synth'), icon: KeyboardMusic },
 ];
 
 /** Title row shared by every studio instrument, with a switcher (hidden on the main guitar page). */
@@ -23,8 +24,8 @@ export function StudioHeader({ title, subtitle, actions, switcher = true }: { ti
   return (
     <div className="mb-4">
       {switcher && (
-        <nav aria-label="Instruments" className="-mx-4 mb-3 flex items-center gap-1 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
-          <NavLink to="/studio" end className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label="All instruments">
+        <nav aria-label={tr('Instruments')} className="-mx-4 mb-3 flex items-center gap-1 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+          <NavLink to="/studio" end className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg" aria-label={tr('All instruments')}>
             <ChevronLeft className="h-5 w-5" />
           </NavLink>
           {INSTRUMENTS.map((i) => (
@@ -55,19 +56,19 @@ export function LoadStateBadge({ state, readyLabel }: { state: LoadState; readyL
   if (audioStatus === 'unsupported')
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-amber" role="status">
-        <AlertTriangle className="h-3.5 w-3.5" /> No audio in this browser — visual tools still work
+        <AlertTriangle className="h-3.5 w-3.5" /> {tr('No audio in this browser — visual tools still work')}
       </span>
     );
   if (state === 'loading')
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted" role="status">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading samples — synth fallback active
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tr('Loading samples — synth fallback active')}
       </span>
     );
   if (state === 'fallback' || state === 'error')
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-amber" role="status">
-        <AlertTriangle className="h-3.5 w-3.5" /> Samples unavailable — using synthesized fallback
+        <AlertTriangle className="h-3.5 w-3.5" /> {tr('Samples unavailable — using synthesized fallback')}
       </span>
     );
   return readyLabel ? <span className="text-xs text-muted">{readyLabel}</span> : null;

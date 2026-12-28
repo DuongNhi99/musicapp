@@ -1,4 +1,5 @@
 import type { BackingTrack } from './types';
+import { tr } from '@/i18n';
 
 /**
  * Offline storage for backing tracks.
@@ -42,7 +43,7 @@ export function offlineSupported(): boolean {
 }
 
 async function openCache(): Promise<Cache> {
-  if (!offlineSupported()) throw new TrackFileError('unsupported', 'Offline saving needs a secure (https) connection and a browser with Cache Storage.');
+  if (!offlineSupported()) throw new TrackFileError('unsupported', tr('Offline saving needs a secure (https) connection and a browser with Cache Storage.'));
   return caches.open(TRACK_CACHE);
 }
 
@@ -64,17 +65,17 @@ function isHtml(res: Response) {
 /** Network fetch with friendly errors. Dev servers answer unknown paths with index.html — treat that as 404. */
 async function networkFetch(url: string, signal?: AbortSignal): Promise<Response> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    throw new TrackFileError('offline', "You're offline and this track isn't saved for offline use. Reconnect, or save it offline next time you're online.");
+    throw new TrackFileError('offline', tr("You're offline and this track isn't saved for offline use. Reconnect, or save it offline next time you're online."));
   }
   let res: Response;
   try {
     res = await fetch(url, { signal });
   } catch (e) {
-    if ((e as Error)?.name === 'AbortError') throw new TrackFileError('aborted', 'Loading was cancelled.');
-    throw new TrackFileError('network', "The track couldn't be downloaded. Check your connection and try again.");
+    if ((e as Error)?.name === 'AbortError') throw new TrackFileError('aborted', tr('Loading was cancelled.'));
+    throw new TrackFileError('network', tr("The track couldn't be downloaded. Check your connection and try again."));
   }
-  if (res.status === 404 || (res.ok && isHtml(res))) throw new TrackFileError('not-found', 'The audio file for this track is missing (404). Try regenerating the demo library.');
-  if (!res.ok) throw new TrackFileError('http', `The server returned an error (${res.status}) for this track.`);
+  if (res.status === 404 || (res.ok && isHtml(res))) throw new TrackFileError('not-found', tr('The audio file for this track is missing (404). Try regenerating the demo library.'));
+  if (!res.ok) throw new TrackFileError('http', tr('The server returned an error ({status}) for this track.', { status: res.status }));
   return res;
 }
 
@@ -110,7 +111,7 @@ export async function saveTrackOffline(track: BackingTrack, onProgress: (frac: n
   try {
     const est = await navigator.storage?.estimate?.();
     if (est?.quota && est.usage !== undefined && est.quota - est.usage < total * 1.2) {
-      throw new TrackFileError('quota', `Not enough storage space: this track needs about ${(total / 1048576).toFixed(1)} MB. Remove other offline tracks or free up space.`);
+      throw new TrackFileError('quota', tr('Not enough storage space: this track needs about {total} MB. Remove other offline tracks or free up space.', { total: (total / 1048576).toFixed(1) }));
     }
     void navigator.storage?.persist?.().catch(() => undefined);
     onProgress(0);
@@ -142,9 +143,9 @@ export async function saveTrackOffline(track: BackingTrack, onProgress: (frac: n
   } catch (e) {
     await removeTrackOffline(track).catch(() => undefined);
     if (e instanceof TrackFileError) throw e;
-    if (isQuotaError(e)) throw new TrackFileError('quota', 'Your device ran out of storage space for offline tracks. Remove other saved tracks or free up space.');
-    if ((e as Error)?.name === 'AbortError') throw new TrackFileError('aborted', 'Download cancelled.');
-    throw new TrackFileError('network', 'Saving failed. Check your connection and try again.');
+    if (isQuotaError(e)) throw new TrackFileError('quota', tr('Your device ran out of storage space for offline tracks. Remove other saved tracks or free up space.'));
+    if ((e as Error)?.name === 'AbortError') throw new TrackFileError('aborted', tr('Download cancelled.'));
+    throw new TrackFileError('network', tr('Saving failed. Check your connection and try again.'));
   }
 }
 

@@ -27,6 +27,8 @@ import { RhythmGlyph } from './RhythmGlyph';
 import { SessionHistory, SessionStatsPanel } from './SessionSidebar';
 import { useEarPlayer } from './useEarPlayer';
 import { useEarSession } from './useEarSession';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /** Answer shortcuts: 1–9, then 0, -, = for options 10–12. */
 const ANSWER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
@@ -140,7 +142,7 @@ export default function EarTrainingPage() {
 
   const endSession = async () => {
     const s = await session.endSession();
-    if (s) toast.success('Session saved', `${s.correct}/${s.total} correct · best streak ${s.bestStreak}`);
+    if (s) toast.success(tr('Session saved'), tr('{correct}/{total} correct · best streak {bestStreak}', { correct: s.correct, total: s.total, bestStreak: s.bestStreak }));
     resetQuestion();
   };
 
@@ -173,21 +175,21 @@ export default function EarTrainingPage() {
 
   const loadBadge =
     loadState === 'loading' ? (
-      <Badge tone="amber">Loading piano samples…</Badge>
+      <Badge tone="amber">{tr('Loading piano samples…')}</Badge>
     ) : loadState === 'fallback' ? (
-      <Badge tone="amber">Piano samples unavailable · synth fallback</Badge>
+      <Badge tone="amber">{tr('Piano samples unavailable · synth fallback')}</Badge>
     ) : loadState === 'error' ? (
-      <Badge tone="red">Audio instrument failed to load</Badge>
+      <Badge tone="red">{tr('Audio instrument failed to load')}</Badge>
     ) : (
-      <Badge tone="green">Piano ready</Badge>
+      <Badge tone="green">{tr('Piano ready')}</Badge>
     );
 
   return (
     <div>
-      <PageHeader title="Ear Training" subtitle="Train your ears with real audio — every question is played on the piano." icon={<Ear className="h-5 w-5" />} actions={loadBadge} />
+      <PageHeader title={tr('Ear Training')} subtitle={tr('Train your ears with real audio — every question is played on the piano.')} icon={<Ear className="h-5 w-5" />} actions={loadBadge} />
 
       {/* mode picker */}
-      <div role="radiogroup" aria-label="Exercise" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <div role="radiogroup" aria-label={tr('Exercise')} className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {MODES.map((m) => {
           const active = m.id === mode;
           return (
@@ -207,15 +209,15 @@ export default function EarTrainingPage() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Segmented label="Difficulty" value={difficulty} options={DIFFICULTIES.map((d) => ({ value: d.id, label: d.name }))} onChange={changeDifficulty} />
+        <Segmented label={tr('Difficulty')} value={difficulty} options={DIFFICULTIES.map((d) => ({ value: d.id, label: d.name }))} onChange={changeDifficulty} />
         {mode === 'interval' && (
           <Segmented
-            label="Interval direction"
+            label={tr('Interval direction')}
             value={direction}
             options={[
-              { value: 'ascending', label: 'Ascending' },
-              { value: 'descending', label: 'Descending' },
-              { value: 'harmonic', label: 'Harmonic' },
+              { value: 'ascending', label: tr('Ascending') },
+              { value: 'descending', label: tr('Descending') },
+              { value: 'harmonic', label: tr('Harmonic') },
             ]}
             onChange={(d) => {
               setDirection(d);
@@ -226,8 +228,8 @@ export default function EarTrainingPage() {
         {mode === 'note' && (
           <Toggle
             className="min-w-[220px] rounded-xl border border-line bg-surface px-3 py-1.5"
-            label="Play C4 reference"
-            description={reference ? 'Relative pitch' : 'Absolute pitch (no reference)'}
+            label={tr('Play C4 reference')}
+            description={reference ? tr('Relative pitch') : tr('Absolute pitch (no reference)')}
             checked={reference}
             onChange={(v) => {
               setReference(v);
@@ -247,18 +249,18 @@ export default function EarTrainingPage() {
               <h2 className="text-lg font-bold">{MODES.find((m) => m.id === mode)?.name}</h2>
               <p className="mt-1 max-w-sm text-sm text-muted">{intro(mode, difficulty)}</p>
               <Button variant="primary" size="lg" className="mt-5" icon={<Play className="h-5 w-5" />} onClick={next} disabled={!instrument}>
-                Start
+                {tr('Start')}
               </Button>
               <p className="mt-3 hidden text-xs text-subtle sm:block">
-                Shortcuts: <Kbd>1</Kbd>–<Kbd>9</Kbd> answer · <Kbd>R</Kbd> replay · <Kbd>N</Kbd> next
+                {trx('Shortcuts: {k1}–{k9} answer · {R} replay · {N} next', { k1: <Kbd>1</Kbd>, k9: <Kbd>9</Kbd>, R: <Kbd>R</Kbd>, N: <Kbd>N</Kbd> })}
               </p>
             </div>
           ) : (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 flex-1 text-sm font-semibold text-fg">{question.prompt}</p>
-                <Button variant="blue" icon={<RotateCcw className="h-4 w-4" />} onClick={replay} disabled={player.playing || !instrument} title="Replay (R)">
-                  {player.playing ? 'Playing…' : 'Replay'}
+                <Button variant="blue" icon={<RotateCcw className="h-4 w-4" />} onClick={replay} disabled={player.playing || !instrument} title={tr('Replay (R)')}>
+                  {player.playing ? tr('Playing…') : tr('Replay')}
                 </Button>
               </div>
               {question.kind === 'dictation' && question.hint && <p className="mt-1 text-xs text-muted">{question.hint}</p>}
@@ -268,7 +270,7 @@ export default function EarTrainingPage() {
                   {Array.from({ length: 8 }, (_, i) => (
                     <span key={i} className={cn('h-2 flex-1 rounded-full', player.beat === i ? (i < 4 ? 'bg-blue' : 'bg-amber') : i < 4 ? 'bg-blue-soft' : 'bg-elevated-2')} />
                   ))}
-                  <span className="ml-1 shrink-0 text-[10px] font-semibold text-subtle">count-in · bar</span>
+                  <span className="ml-1 shrink-0 text-[10px] font-semibold text-subtle">{tr('count-in · bar')}</span>
                 </div>
               )}
 
@@ -284,7 +286,7 @@ export default function EarTrainingPage() {
                           type="button"
                           onClick={() => answer(i)}
                           disabled={chosen !== null}
-                          aria-label={`${o.label}${ANSWER_KEYS[i] ? ` (key ${ANSWER_KEYS[i]})` : ''}`}
+                          aria-label={`${o.label}${ANSWER_KEYS[i] ? tr(' (key {hint})', { hint: ANSWER_KEYS[i] }) : ''}`}
                           className={cn(
                             'flex w-full min-w-0 flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors disabled:cursor-default',
                             state === 'idle' && 'border-line bg-elevated hover:border-line-strong hover:bg-elevated-2',
@@ -296,8 +298,8 @@ export default function EarTrainingPage() {
                           <span className="flex w-full items-center gap-2">
                             {ANSWER_KEYS[i] && <Kbd>{ANSWER_KEYS[i]}</Kbd>}
                             <span className="min-w-0 flex-1 truncate text-sm font-bold">{o.label}</span>
-                            {state === 'correct' && <Check className="h-4 w-4 shrink-0 text-green" aria-label="Correct answer" />}
-                            {state === 'wrong' && <X className="h-4 w-4 shrink-0 text-red" aria-label="Your answer" />}
+                            {state === 'correct' && <Check className="h-4 w-4 shrink-0 text-green" aria-label={tr('Correct answer')} />}
+                            {state === 'wrong' && <X className="h-4 w-4 shrink-0 text-red" aria-label={tr('Your answer')} />}
                           </span>
                           {o.sub && <span className="font-mono text-[11px] text-muted">{o.sub}</span>}
                           {o.rhythm && <RhythmGlyph pattern={o.rhythm} className="mt-1" />}
@@ -308,8 +310,8 @@ export default function EarTrainingPage() {
                             onClick={() => void player.play(o.playback)}
                             disabled={player.playing}
                             className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-lg bg-surface/80 text-muted hover:text-fg disabled:opacity-40"
-                            aria-label={`Hear ${o.label}`}
-                            title={`Hear ${o.label}`}
+                            aria-label={tr('Hear {label}', { label: o.label })}
+                            title={tr('Hear {label}', { label: o.label })}
                           >
                             <Volume2 className="h-3.5 w-3.5" />
                           </button>
@@ -349,17 +351,17 @@ export default function EarTrainingPage() {
 function intro(mode: EarMode, d: Difficulty): string {
   switch (mode) {
     case 'note':
-      return d === 'easy' ? 'Identify white-key notes (C D E F G A B) around middle C.' : d === 'medium' ? 'Identify any of the 12 notes around middle C.' : 'Identify any of the 12 notes across three octaves.';
+      return d === 'easy' ? tr('Identify white-key notes (C D E F G A B) around middle C.') : d === 'medium' ? tr('Identify any of the 12 notes around middle C.') : tr('Identify any of the 12 notes across three octaves.');
     case 'interval':
-      return d === 'easy' ? 'Major 2nd, major 3rd, perfect 4th, perfect 5th and octave.' : d === 'medium' ? 'Nine common intervals including minor 2nds, 3rds and 6ths.' : 'All twelve simple intervals, including the tritone and 7ths.';
+      return d === 'easy' ? tr('Major 2nd, major 3rd, perfect 4th, perfect 5th and octave.') : d === 'medium' ? tr('Nine common intervals including minor 2nds, 3rds and 6ths.') : tr('All twelve simple intervals, including the tritone and 7ths.');
     case 'chord':
-      return d === 'easy' ? 'Major or minor triads.' : d === 'medium' ? 'Major, minor, diminished and augmented triads.' : 'Triads plus maj7, dominant 7, m7, half-diminished and diminished 7th chords.';
+      return d === 'easy' ? tr('Major or minor triads.') : d === 'medium' ? tr('Major, minor, diminished and augmented triads.') : tr('Triads plus maj7, dominant 7, m7, half-diminished and diminished 7th chords.');
     case 'majmin':
-      return d === 'easy' ? 'Root-position triads, block then arpeggiated.' : d === 'medium' ? 'Block triads in any inversion.' : 'Short block chords in any inversion or five-note scale fragments, wider range.';
+      return d === 'easy' ? tr('Root-position triads, block then arpeggiated.') : d === 'medium' ? tr('Block triads in any inversion.') : tr('Short block chords in any inversion or five-note scale fragments, wider range.');
     case 'rhythm':
-      return d === 'easy' ? 'Quarter notes, half notes and rests — choose from 3 rhythms.' : d === 'medium' ? 'Adds eighth notes — choose from 4 rhythms.' : 'Dotted rhythms, syncopation and eighth rests — choose from 4 rhythms.';
+      return d === 'easy' ? tr('Quarter notes, half notes and rests — choose from 3 rhythms.') : d === 'medium' ? tr('Adds eighth notes — choose from 4 rhythms.') : tr('Dotted rhythms, syncopation and eighth rests — choose from 4 rhythms.');
     case 'dictation':
-      return d === 'easy' ? 'Three-note melodies in C major starting on C. Play them back on the keyboard.' : d === 'medium' ? 'Four-note melodies in C major starting on C.' : 'Five-note chromatic melodies after a C reference.';
+      return d === 'easy' ? tr('Three-note melodies in C major starting on C. Play them back on the keyboard.') : d === 'medium' ? tr('Four-note melodies in C major starting on C.') : tr('Five-note chromatic melodies after a C reference.');
   }
 }
 
@@ -368,15 +370,15 @@ function Feedback({ correct, reveal, onHear, onNext, playing }: { correct: boole
     <div role="status" aria-live="polite" className={cn('mt-4 flex flex-wrap items-center gap-3 rounded-xl border p-3', correct ? 'border-green/40 bg-green-soft' : 'border-red/40 bg-red-soft')}>
       <div className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', correct ? 'bg-green text-on-green' : 'bg-red text-white')}>{correct ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}</div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold">{correct ? 'Correct!' : 'Not quite — listen to the answer'}</p>
+        <p className="text-sm font-bold">{correct ? tr('Correct!') : tr('Not quite — listen to the answer')}</p>
         <p className="text-sm text-muted">{reveal}</p>
       </div>
       <div className="flex gap-2">
         <Button size="sm" variant="ghost" icon={<Volume2 className="h-4 w-4" />} onClick={onHear} disabled={playing}>
-          Hear it
+          {tr('Hear it')}
         </Button>
         <Button size="sm" variant="primary" icon={<ArrowRight className="h-4 w-4" />} onClick={onNext}>
-          Next
+          {tr('Next')}
         </Button>
       </div>
     </div>
@@ -409,7 +411,7 @@ function DictationInput({
 
   return (
     <div className="mt-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Your answer">
+      <div className="mb-3 flex flex-wrap items-center gap-2" aria-label={tr('Your answer')}>
         {target.map((t, i) => {
           const val = entered[i];
           const res = results?.[i];
@@ -428,15 +430,15 @@ function DictationInput({
         })}
         <div className="ml-auto flex gap-2">
           <Button size="sm" variant="ghost" icon={<Delete className="h-4 w-4" />} onClick={onUndo} disabled={!!results || entered.length === 0}>
-            Undo
+            {tr('Undo')}
           </Button>
           <Button size="sm" variant="ghost" onClick={onClear} disabled={!!results || entered.length === 0}>
-            Clear
+            {tr('Clear')}
           </Button>
         </div>
       </div>
-      <PianoKeyboard startMidi={DICTATION_RANGE[0]} endMidi={DICTATION_RANGE[1]} labels="all" highlights={highlights} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={170} minWhiteWidth={34} showMinimap={false} ariaLabel="Answer keyboard, C4 to C5" />
-      <p className="mt-2 text-xs text-subtle">{results ? 'Green keys show the melody.' : `Play ${target.length} notes in order — your answer is checked automatically after the last note.`}</p>
+      <PianoKeyboard startMidi={DICTATION_RANGE[0]} endMidi={DICTATION_RANGE[1]} labels="all" highlights={highlights} onNoteOn={onNoteOn} onNoteOff={onNoteOff} height={170} minWhiteWidth={34} showMinimap={false} ariaLabel={tr('Answer keyboard, C4 to C5')} />
+      <p className="mt-2 text-xs text-subtle">{results ? tr('Green keys show the melody.') : tr('Play {count} notes in order — your answer is checked automatically after the last note.', { count: target.length })}</p>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/controls';
 import { cn } from '@/utils/cn';
 import { BlockShell } from './BlockShell';
+import { tr } from '@/i18n';
 
 const ORDER: DrumVoiceId[] = ['crash', 'ride', 'openhat', 'hihat', 'clap', 'snare', 'rim', 'tom-high', 'tom-mid', 'tom-low', 'kick'];
 
@@ -60,11 +61,11 @@ export function DrumGrooveView({ block }: { block: DrumGrooveBlock }) {
   return (
     <BlockShell
       title={block.title}
-      kicker="Drum groove"
+      kicker={tr('Drum groove')}
       icon={<Drum className="h-4 w-4" />}
       actions={
         <Button size="sm" variant={playing ? 'danger' : 'primary'} icon={playing ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />} onClick={toggle}>
-          {playing ? 'Stop' : 'Play loop'}
+          {playing ? tr('Stop') : tr('Play loop')}
         </Button>
       }
     >
@@ -89,14 +90,14 @@ export function DrumGrooveView({ block }: { block: DrumGrooveBlock }) {
                     c === 'X' ? 'border-amber bg-amber' : c === 'x' ? 'border-amber/60 bg-amber/55' : i % perBeat === 0 ? 'border-line-strong bg-elevated-2' : 'border-line bg-elevated',
                     step === i && 'ring-2 ring-blue',
                   )}
-                  aria-label={`${v} step ${i + 1} ${c === '.' ? 'rest' : 'hit'}`}
+                  aria-label={tr('{voice}, step {i}: {value}', { voice: DRUM_VOICES.find((d) => d.id === v)?.name ?? v, i: i + 1, value: c === '.' ? tr('rest') : tr('hit') })}
                 />
               ))}
             </div>
           ))}
         </div>
       </div>
-      <Slider className="mt-3 max-w-xs" label="Tempo" value={bpm} min={40} max={Math.max(160, block.bpm)} onChange={setBpm} format={(v) => `${v} BPM`} />
+      <Slider className="mt-3 max-w-xs" label={tr('Tempo')} value={bpm} min={40} max={Math.max(160, block.bpm)} onChange={setBpm} format={(v) => `${v} BPM`} />
     </BlockShell>
   );
 }

@@ -1,5 +1,6 @@
 import { LETTERS, pretty } from '@/utils/music/notes';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 const NOTE_RE = /^([A-G])([#b]?)(\d)$/;
 
@@ -30,7 +31,7 @@ export function StaffView({ notes, showNames, active, className, label }: { note
       className={cn('h-auto max-w-full text-fg', className)}
       style={{ width: Math.min(width * 1.25, 640) }}
       role="img"
-      aria-label={label ?? `Treble staff: ${notes.join(', ')}`}
+      aria-label={label ?? tr('Treble staff: {notes}', { notes: notes.join(', ') })}
     >
       {[0, 1, 2, 3, 4].map((i) => (
         <line key={i} x1={6} x2={width - 6} y1={BOTTOM - i * GAP} y2={BOTTOM - i * GAP} stroke="var(--c-muted)" strokeWidth={1} />

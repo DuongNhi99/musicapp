@@ -1,5 +1,6 @@
 import type { ActivityKind, EarTrainingResult, LessonProgress, PracticeSession, RhythmResult } from '@/services/storage/db';
 import { localDay } from '@/services/storage/db';
+import { locale, tr } from '@/i18n';
 
 /**
  * Gamification is *derived* from stored data (sessions, lessons, ear-training
@@ -92,7 +93,7 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const week = Array.from({ length: 7 }, (_, i) => {
     const day = addDays(today, i - 6);
     const [y, m, d] = day.split('-').map(Number);
-    return { day, label: new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short' }), seconds: perDay.get(day) ?? 0 };
+    return { day, label: new Date(y, m - 1, d).toLocaleDateString(locale(), { weekday: 'short' }), seconds: perDay.get(day) ?? 0 };
   });
   const todaySeconds = perDay.get(today) ?? 0;
   const weekSeconds = week.reduce((a, b) => a + b.seconds, 0);
@@ -131,27 +132,27 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'lyre', 'violin', 'synth'].includes(s.activity)).map((s) => s.activity));
   const frac = (v: number, target: number) => Math.min(1, v / target);
   const badges: Badge[] = [
-    { id: 'first-steps', name: 'First Notes', description: 'Log your first practice session', icon: 'music', unlocked: totalSeconds > 0, progress: frac(totalSeconds, 1) },
-    { id: 'streak-3', name: 'On a Roll', description: 'Practice 3 days in a row', icon: 'flame', unlocked: bestStreak >= 3, progress: frac(bestStreak, 3) },
-    { id: 'streak-7', name: 'Week Warrior', description: 'Practice 7 days in a row', icon: 'flame', unlocked: bestStreak >= 7, progress: frac(bestStreak, 7) },
-    { id: 'hour-1', name: 'First Hour', description: '1 hour of total practice', icon: 'clock', unlocked: totalSeconds >= 3600, progress: frac(totalSeconds, 3600) },
-    { id: 'hour-10', name: 'Dedicated', description: '10 hours of total practice', icon: 'clock', unlocked: totalSeconds >= 36000, progress: frac(totalSeconds, 36000) },
-    { id: 'lesson-1', name: 'Student', description: 'Complete your first lesson', icon: 'book', unlocked: lessonsCompleted >= 1, progress: frac(lessonsCompleted, 1) },
-    { id: 'course-1', name: 'Graduate', description: 'Complete a whole course', icon: 'trophy', unlocked: input.completedCourses >= 1, progress: frac(input.completedCourses, 1) },
-    { id: 'ear-50', name: 'Golden Ears', description: '50 correct ear-training answers', icon: 'ear', unlocked: earCorrect >= 50, progress: frac(earCorrect, 50) },
-    { id: 'rhythm-5', name: 'In the Pocket', description: '5 rhythm exercises at ≥ 80% accuracy', icon: 'target', unlocked: rhythmPasses >= 5, progress: frac(rhythmPasses, 5) },
-    { id: 'multi', name: 'Multi-instrumentalist', description: 'Practice 3 different instruments', icon: 'star', unlocked: instrumentsPlayed.size >= 3, progress: frac(instrumentsPlayed.size, 3) },
+    { id: 'first-steps', name: tr('First Notes'), description: tr('Log your first practice session'), icon: 'music', unlocked: totalSeconds > 0, progress: frac(totalSeconds, 1) },
+    { id: 'streak-3', name: tr('On a Roll'), description: tr('Practice 3 days in a row'), icon: 'flame', unlocked: bestStreak >= 3, progress: frac(bestStreak, 3) },
+    { id: 'streak-7', name: tr('Week Warrior'), description: tr('Practice 7 days in a row'), icon: 'flame', unlocked: bestStreak >= 7, progress: frac(bestStreak, 7) },
+    { id: 'hour-1', name: tr('First Hour'), description: tr('1 hour of total practice'), icon: 'clock', unlocked: totalSeconds >= 3600, progress: frac(totalSeconds, 3600) },
+    { id: 'hour-10', name: tr('Dedicated'), description: tr('10 hours of total practice'), icon: 'clock', unlocked: totalSeconds >= 36000, progress: frac(totalSeconds, 36000) },
+    { id: 'lesson-1', name: tr('Student'), description: tr('Complete your first lesson'), icon: 'book', unlocked: lessonsCompleted >= 1, progress: frac(lessonsCompleted, 1) },
+    { id: 'course-1', name: tr('Graduate'), description: tr('Complete a whole course'), icon: 'trophy', unlocked: input.completedCourses >= 1, progress: frac(input.completedCourses, 1) },
+    { id: 'ear-50', name: tr('Golden Ears'), description: tr('50 correct ear-training answers'), icon: 'ear', unlocked: earCorrect >= 50, progress: frac(earCorrect, 50) },
+    { id: 'rhythm-5', name: tr('In the Pocket'), description: tr('5 rhythm exercises at ≥ 80% accuracy'), icon: 'target', unlocked: rhythmPasses >= 5, progress: frac(rhythmPasses, 5) },
+    { id: 'multi', name: tr('Multi-instrumentalist'), description: tr('Practice 3 different instruments'), icon: 'star', unlocked: instrumentsPlayed.size >= 3, progress: frac(instrumentsPlayed.size, 3) },
   ];
 
   const todayLessons = input.lessons.filter((l) => l.status === 'completed' && l.completedAt && localDay(l.completedAt) === today).length;
   const todayEar = input.ear.filter((r) => r.day === today).reduce((a, r) => a + r.correct, 0);
   const dailyQuests: Quest[] = [
-    { id: 'goal', label: `Practise ${input.dailyGoalMinutes} minutes`, done: todaySeconds >= goalSeconds, progress: frac(todaySeconds, goalSeconds), link: '/studio/guitar' },
-    { id: 'lesson', label: 'Complete a lesson', done: todayLessons >= 1, progress: frac(todayLessons, 1), link: '/learn' },
-    { id: 'ear', label: 'Get 10 ear-training answers right', done: todayEar >= 10, progress: frac(todayEar, 10), link: '/theory/ear-training' },
+    { id: 'goal', label: tr('Practise {dailyGoalMinutes} minutes', { dailyGoalMinutes: input.dailyGoalMinutes }), done: todaySeconds >= goalSeconds, progress: frac(todaySeconds, goalSeconds), link: '/studio/guitar' },
+    { id: 'lesson', label: tr('Complete a lesson'), done: todayLessons >= 1, progress: frac(todayLessons, 1), link: '/learn' },
+    { id: 'ear', label: tr('Get 10 ear-training answers right'), done: todayEar >= 10, progress: frac(todayEar, 10), link: '/theory/ear-training' },
   ];
   const weekGoalDays = week.filter((d) => d.seconds >= goalSeconds).length;
-  const weekly: Quest = { id: 'weekly', label: 'Hit your daily goal on 5 days this week', done: weekGoalDays >= 5, progress: frac(weekGoalDays, 5), link: '/practice' };
+  const weekly: Quest = { id: 'weekly', label: tr('Hit your daily goal on 5 days this week'), done: weekGoalDays >= 5, progress: frac(weekGoalDays, 5), link: '/practice' };
 
   return {
     todaySeconds,

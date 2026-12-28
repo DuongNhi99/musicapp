@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { TRACKS, getTrack } from '@/data/backing-tracks/tracks';
 import { listSavedTrackIds, offlineSupported, removeTrackOffline, saveTrackOffline, TrackFileError } from '@/services/backing-tracks/offlineCache';
+import { tr } from '@/i18n';
 
 export type OfflineStatus = 'unknown' | 'not-saved' | 'saving' | 'saved' | 'error' | 'unsupported';
 
@@ -43,7 +44,7 @@ export const useOfflineTracks = create<OfflineState>((set, get) => {
         await saveTrackOffline(t, (p) => put(id, { status: 'saving', progress: p }));
         put(id, { status: 'saved', progress: 1 });
       } catch (e) {
-        put(id, { status: 'error', progress: 0, error: e instanceof TrackFileError ? e.message : 'Saving failed. Please try again.' });
+        put(id, { status: 'error', progress: 0, error: e instanceof TrackFileError ? e.message : tr('Saving failed. Please try again.') });
       }
     },
     remove: async (id) => {

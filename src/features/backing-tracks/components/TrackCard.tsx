@@ -3,21 +3,22 @@ import { Heart, ListPlus, Pause, Play, Layers, Disc3 } from 'lucide-react';
 import { Badge } from '@/components/ui/display';
 import { IconButton } from '@/components/ui/Button';
 import type { BackingTrack } from '@/services/backing-tracks/types';
-import { formatKey, formatTime, formatTimeSignature } from '@/services/backing-tracks/timing';
+import { prettyNote, formatTime, formatTimeSignature } from '@/services/backing-tracks/timing';
 import { cn } from '@/utils/cn';
 import { useBackingTrackPlayer } from '../useBackingTrackPlayer';
 import { toggleFavorite } from '../useTrackLibrary';
 import { TrackCover } from './TrackCover';
 import { OfflineBadge } from './OfflineControls';
+import { tr } from '@/i18n';
 
 export function StemsBadge({ track }: { track: BackingTrack }) {
   return track.stems.length ? (
     <Badge tone="amber" className="gap-1">
-      <Layers className="h-3 w-3" /> {track.stems.length} stems
+      <Layers className="h-3 w-3" /> {tr('{count} stems', { count: track.stems.length })}
     </Badge>
   ) : (
     <Badge>
-      <Disc3 className="h-3 w-3" /> Full mix only
+      <Disc3 className="h-3 w-3" /> {tr('Full mix only')}
     </Badge>
   );
 }
@@ -34,13 +35,13 @@ export function TrackCard({ track, favorite, onAddToPlaylist, reason, queue }: {
   return (
     <article className={cn('card group flex flex-col overflow-hidden transition-colors', isCurrent && 'ring-1 ring-amber/50')}>
       <div className="relative">
-        <Link to={`/backing-tracks/${track.id}`} aria-label={`${track.title} details`}>
+        <Link to={`/backing-tracks/${track.id}`} aria-label={tr('{title} details', { title: track.title })}>
           <TrackCover track={track} rounded="rounded-none" className="w-full" label={false} />
         </Link>
         <button
           type="button"
           onClick={() => (isCurrent ? void togglePlay() : void open(track.id, { autoplay: true, queue }))}
-          aria-label={playingThis ? `Pause ${track.title}` : `Play ${track.title}`}
+          aria-label={playingThis ? tr('Pause {title}', { title: track.title }) : tr('Play {title}', { title: track.title })}
           className="absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-amber text-on-amber shadow-lg transition-transform hover:scale-105 active:scale-95"
         >
           {isCurrent && status === 'loading' ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-on-amber border-t-transparent" /> : playingThis ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
@@ -60,20 +61,20 @@ export function TrackCard({ track, favorite, onAddToPlaylist, reason, queue }: {
             </p>
           </div>
           <div className="-mr-1 -mt-1 flex shrink-0">
-            <IconButton size="sm" label={favorite ? 'Remove from favorites' : 'Add to favorites'} active={favorite} onClick={() => void toggleFavorite(track.id)}>
+            <IconButton size="sm" label={favorite ? tr('Remove from favorites') : tr('Add to favorites')} active={favorite} onClick={() => void toggleFavorite(track.id)}>
               <Heart className={cn('h-4 w-4', favorite && 'fill-current')} />
             </IconButton>
-            <IconButton size="sm" label="Add to playlist" onClick={() => onAddToPlaylist(track)}>
+            <IconButton size="sm" label={tr('Add to playlist')} onClick={() => onAddToPlaylist(track)}>
               <ListPlus className="h-4 w-4" />
             </IconButton>
           </div>
         </div>
         <dl className="grid grid-cols-4 gap-1 text-center">
           {[
-            ['Key', formatKey(track).replace(' major', '').replace(' minor', 'm')],
+            [tr('Key'), `${prettyNote(track.key)}${track.mode === 'minor' ? 'm' : ''}`],
             ['BPM', String(track.bpm)],
-            ['Time', formatTimeSignature(track)],
-            ['Len', formatTime(track.durationSec)],
+            [tr('Time'), formatTimeSignature(track)],
+            [tr('Len'), formatTime(track.durationSec)],
           ].map(([k, v]) => (
             <div key={k} className="rounded-lg bg-elevated px-1 py-1.5">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-subtle">{k}</dt>
@@ -83,7 +84,7 @@ export function TrackCard({ track, favorite, onAddToPlaylist, reason, queue }: {
         </dl>
         <div className="mt-auto flex flex-wrap items-center gap-1">
           <StemsBadge track={track} />
-          <Badge tone={track.difficulty === 'Easy' ? 'green' : track.difficulty === 'Medium' ? 'blue' : 'red'}>{track.difficulty}</Badge>
+          <Badge tone={track.difficulty === 'Easy' ? 'green' : track.difficulty === 'Medium' ? 'blue' : 'red'}>{tr(track.difficulty)}</Badge>
           {reason && <span className="truncate text-[11px] text-subtle">{reason}</span>}
         </div>
       </div>

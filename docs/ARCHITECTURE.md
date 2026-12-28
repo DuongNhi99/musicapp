@@ -33,6 +33,17 @@
 
 Use `useGlobalKeys({ onDown, onUp })` — it ignores typing in inputs, modifier combos, key repeat and open modals.
 
+## Languages (English, Vietnamese)
+
+- The English text is the key: `tr('Start tuner')`, `tr('{count} lessons', { count })`. Use `trn(one, other, n)` for plurals and `trx(key, { name: <b/> })` when a sentence contains elements. Never build a sentence from pieces: word order differs.
+- Wrap every text a person can see or hear from a screen reader, including `aria-label`, `title` and `placeholder`. Then add the Vietnamese to `src/i18n/vi/ui.ts` (lessons: `courses.ts`, tracks: `tracks.ts`). `i18n.test.ts` fails when an entry is missing or its placeholders differ. It cannot see text that was never wrapped.
+- When one English word needs two translations, add a context after `##`: `tr('Note##callout')`. English shows only the part before it.
+- Values that are stored or compared (skill level, chord category, difficulty…) stay English in data. Translate them where they are shown: `tr(value)`, or `nameOf(id)` for instrument and activity ids.
+- Course and track files are written in plain English; `localize()` translates their text properties when they load.
+- `main.tsx` loads the dictionary before it imports the app, so `tr()` works in module-level constants. That is why changing the language reloads the page.
+- Note letters and chord symbols are the same in both languages. File-parser details, console messages and track names inside exported MIDI stay English.
+- To add a language: extend `Language`, `LANGUAGES`, `isLanguage`, `loadLanguage`, `locale` and `trn` in `src/i18n/index.ts`, then add its dictionary folder and test.
+
 ## Honesty rules
 
 No fake data, fake waveform, fake stems, fake scores, fake sync. Placeholders must be visibly labelled. Sample content is tagged with `<SampleTag/>`.

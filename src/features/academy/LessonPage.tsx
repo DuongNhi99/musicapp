@@ -14,6 +14,8 @@ import type { QuizResult } from './blocks/QuizView';
 import { markLessonComplete, markLessonIncomplete, markLessonOpened, saveAssessment, saveExerciseResult, type ExerciseResult } from './progressActions';
 import { useCourseProgress } from './useCourseProgress';
 import { MODE_META } from './academyUi';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 export default function LessonPage() {
   const { courseId = '', lessonId = '' } = useParams();
@@ -25,9 +27,9 @@ export default function LessonPage() {
     return (
       <EmptyState
         icon={<GraduationCap className="h-6 w-6" />}
-        title="Lesson not found"
-        description="This lesson does not exist in the sample catalogue."
-        action={<ButtonLink to={course ? `/learn/${course.id}` : '/learn'}>{course ? `Back to ${course.title}` : 'Back to courses'}</ButtonLink>}
+        title={tr('Lesson not found')}
+        description={tr('This lesson does not exist in the sample catalogue.')}
+        action={<ButtonLink to={course ? `/learn/${course.id}` : '/learn'}>{course ? tr('Back to {title}', { title: course.title }) : tr('Back to courses')}</ButtonLink>}
       />
     );
 
@@ -66,9 +68,9 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
   const complete = async () => {
     try {
       await markLessonComplete(course.id, lesson.id);
-      toast.success('Lesson complete', next ? `Up next: ${next.title}` : `You finished ${course.title}!`);
+      toast.success(tr('Lesson complete'), next ? tr('Up next: {title}', { title: next.title }) : tr('You finished {title}!', { title: course.title }));
     } catch {
-      toast.error('Could not save progress');
+      toast.error(tr('Could not save progress'));
     }
   };
 
@@ -76,9 +78,9 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
     (r: QuizResult) => {
       saveAssessment(course.id, lesson.id, r.score, r.passed)
         .then(() => {
-          if (r.passed) toast.success(`Passed with ${Math.round(r.score * 100)}%`, 'Lesson marked complete.');
+          if (r.passed) toast.success(tr('Passed with {score}%', { score: Math.round(r.score * 100) }), tr('Lesson marked complete.'));
         })
-        .catch(() => toast.error('Could not save your score'));
+        .catch(() => toast.error(tr('Could not save your score')));
     },
     [course.id, lesson.id],
   );
@@ -86,17 +88,17 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
   const onExerciseResult = useCallback(
     (key: string) => (r: ExerciseResult) => {
       saveExerciseResult(course.id, lesson.id, key, r)
-        .then(() => toast.success(`Exercise complete — ${Math.round(r.score * 100)}%`, r.challenge ? 'Challenge result saved.' : 'Result saved to your progress.'))
-        .catch(() => toast.error('Could not save your result'));
+        .then(() => toast.success(tr('Exercise complete — {score}%', { score: Math.round(r.score * 100) }), r.challenge ? tr('Challenge result saved.') : tr('Result saved to your progress.')))
+        .catch(() => toast.error(tr('Could not save your result')));
     },
     [course.id, lesson.id],
   );
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted">
+      <nav aria-label={tr('Breadcrumb')} className="flex min-w-0 items-center gap-1 text-sm text-muted">
         <Link to="/learn" className="shrink-0 hover:text-fg">
-          Learn
+          {tr('Learn')}
         </Link>
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-subtle" />
         <Link to={`/learn/${course.id}`} className="truncate font-semibold hover:text-fg">
@@ -107,21 +109,21 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="font-mono">
-            Lesson {idx + 1} of {course.lessons.length}
+            {tr('Lesson {idx} of {count}', { idx: idx + 1, count: course.lessons.length })}
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />
-            <span className="font-mono">{lesson.minutes} min</span>
+            <span className="font-mono">{tr('{minutes} min', { minutes: lesson.minutes })}</span>
           </span>
           {course.sample && <SampleTag />}
           {completed && (
             <Badge tone="green">
-              <CircleCheck className="h-3 w-3" /> Completed
+              <CircleCheck className="h-3 w-3" /> {tr('Completed')}
             </Badge>
           )}
           {row?.score !== undefined && (
             <Badge tone={completed ? 'green' : 'amber'}>
-              Quiz best <span className="font-mono">{Math.round(row.score * 100)}%</span>
+              {trx('Quiz best {score}', { score: <span className="font-mono">{Math.round(row.score * 100)}%</span> })}
             </Badge>
           )}
         </div>
@@ -131,7 +133,7 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
 
       {/* learning mode tabs */}
       <div className="sticky top-14 z-20 md:top-0 -mx-4 bg-bg/90 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0">
-        <div role="tablist" aria-label="Learning modes" className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1 no-scrollbar">
+        <div role="tablist" aria-label={tr('Learning modes')} className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1 no-scrollbar">
           {lesson.modes.map((m) => {
             const active = m === mode;
             return (
@@ -179,27 +181,27 @@ function LessonView({ course, lesson }: { course: Course; lesson: Lesson }) {
             </ButtonLink>
           ) : (
             <ButtonLink to={`/learn/${course.id}`} variant="ghost" size="sm" icon={<ArrowLeft className="h-4 w-4" />}>
-              Course overview
+              {tr('Course overview')}
             </ButtonLink>
           )}
         </div>
         <div className="order-1 flex flex-wrap items-center gap-2 sm:order-2">
           {completed ? (
             <Button variant="ghost" size="sm" icon={<Undo2 className="h-4 w-4" />} onClick={() => void markLessonIncomplete(course.id, lesson.id)}>
-              Mark as not done
+              {tr('Mark as not done')}
             </Button>
           ) : (
             <Button variant="primary" icon={<CircleCheck className="h-4 w-4" />} onClick={() => void complete()} className="flex-1 sm:flex-none">
-              Mark complete
+              {tr('Mark complete')}
             </Button>
           )}
           {next ? (
             <ButtonLink to={`/learn/${course.id}/${next.id}`} variant={completed ? 'primary' : 'secondary'} className="flex-1 sm:flex-none">
-              Next lesson <ChevronRight className="h-4 w-4" />
+              {tr('Next lesson')} <ChevronRight className="h-4 w-4" />
             </ButtonLink>
           ) : (
             <ButtonLink to={`/learn/${course.id}`} variant={completed ? 'primary' : 'secondary'} className="flex-1 sm:flex-none">
-              Finish course
+              {tr('Finish course')}
             </ButtonLink>
           )}
         </div>

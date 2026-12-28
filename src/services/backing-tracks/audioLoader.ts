@@ -1,6 +1,7 @@
 import { audioEngine } from '@/services/audio/AudioEngine';
 import { fetchTrackFile, TrackFileError } from './offlineCache';
 import type { BackingTrack, StemRole } from './types';
+import { tr } from '@/i18n';
 
 /** Must match ONSET_WINDOW_SEC / ONSET_THRESHOLD in scripts/generate-backing-tracks.mjs. */
 const ONSET_WINDOW_SEC = 0.4;
@@ -48,7 +49,7 @@ async function decode(data: ArrayBuffer): Promise<AudioBuffer> {
   try {
     return await audioEngine.rawContext.decodeAudioData(data);
   } catch {
-    throw new TrackFileError('decode', "This browser couldn't decode the track audio. The file may be damaged or in an unsupported format.");
+    throw new TrackFileError('decode', tr("This browser couldn't decode the track audio. The file may be damaged or in an unsupported format."));
   }
 }
 
@@ -86,9 +87,9 @@ export async function loadTrackAudio(track: BackingTrack, signal?: AbortSignal):
   const hasStems = track.stems.length > 0;
   const refs = hasStems
     ? track.stems.map((s) => ({ id: s.id, label: s.label, role: s.role as LoadedStem['role'], file: s.file, onsetSec: s.onsetSec }))
-    : [{ id: 'mix', label: 'Full mix', role: 'mix' as const, file: track.mix.file, onsetSec: track.mix.onsetSec }];
+    : [{ id: 'mix', label: tr('Full mix'), role: 'mix' as const, file: track.mix.file, onsetSec: track.mix.onsetSec }];
   const datas = await Promise.all(refs.map((r) => fetchTrackFile(r.file, signal)));
-  if (signal?.aborted) throw new TrackFileError('aborted', 'Loading was cancelled.');
+  if (signal?.aborted) throw new TrackFileError('aborted', tr('Loading was cancelled.'));
   const buffers = await Promise.all(datas.map((d) => decode(d)));
 
   // Codec-delay calibration: every file was encoded identically, so they share

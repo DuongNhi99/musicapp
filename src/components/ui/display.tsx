@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'amber' | 'blue' | 'green' | 'red'; className?: string }) {
   const tones = {
@@ -100,6 +101,6 @@ export function Stat({ label, value, hint, icon, mono = true }: { label: string;
   );
 }
 
-export function SampleTag({ children = 'Sample content' }: { children?: ReactNode }) {
+export function SampleTag({ children = tr('Sample content') }: { children?: ReactNode }) {
   return <Badge tone="blue">{children}</Badge>;
 }

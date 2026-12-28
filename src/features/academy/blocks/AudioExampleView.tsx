@@ -11,6 +11,7 @@ import { useBankInstrument } from '../audio/InstrumentBank';
 import { sequenceLength, useSequencePlayer } from '../audio/useSequencePlayer';
 import { BlockShell } from './BlockShell';
 import { LoadBadge } from './exercises/ExerciseBits';
+import { tr } from '@/i18n';
 
 /** Audio example played through a real instrument, scheduled on the audio clock. */
 export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
@@ -32,7 +33,7 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
 
   return (
     <BlockShell
-      kicker={block.mode === 'practice' ? 'Play along' : 'Audio example'}
+      kicker={block.mode === 'practice' ? tr('Play along') : tr('Audio example')}
       title={block.title}
       icon={<Volume2 className="h-4 w-4" />}
       actions={
@@ -40,7 +41,7 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
           <LoadBadge state={loadState} />
           {block.loop && (
             <Badge tone="neutral">
-              <Repeat className="h-3 w-3" /> Loop
+              <Repeat className="h-3 w-3" /> {tr('Loop')}
             </Badge>
           )}
         </>
@@ -54,16 +55,16 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
           icon={player.playing ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           onClick={() => (player.playing ? player.stop() : start())}
         >
-          {player.playing ? 'Stop' : 'Play'}
+          {player.playing ? tr('Stop') : tr('Play')}
         </Button>
         {block.loop ? (
-          <Stepper label="Tempo" value={bpm} min={40} max={180} step={4} onChange={setBpm} format={(v) => `${v} BPM`} />
+          <Stepper label={tr('Tempo')} value={bpm} min={40} max={180} step={4} onChange={setBpm} format={(v) => `${v} BPM`} />
         ) : (
           <span className="font-mono text-xs text-subtle">{bpm} BPM</span>
         )}
-        {(block.metronome || block.loop) && <Toggle label="Click" checked={metronome} onChange={setMetronome} className="gap-2" />}
+        {(block.metronome || block.loop) && <Toggle label={tr('Click')} checked={metronome} onChange={setMetronome} className="gap-2" />}
         <div className="ml-auto flex items-center gap-2" aria-live="off">
-          {counting && <span className="font-mono text-sm font-bold text-blue">Count-in {Math.abs(pos ?? 0)}</span>}
+          {counting && <span className="font-mono text-sm font-bold text-blue">{tr('Count-in {pos}', { pos: Math.abs(pos ?? 0) })}</span>}
           {current?.label && !counting && <span className="rounded-lg bg-elevated px-2 py-1 font-mono text-sm font-bold text-amber">{pretty(current.label)}</span>}
           <div className="flex gap-1" aria-hidden>
             {[0, 1, 2, 3].map((b) => (
@@ -72,10 +73,10 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
           </div>
         </div>
       </div>
-      {player.playing && <p className="mt-2 text-xs text-subtle">Tempo and click changes apply the next time you press Play.</p>}
+      {player.playing && <p className="mt-2 text-xs text-subtle">{tr('Tempo and click changes apply the next time you press Play.')}</p>}
       {block.pattern && (
         <div className="mt-3 scroll-x">
-          <div className="inline-flex gap-1" role="img" aria-label={`Strumming pattern ${block.pattern.labels.join(' ')}`}>
+          <div className="inline-flex gap-1" role="img" aria-label={tr('Strumming pattern {labels}', { labels: block.pattern.labels.join(' ') })}>
             {block.pattern.labels.map((l, i) => (
               <div
                 key={i}
@@ -91,7 +92,7 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
           </div>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-subtle">Sound: {PRESET_META[block.preset].name} ({PRESET_META[block.preset].engine})</p>
+      <p className="mt-2 text-[11px] text-subtle">{tr('Sound: {name} ({engine})', { name: PRESET_META[block.preset].name, engine: PRESET_META[block.preset].engine })}</p>
     </BlockShell>
   );
 }

@@ -1,5 +1,6 @@
 import { chordPitchClasses, parseChordSymbol } from '@/utils/music/chords';
 import { mod, nameForPc, pitchClass, pitchClassOfMidi, pretty } from '@/utils/music/notes';
+import { tr, trn } from '@/i18n';
 
 /**
  * Pure verification of chord input from the on-screen piano / fretboard.
@@ -34,12 +35,12 @@ function compare(midis: number[], symbol: string): { missing: string[]; extra: s
 }
 
 function describe(r: Omit<ChordCheckResult, 'message'>, symbol: string): string {
-  if (r.ok) return `That’s ${pretty(symbol)}!`;
-  if (r.tooFew) return 'Play at least three strings.';
+  if (r.ok) return tr('That’s {chord}!', { chord: pretty(symbol) });
+  if (r.tooFew) return tr('Play at least three strings.');
   const parts: string[] = [];
-  if (r.extra.length) parts.push(`${r.extra.join(', ')} ${r.extra.length === 1 ? 'is' : 'are'} not in ${pretty(symbol)}`);
-  if (r.missing.length) parts.push(`missing ${r.missing.join(', ')}`);
-  if (r.wrongBass) parts.push(`the lowest note should be the root — the lowest string you play is ${r.wrongBass}`);
+  if (r.extra.length) parts.push(trn('{notes} is not in {chord}', '{notes} are not in {chord}', r.extra.length, { notes: r.extra.join(', '), chord: pretty(symbol) }));
+  if (r.missing.length) parts.push(tr('missing {notes}', { notes: r.missing.join(', ') }));
+  if (r.wrongBass) parts.push(tr('the lowest note should be the root — the lowest string you play is {note}', { note: r.wrongBass }));
   return parts.join('; ').replace(/^./, (c) => c.toUpperCase()) + '.';
 }
 
@@ -48,7 +49,7 @@ export function checkPianoChord(midis: number[], symbol: string): ChordCheckResu
   const { missing, extra } = compare(midis, symbol);
   const ok = midis.length > 0 && !missing.length && !extra.length;
   const r = { ok, missing, extra };
-  return { ...r, message: midis.length ? describe(r, symbol) : 'Select some keys first.' };
+  return { ...r, message: midis.length ? describe(r, symbol) : tr('Select some keys first.') };
 }
 
 /**

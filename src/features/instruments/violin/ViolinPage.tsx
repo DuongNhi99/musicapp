@@ -20,6 +20,8 @@ import { fingering, placeKey, placeMidi, placesInPosition, positionOffsets, VIOL
 import { LoadStateBadge, StudioHeader } from '../shared/StudioHeader';
 import { RecorderPanel } from '../shared/RecorderPanel';
 import { useRecorder } from '../shared/useRecorder';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 /** One keyboard row per string, G at the bottom like the fingerboard; the first key is the open string. */
 const KEY_ROWS = ['zxcvbnm,.', 'asdfghjkl', 'qwertyuio', '123456789'];
@@ -134,21 +136,21 @@ export default function ViolinPage() {
     return s;
   }, [activeKeys, playback, position]);
 
-  const now = active.map((p) => `${pretty(noteName(placeMidi(p)))} · ${VIOLIN_STRINGS[p.string]} string, ${fingering(p.offset, position)?.name ?? ''}`).join('  +  ');
+  const now = active.map((p) => tr('{note} · {string} string, {finger}', { note: pretty(noteName(placeMidi(p))), string: VIOLIN_STRINGS[p.string], finger: fingering(p.offset, position)?.name ?? '' })).join('  +  ');
   const bowed = prefs.technique === 'violin';
 
   return (
     <div>
       <StudioHeader
-        title="Violin"
+        title={tr('Violin')}
         subtitle={<LoadStateBadge state={loadState} readyLabel={PRESET_META[prefs.technique].engine} />}
         actions={
           <>
             <ButtonLink to="/tuner?mode=violin" icon={<Gauge className="h-4 w-4" />}>
-              Tune
+              {tr('Tune')}
             </ButtonLink>
-            <ButtonLink to="/sheet?view=violin" icon={<FileMusic className="h-4 w-4" />} title="Sheet music with suggested violin fingerings">
-              Play from sheet music
+            <ButtonLink to="/sheet?view=violin" icon={<FileMusic className="h-4 w-4" />} title={tr('Sheet music with suggested violin fingerings')}>
+              {tr('Play from sheet music')}
             </ButtonLink>
           </>
         }
@@ -156,60 +158,60 @@ export default function ViolinPage() {
       <div className="space-y-4">
         <div className="card p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Segmented label="Hand position" value={prefs.position} onChange={(v) => patch({ position: v })} options={VIOLIN_POSITIONS.map((p) => ({ value: p.id, label: p.label, title: `${p.label} position` }))} />
+            <Segmented label={tr('Hand position')} value={prefs.position} onChange={(v) => patch({ position: v })} options={VIOLIN_POSITIONS.map((p) => ({ value: p.id, label: p.label, title: tr('{label} position', { label: p.label }) }))} />
             <Segmented
-              label="Technique"
+              label={tr('Technique')}
               value={prefs.technique}
               onChange={(v) => patch({ technique: v })}
               options={[
-                { value: 'violin', label: 'Bow' },
-                { value: 'violin-pizz', label: 'Pluck', title: 'Pizzicato' },
+                { value: 'violin', label: tr('Bow') },
+                { value: 'violin-pizz', label: tr('Pluck'), title: tr('Pizzicato') },
               ]}
             />
             <div className="ml-auto flex items-center gap-2 text-xs text-muted" aria-live="polite">
               <Hand className="h-4 w-4" />
-              <span className="font-mono">{now || (bowed ? 'Hold a string to bow it' : 'Tap a string to pluck it')}</span>
+              <span className="font-mono">{now || (bowed ? tr('Hold a string to bow it') : tr('Tap a string to pluck it'))}</span>
             </div>
           </div>
           <ViolinFingerboard position={position} marks={marks} active={lit} labels={prefs.labels} noteName={noteName} keyHints={hints} onPress={press} onRelease={release} />
           <p className="mt-2 text-xs text-subtle">
-            {bowed ? 'A note lasts as long as you hold it, up to one 8-second bow stroke.' : 'Notes stop when you let go.'} Slide to change notes (they snap to semitones); hold two strings for a double stop.
+            {tr('{value} Slide to change notes (they snap to semitones); hold two strings for a double stop.', { value: bowed ? tr('A note lasts as long as you hold it, up to one 8-second bow stroke.') : tr('Notes stop when you let go.') })}
             <span className="hidden sm:inline">
               {' '}
-              Computer keys: one row per string, from <Kbd>Z</Kbd> (open G) up to <Kbd>1</Kbd> (open E).
+              {trx('Computer keys: one row per string, from {Z} (open G) up to {k1} (open E).', { Z: <Kbd>Z</Kbd>, k1: <Kbd>1</Kbd> })}
             </span>
           </p>
         </div>
 
-        <Panel title="Finger chart">
+        <Panel title={tr('Finger chart')}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Select label="Key" value={prefs.root} onChange={(v) => patch({ root: v })} options={DEFAULT_ROOTS.map((r) => ({ value: r as string, label: pretty(r) }))} />
-            <Select label="Scale" value={prefs.scale} onChange={(v) => patch({ scale: v })} options={[{ value: 'none', label: 'None (free play)' }, ...SCALE_TYPES.map((s) => ({ value: s.id, label: s.name }))]} />
+            <Select label={tr('Key')} value={prefs.root} onChange={(v) => patch({ root: v })} options={DEFAULT_ROOTS.map((r) => ({ value: r as string, label: pretty(r) }))} />
+            <Select label={tr('Scale')} value={prefs.scale} onChange={(v) => patch({ scale: v })} options={[{ value: 'none', label: tr('None (free play)') }, ...SCALE_TYPES.map((s) => ({ value: s.id, label: s.name }))]} />
             <Select
-              label="Dots show"
+              label={tr('Dots show')}
               value={prefs.labels}
               onChange={(v) => patch({ labels: v })}
               options={[
-                { value: 'fingers', label: 'Finger numbers' },
-                { value: 'notes', label: 'Note names' },
+                { value: 'fingers', label: tr('Finger numbers') },
+                { value: 'notes', label: tr('Note names') },
               ]}
             />
           </div>
           <p className="mt-2 text-xs text-muted">
             {scale && (
               <>
-                Notes: <span className="font-mono text-fg">{scale.map(pretty).join(' ')}</span> · the key note is blue.{' '}
+                {trx('Notes: {notes} · the key note is blue.', { notes: <span className="font-mono text-fg">{scale.map(pretty).join(' ')}</span> })}{' '}
               </>
             )}
-            0 is the open string, L and H are a low or high finger, 4+ an extended 4th. Faint lines are where finger tapes go.
+            {tr('0 is the open string, L and H are a low or high finger, 4+ an extended 4th. Faint lines are where finger tapes go.')}
           </p>
         </Panel>
 
         <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-          <Disclosure title="Volume" hint={`${Math.round(volume * 100)}%`}>
-            <Slider label="Volume" icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
+          <Disclosure title={tr('Volume')} hint={`${Math.round(volume * 100)}%`}>
+            <Slider label={tr('Volume')} icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
           </Disclosure>
-          <Disclosure title="Record" hint={api.isRecording ? <span className="font-semibold text-red">● Recording</span> : api.isPlaying ? 'Playing take' : 'Save what you play'}>
+          <Disclosure title={tr('Record')} hint={api.isRecording ? <span className="font-semibold text-red">{tr('● Recording')}</span> : api.isPlaying ? tr('Playing take') : tr('Save what you play')}>
             <RecorderPanel api={api} instrument="violin" preset={prefs.technique} elapsed={elapsed} />
           </Disclosure>
         </div>

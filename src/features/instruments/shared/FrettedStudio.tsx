@@ -22,6 +22,8 @@ import { StrumEngine } from './StrumEngine';
 import { useRecorder } from './useRecorder';
 import { RecorderPanel } from './RecorderPanel';
 import { LoadStateBadge } from './StudioHeader';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 type Mode = 'play' | 'chords' | 'scales';
 
@@ -127,7 +129,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
       instrument.noteOn(midi, 0.8);
       capture('on', midi, 0.8);
       lastOnString.current.set(s, midi);
-      setLastNote(`${pretty(midiToName(midi, preferFlats))} · string ${openMidi.length - s}, ${fret === 0 ? (capo ? `capo ${capo}` : 'open') : `fret ${fret}`}`);
+      setLastNote(tr('{note} · string {string}, {place}', { note: pretty(midiToName(midi, preferFlats)), string: openMidi.length - s, place: fret === 0 ? (capo ? `capo ${capo}` : tr('open')) : tr('fret {fret}', { fret }) }));
       flash([posKey(s, fret)]);
     },
     [instrument, capture, ensureStarted, flash, openMidi.length, capo, preferFlats],
@@ -236,14 +238,14 @@ export function FrettedStudio(props: FrettedStudioProps) {
       <div className="card p-3 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Segmented
-            label="Mode"
+            label={tr('Mode')}
             value={mode}
             onChange={setMode}
-            options={[...(withChords ? [{ value: 'chords' as Mode, label: 'Chords' }] : []), { value: 'play' as Mode, label: 'Free play' }, { value: 'scales' as Mode, label: 'Scales' }]}
+            options={[...(withChords ? [{ value: 'chords' as Mode, label: tr('Chords') }] : []), { value: 'play' as Mode, label: tr('Free play') }, { value: 'scales' as Mode, label: tr('Scales') }]}
           />
           <div className="ml-auto flex items-center gap-2 text-xs text-muted" aria-live="polite">
             <Hand className="h-4 w-4" />
-            <span className="font-mono">{lastNote ?? 'Tap a string or fret'}</span>
+            <span className="font-mono">{lastNote ?? tr('Tap a string or fret')}</span>
           </div>
         </div>
         <Fretboard
@@ -258,26 +260,26 @@ export function FrettedStudio(props: FrettedStudioProps) {
           preferFlats={preferFlats}
           onPlay={playPosition}
           stringNames={stringNames}
-          ariaLabel={`${instrumentId} fretboard`}
+          ariaLabel={tr('{instrumentId} fretboard', { instrumentId })}
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
           <span>
             <LoadStateBadge state={loadState} readyLabel={`${PRESET_META[preset].name} · ${PRESET_META[preset].engine}`} />
           </span>
-          {capo > 0 && <Badge tone="amber">Capo on fret {capo}</Badge>}
+          {capo > 0 && <Badge tone="amber">{tr('Capo on fret {capo}', { capo })}</Badge>}
         </div>
       </div>
 
       {mode === 'chords' && withChords && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <Panel
-            title="Chord"
+            title={tr('Chord')}
             action={
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="primary" onClick={() => strumNow(voicing, true)} disabled={!voicing}>
-                  Strum ↓
+                  {tr('Strum ↓')}
                 </Button>
-                <Button size="sm" onClick={() => strumNow(voicing, false)} disabled={!voicing} aria-label="Up strum">
+                <Button size="sm" onClick={() => strumNow(voicing, false)} disabled={!voicing} aria-label={tr('Up strum')}>
                   ↑
                 </Button>
               </div>
@@ -304,18 +306,18 @@ export function FrettedStudio(props: FrettedStudioProps) {
                   );
                 })}
                 <button type="button" aria-expanded={allChords} onClick={() => setAllChords((o) => !o)} className="h-8 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-elevated hover:text-fg">
-                  {allChords ? 'Fewer' : 'All chords…'}
+                  {allChords ? tr('Fewer') : tr('All chords…')}
                 </button>
               </div>
             )}
             {allChords && (
               <div className="mb-3 grid grid-cols-2 gap-2">
-                <Select label="Root" value={root} onChange={setRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
-                <Select label="Type" value={chordType} onChange={setChordType} options={CHORD_TYPES.map((t) => ({ value: t.id, label: `${t.name}${t.suffix ? ` (${t.suffix})` : ''}` }))} />
+                <Select label={tr('Root')} value={root} onChange={setRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
+                <Select label={tr('Type')} value={chordType} onChange={setChordType} options={CHORD_TYPES.map((t) => ({ value: t.id, label: `${t.name}${t.suffix ? ` (${t.suffix})` : ''}` }))} />
               </div>
             )}
             {voicings.length === 0 ? (
-              <p className="rounded-lg bg-elevated p-3 text-sm text-muted">No playable shape found for {pretty(chord.symbol)} in this tuning within reach. Try another tuning or capo.</p>
+              <p className="rounded-lg bg-elevated p-3 text-sm text-muted">{tr('No playable shape found for {symbol} in this tuning within reach. Try another tuning or capo.', { symbol: pretty(chord.symbol) })}</p>
             ) : (
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                 {voicings.map((v, i) => (
@@ -329,21 +331,21 @@ export function FrettedStudio(props: FrettedStudioProps) {
                     className={cn('shrink-0 rounded-xl border p-2 transition-colors', i === voicingIdx ? 'border-amber bg-amber-soft' : 'border-line bg-elevated hover:border-line-strong')}
                     aria-pressed={i === voicingIdx}
                   >
-                    <span className="sr-only">{`Play ${i === 0 ? chord.symbol : `${chord.symbol} voicing ${i + 1}`}: ${v.frets.map((f) => (f === null ? 'x' : f)).join(' ')}`}</span>
+                    <span className="sr-only">{tr('Play {chord}: {notes}', { chord: i === 0 ? chord.symbol : tr('{symbol} voicing {i}', { symbol: chord.symbol, i: i + 1 }), notes: v.frets.map((f) => (f === null ? 'x' : f)).join(' ') })}</span>
                     <ChordDiagram voicing={v} stringNames={stringNames} title={i === 0 ? chord.symbol : `${chord.symbol} (${i + 1})`} size={0.9} decorative />
                   </button>
                 ))}
               </div>
             )}
             <p className="mt-2 text-xs text-muted">
-              Notes: <span className="font-mono text-fg">{chord.notes.map(pretty).join(' – ')}</span>
-              {capo > 0 && ` · shapes shown relative to the capo`}
+              {trx('Notes: {notes}', { notes: <span className="font-mono text-fg">{chord.notes.map(pretty).join(' – ')}</span> })}
+              {capo > 0 && tr(' · shapes shown relative to the capo')}
             </p>
           </Panel>
-          <Panel title="Strumming">
+          <Panel title={tr('Strumming')}>
             <div className="space-y-3">
-              <Select label="Pattern" value={patternId} onChange={setPatternId} options={STRUM_PATTERNS.map((p) => ({ value: p.id, label: `${p.kind === 'pick' ? 'Pick · ' : ''}${p.name}` }))} />
-              <div className="flex flex-wrap gap-1" aria-label="Pattern steps">
+              <Select label={tr('Pattern')} value={patternId} onChange={setPatternId} options={STRUM_PATTERNS.map((p) => ({ value: p.id, label: `${p.kind === 'pick' ? tr('Pick · ') : ''}${p.name}` }))} />
+              <div className="flex flex-wrap gap-1" aria-label={tr('Pattern steps')}>
                 {pattern.steps.map((s, i) => (
                   <span key={i} className={cn('grid h-7 w-7 place-items-center rounded-md border font-mono text-xs font-bold', s === '-' ? 'border-line text-subtle' : 'border-line-strong bg-elevated text-fg', i % pattern.stepsPerBeat === 0 && 'ring-1 ring-amber/40')}>
                     {s === '-' ? '·' : s}
@@ -351,10 +353,10 @@ export function FrettedStudio(props: FrettedStudioProps) {
                 ))}
               </div>
               <p className="text-xs text-muted">{pattern.description}</p>
-              <Slider label="Tempo" value={bpm} min={40} max={180} onChange={setBpm} format={(v) => `${v} BPM`} />
+              <Slider label={tr('Tempo')} value={bpm} min={40} max={180} onChange={setBpm} format={(v) => `${v} BPM`} />
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted">Chord sequence (1 bar each)</span>
+                  <span className="text-xs font-semibold text-muted">{tr('Chord sequence (1 bar each)')}</span>
                   <Button
                     size="sm"
                     variant="ghost"
@@ -362,17 +364,17 @@ export function FrettedStudio(props: FrettedStudioProps) {
                     disabled={!voicing || sequence.length >= 8}
                     onClick={() => voicing && setSequence((s) => [...s, { root, type: chordType, voicing }])}
                   >
-                    Add {pretty(chord.symbol)}
+                    {tr('Add {symbol}', { symbol: pretty(chord.symbol) })}
                   </Button>
                 </div>
                 {sequence.length === 0 ? (
-                  <p className="text-xs text-subtle">Empty — the pattern loops the selected chord. Add chords to practise changes.</p>
+                  <p className="text-xs text-subtle">{tr('Empty — the pattern loops the selected chord. Add chords to practise changes.')}</p>
                 ) : (
                   <ol className="flex flex-wrap gap-1.5">
                     {sequence.map((s, i) => (
                       <li key={i} className={cn('flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-sm font-bold', currentSlot === i ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
                         {pretty(buildChord(s.root, s.type).symbol)}
-                        <button type="button" aria-label="Remove chord" onClick={() => setSequence((q) => q.filter((_, j) => j !== i))} className="text-subtle hover:text-fg">
+                        <button type="button" aria-label={tr('Remove chord')} onClick={() => setSequence((q) => q.filter((_, j) => j !== i))} className="text-subtle hover:text-fg">
                           <X className="h-3.5 w-3.5" />
                         </button>
                       </li>
@@ -381,7 +383,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
                 )}
               </div>
               <Button variant={strumming ? 'danger' : 'primary'} className="w-full" icon={strumming ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />} onClick={togglePattern} disabled={!voicing && !sequence.length}>
-                {strumming ? 'Stop pattern' : 'Play pattern'}
+                {strumming ? tr('Stop pattern') : tr('Play pattern')}
               </Button>
             </div>
           </Panel>
@@ -389,40 +391,40 @@ export function FrettedStudio(props: FrettedStudioProps) {
       )}
 
       {mode === 'scales' && (
-        <Panel title="Scale overlay">
+        <Panel title={tr('Scale overlay')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Select label="Key" value={scaleRoot} onChange={setScaleRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
-            <Select label="Scale" value={scaleId} onChange={setScaleId} options={SCALE_TYPES.map((s) => ({ value: s.id, label: s.name }))} />
+            <Select label={tr('Key')} value={scaleRoot} onChange={setScaleRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
+            <Select label={tr('Scale')} value={scaleId} onChange={setScaleId} options={SCALE_TYPES.map((s) => ({ value: s.id, label: s.name }))} />
             <div className="text-sm">
-              <span className="mb-1 block text-xs font-semibold text-muted">Notes</span>
+              <span className="mb-1 block text-xs font-semibold text-muted">{tr('Notes')}</span>
               <span className="font-mono font-semibold">{scaleNotes(scaleRoot, scaleId).map(pretty).join(' ')}</span>
             </div>
           </div>
-          <p className="mt-2 text-xs text-muted">Root notes are amber; tap any highlighted position to hear it.</p>
+          <p className="mt-2 text-xs text-muted">{tr('Root notes are amber; tap any highlighted position to hear it.')}</p>
         </Panel>
       )}
 
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-        <Disclosure title="Sound & setup" hint={[PRESET_META[preset].name, tuning.name, capo > 0 && `capo ${capo}`].filter(Boolean).join(' · ')}>
+        <Disclosure title={tr('Sound & setup')} hint={[PRESET_META[preset].name, tuning.name, capo > 0 && `capo ${capo}`].filter(Boolean).join(' · ')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Select label="Sound" value={preset} onChange={(v) => setPreset(v as InstrumentPresetId)} options={presets.map((p) => ({ value: p, label: PRESET_META[p].name }))} />
-            <Select label="Tuning" value={tuningId} onChange={setTuningId} options={tuningOptions} />
-            <Select label="Frets shown" value={String(frets)} onChange={(v) => setFrets(Number(v))} options={fretOptions.map((f) => ({ value: String(f), label: `${f} frets` }))} />
+            <Select label={tr('Sound')} value={preset} onChange={(v) => setPreset(v as InstrumentPresetId)} options={presets.map((p) => ({ value: p, label: PRESET_META[p].name }))} />
+            <Select label={tr('Tuning')} value={tuningId} onChange={setTuningId} options={tuningOptions} />
+            <Select label={tr('Frets shown')} value={String(frets)} onChange={(v) => setFrets(Number(v))} options={fretOptions.map((f) => ({ value: String(f), label: tr('{f} frets', { f }) }))} />
             {withChords ? (
-              <Select label="Capo" value={String(capo)} onChange={(v) => setCapo(Number(v))} options={Array.from({ length: 10 }, (_, i) => ({ value: String(i), label: i === 0 ? 'No capo' : `Fret ${i}` }))} />
+              <Select label={tr('Capo')} value={String(capo)} onChange={(v) => setCapo(Number(v))} options={Array.from({ length: 10 }, (_, i) => ({ value: String(i), label: i === 0 ? tr('No capo') : tr('Fret {i}', { i }) }))} />
             ) : (
               <div />
             )}
-            <Select label="Note names" value={labels} onChange={setLabels} options={[{ value: 'marked', label: 'On highlighted notes' }, { value: 'all', label: 'Everywhere' }, { value: 'none', label: 'Hidden' }]} />
-            <Slider label="Volume" icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
+            <Select label={tr('Note names')} value={labels} onChange={setLabels} options={[{ value: 'marked', label: tr('On highlighted notes') }, { value: 'all', label: tr('Everywhere') }, { value: 'none', label: tr('Hidden') }]} />
+            <Slider label={tr('Volume')} icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
           </div>
         </Disclosure>
-        <Disclosure title="Record" hint={api.isRecording ? <span className="font-semibold text-red">● Recording</span> : api.isPlaying ? 'Playing take' : 'Save what you play'}>
+        <Disclosure title={tr('Record')} hint={api.isRecording ? <span className="font-semibold text-red">{tr('● Recording')}</span> : api.isPlaying ? tr('Playing take') : tr('Save what you play')}>
           <RecorderPanel api={api} instrument={instrumentId} preset={preset} elapsed={elapsed} />
         </Disclosure>
       </div>
       <div className="flex justify-end">
-        <IconButton label="Stop all notes" variant="ghost" onClick={() => instrument?.releaseAll()}>
+        <IconButton label={tr('Stop all notes')} variant="ghost" onClick={() => instrument?.releaseAll()}>
           <Square className="h-4 w-4" />
         </IconButton>
       </div>

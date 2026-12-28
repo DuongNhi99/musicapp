@@ -2,14 +2,15 @@ import { create } from 'zustand';
 import { useMiniPlayerFlag } from './miniPlayerFlag';
 import { useAudio } from '@/stores/audioStore';
 import { audioEngine } from '@/services/audio/AudioEngine';
-
-const NO_AUDIO_MESSAGE = "Backing tracks need the Web Audio API, which this browser doesn't support. Track info and chord charts are still available.";
 import { db } from '@/services/storage/db';
 import { backingTrackService, type EngineState, type LoopMode, type MetronomeOptions, type PlaybackPath } from '@/services/backing-tracks/BackingTrackService';
 import { TrackFileError } from '@/services/backing-tracks/offlineCache';
 import { barSec, snapToBar } from '@/services/backing-tracks/timing';
 import type { BackingTrack, PlayAlongInstrument, StemRole } from '@/services/backing-tracks/types';
 import { getTrack, PLAY_ALONG_INSTRUMENTS } from '@/data/backing-tracks/tracks';
+import { tr } from '@/i18n';
+
+const NO_AUDIO_MESSAGE = tr("Backing tracks need the Web Audio API, which this browser doesn't support. Track info and chord charts are still available.");
 
 /**
  * Global backing-track player store.
@@ -116,7 +117,7 @@ const svc = backingTrackService;
 
 function friendlyError(e: unknown): string {
   if (e instanceof TrackFileError) return e.message;
-  return 'Something went wrong while loading this track. Please try again.';
+  return tr('Something went wrong while loading this track. Please try again.');
 }
 
 function stemsFromService(): StemState[] {
@@ -189,7 +190,7 @@ export const useBackingTrackPlayer = create<PlayerState>((set, get) => {
     open: async (trackId, opts = {}) => {
       const track = getTrack(trackId);
       if (!track) {
-        set({ error: 'This track does not exist.', status: 'error' });
+        set({ error: tr('This track does not exist.'), status: 'error' });
         return;
       }
       const queue = opts.queue ?? (get().queue.includes(trackId) ? get().queue : [trackId]);
@@ -253,7 +254,7 @@ export const useBackingTrackPlayer = create<PlayerState>((set, get) => {
     play: async () => {
       const ok = await useAudio.getState().ensureStarted();
       if (!ok) {
-        set({ error: audioEngine.supported ? 'Audio could not be started. Tap play again, or check that this tab may play sound.' : NO_AUDIO_MESSAGE });
+        set({ error: audioEngine.supported ? tr('Audio could not be started. Tap play again, or check that this tab may play sound.') : NO_AUDIO_MESSAGE });
         return;
       }
       if (!svc.loadedTrack) {
@@ -506,7 +507,7 @@ function updateMediaSession() {
       }
       mediaHandlersSet = false;
     }
-    navigator.mediaSession.metadata = t ? new MediaMetadata({ title: t.title, artist: `MUSORA backing track · ${t.genre}`, album: `${t.key} ${t.mode} · ${t.bpm} BPM` }) : null;
+    navigator.mediaSession.metadata = t ? new MediaMetadata({ title: t.title, artist: tr('MUSORA backing track · {genre}', { genre: t.genre }), album: `${t.key} ${t.mode} · ${t.bpm} BPM` }) : null;
     navigator.mediaSession.playbackState = svc.isPlaying ? 'playing' : t ? 'paused' : 'none';
   } catch {
     /* unsupported */

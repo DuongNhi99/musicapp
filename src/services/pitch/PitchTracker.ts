@@ -1,6 +1,7 @@
 import { PitchDetector } from 'pitchy';
 import { audioEngine } from '@/services/audio/AudioEngine';
 import { freqToMidi } from '@/utils/music/notes';
+import { tr } from '@/i18n';
 
 export type MicErrorKind = 'denied' | 'no-device' | 'in-use' | 'insecure' | 'unsupported' | 'unknown';
 
@@ -53,8 +54,8 @@ export class PitchTracker {
   }
 
   async start() {
-    if (!window.isSecureContext) throw new MicError('insecure', 'Microphone access needs a secure (HTTPS) connection.');
-    if (!navigator.mediaDevices?.getUserMedia) throw new MicError('unsupported', 'This browser cannot access the microphone.');
+    if (!window.isSecureContext) throw new MicError('insecure', tr('Microphone access needs a secure (HTTPS) connection.'));
+    if (!navigator.mediaDevices?.getUserMedia) throw new MicError('unsupported', tr('This browser cannot access the microphone.'));
     await audioEngine.start();
     let stream: MediaStream;
     try {
@@ -63,10 +64,10 @@ export class PitchTracker {
       });
     } catch (e) {
       const name = (e as DOMException)?.name;
-      if (name === 'NotAllowedError' || name === 'SecurityError') throw new MicError('denied', 'Microphone permission was denied.');
-      if (name === 'NotFoundError' || name === 'OverconstrainedError') throw new MicError('no-device', 'No microphone was found.');
-      if (name === 'NotReadableError' || name === 'AbortError') throw new MicError('in-use', 'The microphone is in use by another app or unavailable.');
-      throw new MicError('unknown', (e as Error)?.message || 'Could not start the microphone.');
+      if (name === 'NotAllowedError' || name === 'SecurityError') throw new MicError('denied', tr('Microphone permission was denied.'));
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') throw new MicError('no-device', tr('No microphone was found.'));
+      if (name === 'NotReadableError' || name === 'AbortError') throw new MicError('in-use', tr('The microphone is in use by another app or unavailable.'));
+      throw new MicError('unknown', (e as Error)?.message || tr('Could not start the microphone.'));
     }
     const ctx = audioEngine.rawContext as AudioContext;
     this.stream = stream;

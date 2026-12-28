@@ -12,6 +12,7 @@ import { formatTime } from '@/services/backing-tracks/timing';
 import { useBackingTrackPlayer } from '../useBackingTrackPlayer';
 import { createPlaylist, deletePlaylist, moveInPlaylist, playlistTrackIds, removeFromPlaylist, renamePlaylist, usePlaylists } from '../useTrackLibrary';
 import { TrackCover } from './TrackCover';
+import { tr, trn } from '@/i18n';
 
 export function PlaylistsPanel() {
   const { playlists, loaded } = usePlaylists();
@@ -24,17 +25,17 @@ export function PlaylistsPanel() {
           e.preventDefault();
           if (!name.trim()) return;
           await createPlaylist(name);
-          toast.success('Playlist created', name.trim());
+          toast.success(tr('Playlist created'), name.trim());
           setName('');
         }}
       >
-        <TextInput label="New playlist" value={name} onChange={setName} placeholder="e.g. Blues practice" className="flex-1" />
+        <TextInput label={tr('New playlist')} value={name} onChange={setName} placeholder={tr('e.g. Blues practice')} className="flex-1" />
         <Button type="submit" variant="primary" icon={<Plus className="h-4 w-4" />} disabled={!name.trim()}>
-          Create
+          {tr('Create')}
         </Button>
       </form>
       {loaded && playlists.length === 0 && (
-        <EmptyState icon={<ListMusic className="h-6 w-6" />} title="No playlists yet" description="Create a playlist, then add tracks from any track card (the list-plus button) or a track's detail page." />
+        <EmptyState icon={<ListMusic className="h-6 w-6" />} title={tr('No playlists yet')} description={tr("Create a playlist, then add tracks from any track card (the list-plus button) or a track's detail page.")} />
       )}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {playlists.map((p) => (
@@ -66,12 +67,12 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
               setEditing(false);
             }}
           >
-            <TextInput label="Playlist name" hideLabel value={name} onChange={setName} className="flex-1" />
-            <IconButton type="submit" label="Save name" variant="secondary">
+            <TextInput label={tr('Playlist name')} hideLabel value={name} onChange={setName} className="flex-1" />
+            <IconButton type="submit" label={tr('Save name')} variant="secondary">
               <Check className="h-4 w-4" />
             </IconButton>
             <IconButton
-              label="Cancel rename"
+              label={tr('Cancel rename')}
               onClick={() => {
                 setName(playlist.name);
                 setEditing(false);
@@ -84,26 +85,26 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
           <div className="min-w-0">
             <h3 className="truncate font-bold">{playlist.name}</h3>
             <p className="text-xs text-muted">
-              {ids.length} {ids.length === 1 ? 'track' : 'tracks'} · <span className="font-mono">{formatTime(total)}</span>
+              {trn('{n} track', '{n} tracks', ids.length)} · <span className="font-mono">{formatTime(total)}</span>
             </p>
           </div>
         )}
         {!editing && (
           <div className="flex shrink-0 items-center gap-1">
             <Button size="sm" variant="primary" icon={<Play className="h-4 w-4" />} disabled={!ids.length} onClick={() => void playQueue(ids, 0)}>
-              Play all
+              {tr('Play all')}
             </Button>
-            <IconButton size="sm" label="Rename playlist" onClick={() => setEditing(true)}>
+            <IconButton size="sm" label={tr('Rename playlist')} onClick={() => setEditing(true)}>
               <Pencil className="h-4 w-4" />
             </IconButton>
-            <IconButton size="sm" label="Delete playlist" onClick={() => setConfirmDelete(true)}>
+            <IconButton size="sm" label={tr('Delete playlist')} onClick={() => setConfirmDelete(true)}>
               <Trash2 className="h-4 w-4" />
             </IconButton>
           </div>
         )}
       </header>
       {ids.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-sm text-subtle">Empty — add tracks with the list-plus button on any track.</p>
+        <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-sm text-subtle">{tr('Empty — add tracks with the list-plus button on any track.')}</p>
       ) : (
         <ol className="space-y-1">
           {playlist.trackIds.map((tid, i) => {
@@ -119,16 +120,16 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
                     {t.genre} · <span className="font-mono">{t.bpm} BPM</span>
                   </span>
                 </Link>
-                <IconButton size="sm" label={`Play from ${t.title}`} onClick={() => void playQueue(ids, ids.indexOf(tid))}>
+                <IconButton size="sm" label={tr('Play from {title}', { title: t.title })} onClick={() => void playQueue(ids, ids.indexOf(tid))}>
                   <Play className="h-4 w-4" />
                 </IconButton>
-                <IconButton size="sm" label="Move up" disabled={i === 0} onClick={() => void moveInPlaylist(id, i, i - 1)}>
+                <IconButton size="sm" label={tr('Move up')} disabled={i === 0} onClick={() => void moveInPlaylist(id, i, i - 1)}>
                   <ArrowUp className="h-4 w-4" />
                 </IconButton>
-                <IconButton size="sm" label="Move down" disabled={i === playlist.trackIds.length - 1} onClick={() => void moveInPlaylist(id, i, i + 1)}>
+                <IconButton size="sm" label={tr('Move down')} disabled={i === playlist.trackIds.length - 1} onClick={() => void moveInPlaylist(id, i, i + 1)}>
                   <ArrowDown className="h-4 w-4" />
                 </IconButton>
-                <IconButton size="sm" label={`Remove ${t.title} from playlist`} onClick={() => void removeFromPlaylist(id, i)}>
+                <IconButton size="sm" label={tr('Remove {title} from playlist', { title: t.title })} onClick={() => void removeFromPlaylist(id, i)}>
                   <X className="h-4 w-4" />
                 </IconButton>
               </li>
@@ -139,28 +140,28 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
       <Modal
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title="Delete playlist?"
+        title={tr('Delete playlist?')}
         size="sm"
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button
               variant="danger"
               onClick={async () => {
                 await deletePlaylist(id);
                 setConfirmDelete(false);
-                toast.info('Playlist deleted', playlist.name);
+                toast.info(tr('Playlist deleted'), playlist.name);
               }}
             >
-              Delete
+              {tr('Delete')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted">
-          “{playlist.name}” will be deleted. The tracks themselves stay in your library.
+          {tr('“{name}” will be deleted. The tracks themselves stay in your library.', { name: playlist.name })}
         </p>
       </Modal>
     </section>

@@ -1,4 +1,5 @@
 import type { ChordSymbol, MeasureInfo, PlaybackNote, PlaybackScore, TempoEvent } from './types';
+import { tr } from '@/i18n';
 
 /** Repeat/volta/navigation information for one written measure (merged across parts). */
 export interface MeasureFlow {
@@ -196,7 +197,8 @@ export const writtenStartOf = (m: MeasureInfo) => m.writtenStartBeat ?? m.startB
 
 /** Human label for a performance measure, e.g. "Bar 3 (2nd time)". */
 export function measureLabel(m: MeasureInfo): string {
-  if (!m.pass || m.pass === 1) return `Bar ${m.number}`;
-  const ord = m.pass === 2 ? '2nd' : m.pass === 3 ? '3rd' : `${m.pass}th`;
-  return `Bar ${m.number} (${ord} time)`;
+  if (!m.pass || m.pass === 1) return tr('Bar {bar}', { bar: m.number });
+  if (m.pass === 2) return tr('Bar {bar} (2nd time)', { bar: m.number });
+  if (m.pass === 3) return tr('Bar {bar} (3rd time)', { bar: m.number });
+  return tr('Bar {bar} ({pass}th time)', { bar: m.number, pass: m.pass });
 }

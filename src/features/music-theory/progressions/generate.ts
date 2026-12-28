@@ -2,6 +2,7 @@ import { buildChord, parseChordSymbol, type Chord } from '@/utils/music/chords';
 import { transposeName } from '@/utils/music/intervals';
 import type { Mode } from '@/utils/music/keys';
 import { bluesSteps, BLUES_BARS, templatesFor, type Genre, type Template, type TemplateStep } from './templates';
+import { tr } from '@/i18n';
 
 export interface ProgChord {
   symbol: string;
@@ -131,7 +132,7 @@ export function generateProgression(opts: GenerateOptions): Progression {
   if (genre === 'blues') {
     const bar10V = mode === 'major' && bars !== 8 && rng() < 0.3;
     const steps = bluesSteps(mode, bars, { quickChange: !!opts.quickChange, bar10V });
-    const label = `${bars}-bar ${mode} blues${opts.quickChange && bars !== 8 ? ' (quick change)' : ''}${bar10V ? ', V7 in bar 10' : ''}`;
+    const label = `${mode === 'major' ? tr('{bars}-bar major blues', { bars }) : tr('{bars}-bar minor blues', { bars })}${opts.quickChange && bars !== 8 ? tr(' (quick change)') : ''}${bar10V ? tr(', V7 in bar 10') : ''}`;
     return { key, mode, genre, bars, chords: realizeSteps(key, steps), sources: [label], seed };
   }
 
@@ -178,7 +179,7 @@ export function progressionFromSymbols(p: { key: string; mode: Mode; genre: stri
     beat += beats;
   });
   const genre = (['pop', 'emotional', 'rock', 'jazz', 'blues', 'lofi'] as Genre[]).includes(p.genre as Genre) ? (p.genre as Genre) : 'pop';
-  return { key: p.key, mode: p.mode, genre, bars: Math.ceil(beat / 4), chords, sources: ['Saved progression'], seed: 0 };
+  return { key: p.key, mode: p.mode, genre, bars: Math.ceil(beat / 4), chords, sources: [tr('Saved progression')], seed: 0 };
 }
 
 /** Group chords by bar for display (chords never straddle a bar line in our templates). */

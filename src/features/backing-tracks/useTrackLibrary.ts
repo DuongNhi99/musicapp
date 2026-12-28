@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type Playlist } from '@/services/storage/db';
 import { getTrack } from '@/data/backing-tracks/tracks';
+import { tr } from '@/i18n';
 
 export function useFavorites() {
   const rows = useLiveQuery(() => db.trackFavorites.toArray(), []);
@@ -46,11 +47,11 @@ export function usePlaylists() {
 
 export async function createPlaylist(name: string, trackIds: string[] = []): Promise<number> {
   const now = Date.now();
-  return (await db.playlists.add({ name: name.trim() || 'Untitled playlist', trackIds, createdAt: now, updatedAt: now })) as number;
+  return (await db.playlists.add({ name: name.trim() || tr('Untitled playlist'), trackIds, createdAt: now, updatedAt: now })) as number;
 }
 
 export async function renamePlaylist(id: number, name: string) {
-  await db.playlists.update(id, { name: name.trim() || 'Untitled playlist', updatedAt: Date.now() });
+  await db.playlists.update(id, { name: name.trim() || tr('Untitled playlist'), updatedAt: Date.now() });
 }
 
 export async function deletePlaylist(id: number) {

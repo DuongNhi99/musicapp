@@ -15,6 +15,9 @@ import { formatDuration, formatRelative } from '@/utils/format';
 import { cn } from '@/utils/cn';
 import { BadgeTile } from '../dashboard/BadgeIcon';
 import { WeekChart } from '../dashboard/WeekChart';
+import { locale, tr } from '@/i18n';
+import { nameOf } from '@/i18n/names';
+import { describeModeKey, DIFFICULTIES } from '@/features/music-theory/ear-training/questions';
 
 const WEEKS = 16;
 
@@ -50,40 +53,40 @@ export default function ProfilePage() {
   return (
     <div>
       <PageHeader
-        title={s.displayName ? `${s.displayName}’s progress` : 'Your progress'}
-        subtitle={`${s.skillLevel} · focus: ${s.focusInstrument} · all data stays on this device`}
+        title={s.displayName ? tr('{displayName}’s progress', { displayName: s.displayName }) : tr('Your progress')}
+        subtitle={tr('{skillLevel} · focus: {focusInstrument} · all data stays on this device', { skillLevel: tr(s.skillLevel), focusInstrument: nameOf(s.focusInstrument).toLowerCase() })}
         icon={<User className="h-5 w-5" />}
         actions={
           <ButtonLink to="/settings" icon={<SettingsIcon className="h-4 w-4" />}>
-            Settings
+            {tr('Settings')}
           </ButtonLink>
         }
       />
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Level" value={progress.level} hint={`${progress.nextLevelXp - progress.xp} XP to next`} icon={<Trophy className="h-3.5 w-3.5" />} />
-        <Stat label="Streak" value={`${progress.streak} d`} hint={`best ${progress.bestStreak} d`} icon={<Flame className="h-3.5 w-3.5" />} />
-        <Stat label="Practice" value={formatDuration(progress.totalSeconds)} hint={`${formatDuration(progress.weekSeconds)} this week`} icon={<Clock className="h-3.5 w-3.5" />} />
-        <Stat label="Lessons" value={progress.lessonsCompleted} hint="completed" icon={<BookOpen className="h-3.5 w-3.5" />} />
+        <Stat label={tr('Level')} value={progress.level} hint={tr('{nextLevelXp} XP to next', { nextLevelXp: progress.nextLevelXp - progress.xp })} icon={<Trophy className="h-3.5 w-3.5" />} />
+        <Stat label={tr('Streak')} value={tr('{n} d', { n: progress.streak })} hint={tr('best {bestStreak} d', { bestStreak: progress.bestStreak })} icon={<Flame className="h-3.5 w-3.5" />} />
+        <Stat label={tr('Practice')} value={formatDuration(progress.totalSeconds)} hint={tr('{weekSeconds} this week', { weekSeconds: formatDuration(progress.weekSeconds) })} icon={<Clock className="h-3.5 w-3.5" />} />
+        <Stat label={tr('Lessons')} value={progress.lessonsCompleted} hint={tr('completed')} icon={<BookOpen className="h-3.5 w-3.5" />} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <Card>
-            <CardHeader title="This week" subtitle="Active minutes, last 7 days" />
+            <CardHeader title={tr('This week')} subtitle={tr('Active minutes, last 7 days')} />
             <CardBody>
               <WeekChart week={progress.week} goalSeconds={progress.goalSeconds} />
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Practice calendar" subtitle={`Last ${WEEKS} weeks · darker = closer to your ${Math.round(goal / 60)}-minute goal`} />
+            <CardHeader title={tr('Practice calendar')} subtitle={tr('Last {weeks} weeks · darker = closer to your {goal}-minute goal', { weeks: WEEKS, goal: Math.round(goal / 60) })} />
             <CardBody>
               <div className="scroll-x">
-                <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, 14px)` }} role="img" aria-label={`Practice calendar: ${progress.activeDays.size} active days`}>
+                <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, 14px)` }} role="img" aria-label={tr('Practice calendar: {size} active days', { size: progress.activeDays.size })}>
                   {cells.map((c) => (
                     <div
                       key={c.day}
-                      title={`${c.date.toLocaleDateString()}: ${c.seconds ? formatDuration(c.seconds) : 'no practice'}`}
+                      title={`${c.date.toLocaleDateString(locale())}: ${c.seconds ? formatDuration(c.seconds) : tr('no practice')}`}
                       className="h-[14px] w-[14px] rounded-[3px]"
                       style={{ background: c.future ? 'transparent' : level(c.seconds) === 0 ? 'var(--c-elevated-2)' : 'var(--c-amber)', opacity: c.future ? 0 : [1, 0.3, 0.5, 0.75, 1][level(c.seconds)] }}
                     />
@@ -91,17 +94,17 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="mt-2 flex items-center gap-1 text-[10px] text-subtle" aria-hidden>
-                Less
+                {tr('Less')}
                 {[0, 1, 2, 3, 4].map((l) => (
                   <span key={l} className="h-3 w-3 rounded-[3px]" style={{ background: l === 0 ? 'var(--c-elevated-2)' : 'var(--c-amber)', opacity: [1, 0.3, 0.5, 0.75, 1][l] }} />
                 ))}
-                More
+                {tr('More')}
               </div>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Course progress" />
+            <CardHeader title={tr('Course progress')} />
             <CardBody className="space-y-3">
               {COURSES.map((c) => {
                 const n = c.lessons.filter((l) => done.has(l.id)).length;
@@ -113,7 +116,7 @@ export default function ProfilePage() {
                         {n}/{c.lessons.length}
                       </span>
                     </div>
-                    <ProgressBar value={n} max={c.lessons.length} tone={n === c.lessons.length ? 'green' : 'amber'} size="sm" label={`${c.title} progress`} />
+                    <ProgressBar value={n} max={c.lessons.length} tone={n === c.lessons.length ? 'green' : 'amber'} size="sm" label={tr('{title} progress', { title: c.title })} />
                   </Link>
                 );
               })}
@@ -121,19 +124,19 @@ export default function ProfilePage() {
           </Card>
 
           <Card>
-            <CardHeader title="Time by activity" />
+            <CardHeader title={tr('Time by activity')} />
             <CardBody>
               {progress.byActivity.length === 0 ? (
-                <p className="text-sm text-muted">No practice logged yet.</p>
+                <p className="text-sm text-muted">{tr('No practice logged yet.')}</p>
               ) : (
                 <ul className="space-y-2">
                   {progress.byActivity.map((a) => (
                     <li key={a.activity}>
                       <div className="mb-1 flex justify-between text-sm">
-                        <span className="capitalize">{a.activity.replace('-', ' ')}</span>
+                        <span>{nameOf(a.activity)}</span>
                         <span className="font-mono text-xs text-muted">{formatDuration(a.seconds)}</span>
                       </div>
-                      <ProgressBar value={a.seconds} max={progress.byActivity[0].seconds} size="sm" label={a.activity} />
+                      <ProgressBar value={a.seconds} max={progress.byActivity[0].seconds} size="sm" label={nameOf(a.activity)} />
                     </li>
                   ))}
                 </ul>
@@ -144,7 +147,7 @@ export default function ProfilePage() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Daily quests" subtitle="Reset at midnight" />
+            <CardHeader title={tr('Daily quests')} subtitle={tr('Reset at midnight')} />
             <CardBody className="space-y-2.5">
               {progress.dailyQuests.map((q) => (
                 <Link key={q.id} to={q.link} className="flex items-center gap-2.5 rounded-lg p-1 hover:bg-elevated">
@@ -156,45 +159,45 @@ export default function ProfilePage() {
                 </Link>
               ))}
               <div className="rounded-xl border border-line bg-elevated p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-blue">Weekly challenge</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue">{tr('Weekly challenge')}</p>
                 <p className="mt-0.5 text-sm font-semibold">{progress.weekly.label}</p>
-                <ProgressBar value={progress.weekly.progress} tone="blue" size="sm" className="mt-2" label="Weekly challenge" />
+                <ProgressBar value={progress.weekly.progress} tone="blue" size="sm" className="mt-2" label={tr('Weekly challenge')} />
               </div>
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Achievements" subtitle={`${progress.badges.filter((b) => b.unlocked).length} of ${progress.badges.length}`} />
+            <CardHeader title={tr('Achievements')} subtitle={tr('{count} of {total}', { count: progress.badges.filter((b) => b.unlocked).length, total: progress.badges.length })} />
             <CardBody className="space-y-2">
               {progress.badges.map((b) => (
                 <div key={b.id}>
                   <BadgeTile badge={b} />
-                  {b.unlocked && unlockDate.get(b.id) && <p className="mt-0.5 pl-12 text-[10px] text-subtle">Unlocked {formatRelative(unlockDate.get(b.id)!)}</p>}
+                  {b.unlocked && unlockDate.get(b.id) && <p className="mt-0.5 pl-12 text-[10px] text-subtle">{tr('Unlocked {time}', { time: formatRelative(unlockDate.get(b.id)!) })}</p>}
                 </div>
               ))}
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="How XP works" />
+            <CardHeader title={tr('How XP works')} />
             <CardBody>
               <ul className="space-y-1 text-sm text-muted">
-                <li>+{XP_RULES.perPracticeMinute} XP per minute of active practice</li>
-                <li>+{XP_RULES.perLesson} XP per completed lesson</li>
-                <li>+{XP_RULES.perExercisePass} XP per lesson exercise passed at ≥ 80%</li>
-                <li>+{XP_RULES.perEarCorrect} XP per correct ear-training answer</li>
-                <li>+{XP_RULES.perRhythmPass} XP per rhythm exercise at ≥ 80%</li>
-                <li>+{XP_RULES.perGoalDay} XP for each day you hit your goal</li>
+                <li>{tr('+{perPracticeMinute} XP per minute of active practice', { perPracticeMinute: XP_RULES.perPracticeMinute })}</li>
+                <li>{tr('+{perLesson} XP per completed lesson', { perLesson: XP_RULES.perLesson })}</li>
+                <li>{tr('+{perExercisePass} XP per lesson exercise passed at ≥ 80%', { perExercisePass: XP_RULES.perExercisePass })}</li>
+                <li>{tr('+{perEarCorrect} XP per correct ear-training answer', { perEarCorrect: XP_RULES.perEarCorrect })}</li>
+                <li>{tr('+{perRhythmPass} XP per rhythm exercise at ≥ 80%', { perRhythmPass: XP_RULES.perRhythmPass })}</li>
+                <li>{tr('+{perGoalDay} XP for each day you hit your goal', { perGoalDay: XP_RULES.perGoalDay })}</li>
               </ul>
             </CardBody>
           </Card>
           {!!ear?.length && (
             <Card>
-              <CardHeader title="Recent ear training" />
+              <CardHeader title={tr('Recent ear training')} />
               <CardBody>
                 <ul className="space-y-1.5 text-sm">
                   {ear.map((e) => (
                     <li key={e.id} className="flex justify-between gap-2">
-                      <span className="capitalize">
-                        {e.mode} <Badge>{e.difficulty}</Badge>
+                      <span>
+                        {describeModeKey(e.mode)} <Badge>{DIFFICULTIES.find((d) => d.id === e.difficulty)?.name ?? e.difficulty}</Badge>
                       </span>
                       <span className="font-mono text-xs text-muted">
                         {e.correct}/{e.total} · {formatRelative(e.createdAt)}

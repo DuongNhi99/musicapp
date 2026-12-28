@@ -11,6 +11,10 @@ import { cn } from '@/utils/cn';
 import { useBackingTrackPlayer, type PracticeMode } from '../useBackingTrackPlayer';
 import type { BeatClock } from '../usePlayhead';
 import { TrackCover } from './TrackCover';
+import { tr, trn } from '@/i18n';
+import { trx } from '@/i18n/rich';
+import { keyName } from '@/utils/music/keys';
+import { nameOf } from '@/i18n/names';
 
 /* ------------------------------------------------------------------ */
 /* Tempo & pitch                                                       */
@@ -27,10 +31,10 @@ export function TempoPitchPanel({ track }: { track: BackingTrack }) {
   return (
     <div className="space-y-4">
       <div>
-        <Slider label="Speed" min={50} max={150} step={5} value={pct} onChange={(v) => setSpeed(v / 100)} format={(v) => `${v}%`} />
+        <Slider label={tr('Speed')} min={50} max={150} step={5} value={pct} onChange={(v) => setSpeed(v / 100)} format={(v) => `${v}%`} />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <p className="font-mono text-xs text-muted" aria-live="polite">
-            Original {track.bpm} BPM → <span className={cn('font-bold', pct !== 100 ? 'text-amber' : 'text-fg')}>{curBpm} BPM</span>
+            {trx('Original {bpm} BPM → {curBpm}', { bpm: track.bpm, curBpm: <span className={cn('font-bold', pct !== 100 ? 'text-amber' : 'text-fg')}>{curBpm} BPM</span> })}
           </p>
           <div className="flex gap-1">
             {[50, 75, 100].map((v) => (
@@ -43,21 +47,21 @@ export function TempoPitchPanel({ track }: { track: BackingTrack }) {
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-muted">Transpose</span>
-          <Stepper label="Transpose semitones" min={-12} max={12} value={transpose} onChange={setTranspose} format={(v) => (v > 0 ? `+${v} st` : `${v} st`)} />
+          <span className="text-xs font-semibold text-muted">{tr('Transpose')}</span>
+          <Stepper label={tr('Transpose semitones')} min={-12} max={12} value={transpose} onChange={setTranspose} format={(v) => tr('{semitones} st', { semitones: v > 0 ? `+${v}` : v })} />
         </div>
         <p className="font-mono text-xs text-muted">
-          Key {prettyNote(track.key)} {track.mode}
+          {tr('Key: {key}', { key: keyName(prettyNote(track.key), track.mode) })}
           {transpose !== 0 && (
             <>
               {' '}
-              → <span className="font-bold text-amber">{prettyNote(newKey)} {track.mode}</span>
+              → <span className="font-bold text-amber">{keyName(prettyNote(newKey), track.mode)}</span>
             </>
           )}
         </p>
         {transpose !== 0 && (
           <Button size="sm" variant="ghost" className="mt-1" onClick={() => setTranspose(0)}>
-            Reset pitch
+            {tr('Reset pitch')}
           </Button>
         )}
       </div>
@@ -66,11 +70,10 @@ export function TempoPitchPanel({ track }: { track: BackingTrack }) {
         <p>
           {path === 'granular' ? (
             <>
-              <span className="font-semibold">Granular time-stretch active.</span> Speed and pitch are changed independently by slicing the audio into short overlapping grains (Tone.js GrainPlayer). Expect some phasing, a slightly “watery” tone and softened drum
-              hits — more so at extreme settings. Stems stay in sync.
+              {trx('{lead} Speed and pitch are changed independently by slicing the audio into short overlapping grains (Tone.js GrainPlayer). Expect some phasing, a slightly “watery” tone and softened drum hits — more so at extreme settings. Stems stay in sync.', { lead: <span className="font-semibold">{tr('Granular time-stretch active.')}</span> })}
             </>
           ) : (
-            <>Playing the original audio untouched (100 % speed, 0 st). Changing speed or pitch switches to a pitch-preserving granular mode with lower audio quality.</>
+            <>{tr('Playing the original audio untouched (100 % speed, 0 st). Changing speed or pitch switches to a pitch-preserving granular mode with lower audio quality.')}</>
           )}
         </p>
       </div>
@@ -93,40 +96,40 @@ export function LoopPanel({ track, snap, onSnapChange }: { track: BackingTrack; 
   return (
     <div className="space-y-3">
       <Segmented
-        label="Repeat mode"
+        label={tr('Repeat mode')}
         fullWidth
         value={loopMode}
         onChange={setLoopMode}
         options={[
-          { value: 'off', label: 'Off' },
-          { value: 'track', label: 'Whole track' },
+          { value: 'off', label: tr('Off') },
+          { value: 'track', label: tr('Whole track') },
           { value: 'ab', label: 'A–B' },
         ]}
       />
       <div className="grid grid-cols-3 gap-2">
-        <Button size="sm" onClick={() => setA(pos())} title="Set loop start at the playhead ([)">
-          Set A <Kbd>[</Kbd>
+        <Button size="sm" onClick={() => setA(pos())} title={tr('Set loop start at the playhead ([)')}>
+          {trx('Set A {key}', { key: <Kbd>[</Kbd> })}
         </Button>
-        <Button size="sm" onClick={() => setB(pos())} title="Set loop end at the playhead (])">
-          Set B <Kbd>]</Kbd>
+        <Button size="sm" onClick={() => setB(pos())} title={tr('Set loop end at the playhead (])')}>
+          {trx('Set B {key}', { key: <Kbd>]</Kbd> })}
         </Button>
         <Button size="sm" variant="ghost" onClick={clearAB} disabled={abA === null && abB === null}>
-          Clear
+          {tr('Clear')}
         </Button>
       </div>
       <div className="grid grid-cols-2 gap-2 font-mono text-xs">
         <div className="rounded-lg bg-elevated px-2 py-1.5">
-          A <span className="text-fg">{abA === null ? '—' : formatTime(abA)}</span> {abA !== null && <span className="text-subtle">bar {barOf(abA)}</span>}
+          A <span className="text-fg">{abA === null ? '—' : formatTime(abA)}</span> {abA !== null && <span className="text-subtle">{tr('bar {bar}', { bar: barOf(abA) })}</span>}
         </div>
         <div className="rounded-lg bg-elevated px-2 py-1.5">
-          B <span className="text-fg">{abB === null ? '—' : formatTime(abB)}</span> {abB !== null && <span className="text-subtle">bar {barOf(abB)}</span>}
+          B <span className="text-fg">{abB === null ? '—' : formatTime(abB)}</span> {abB !== null && <span className="text-subtle">{tr('bar {bar}', { bar: barOf(abB) })}</span>}
         </div>
       </div>
-      <Toggle label="Snap A/B to nearest beat" checked={snap} onChange={onSnapChange} />
+      <Toggle label={tr('Snap A/B to nearest beat')} checked={snap} onChange={onSnapChange} />
       {loopMode !== 'off' && (
         <p className="text-xs text-muted">
           <Repeat className="mr-1 inline h-3.5 w-3.5" />
-          {loopMode === 'ab' ? 'Looping A–B' : 'Looping the whole track'} · loops completed: <span className="font-mono font-bold text-fg">{loopCount}</span>
+          {trx('{value} · loops completed: {loopCount}', { value: loopMode === 'ab' ? tr('Looping A–B') : tr('Looping the whole track'), loopCount: <span className="font-mono font-bold text-fg">{loopCount}</span> })}
         </p>
       )}
     </div>
@@ -146,25 +149,25 @@ export function MetronomePanel({ track }: { track: BackingTrack }) {
   const { setMetronome, setCountInBars, setFadeIn, setFadeOut } = useBackingTrackPlayer.getState();
   return (
     <div className="space-y-3">
-      <Toggle label="Metronome" description={`Clicks on the track's beat grid · ${Math.round(track.bpm * speed * 10) / 10} BPM, ${track.timeSignature[0]}/${track.timeSignature[1]}`} checked={metronome.enabled} onChange={(v) => setMetronome({ enabled: v })} />
-      <Slider label="Click volume" min={0} max={1} step={0.05} value={metronome.volume} onChange={(v) => setMetronome({ volume: v })} format={(v) => `${Math.round(v * 100)}%`} disabled={!metronome.enabled} />
-      <Toggle label="Accent beat 1" checked={metronome.accent} onChange={(v) => setMetronome({ accent: v })} disabled={!metronome.enabled} />
+      <Toggle label={tr('Metronome')} description={tr("Clicks on the track's beat grid · {bpm} BPM, {timeSignature}/{timeSignature2}", { bpm: Math.round(track.bpm * speed * 10) / 10, timeSignature: track.timeSignature[0], timeSignature2: track.timeSignature[1] })} checked={metronome.enabled} onChange={(v) => setMetronome({ enabled: v })} />
+      <Slider label={tr('Click volume')} min={0} max={1} step={0.05} value={metronome.volume} onChange={(v) => setMetronome({ volume: v })} format={(v) => `${Math.round(v * 100)}%`} disabled={!metronome.enabled} />
+      <Toggle label={tr('Accent beat 1')} checked={metronome.accent} onChange={(v) => setMetronome({ accent: v })} disabled={!metronome.enabled} />
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">Count-in</span>
+        <span className="text-sm font-semibold">{tr('Count-in')}</span>
         <Segmented
-          label="Count-in bars"
+          label={tr('Count-in bars')}
           size="sm"
           value={countInBars}
           onChange={setCountInBars}
           options={[
-            { value: 0, label: 'Off' },
-            { value: 1, label: '1 bar' },
-            { value: 2, label: '2 bars' },
+            { value: 0, label: tr('Off') },
+            { value: 1, label: tr('1 bar') },
+            { value: 2, label: tr('2 bars') },
           ]}
         />
       </div>
-      <Toggle label="Fade in" description="2 s fade when playback starts" checked={fadeIn} onChange={setFadeIn} />
-      <Toggle label="Fade out" description="3 s before the end (when not looping) and 1.2 s on Stop" checked={fadeOut} onChange={setFadeOut} />
+      <Toggle label={tr('Fade in')} description={tr('2 s fade when playback starts')} checked={fadeIn} onChange={setFadeIn} />
+      <Toggle label={tr('Fade out')} description={tr('3 s before the end (when not looping) and 1.2 s on Stop')} checked={fadeOut} onChange={setFadeOut} />
     </div>
   );
 }
@@ -181,8 +184,8 @@ export function StemMixer({ track }: { track: BackingTrack }) {
   if (!hasStems)
     return (
       <div className="rounded-lg border border-dashed border-line-strong p-3 text-sm text-muted">
-        <p className="font-semibold text-fg">Full mix only</p>
-        <p className="mt-1">This track has no isolated stems, so instruments can't be muted or soloed individually. In the mix: {track.arrangement.join(', ')}.</p>
+        <p className="font-semibold text-fg">{tr('Full mix only')}</p>
+        <p className="mt-1">{tr("This track has no isolated stems, so instruments can't be muted or soloed individually. In the mix: {arrangement}.", { arrangement: track.arrangement.join(', ') })}</p>
       </div>
     );
   const anySolo = stems.some((s) => s.solo);
@@ -195,7 +198,7 @@ export function StemMixer({ track }: { track: BackingTrack }) {
             <div className="mb-1 flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-1.5 truncate text-sm font-semibold">
                 {s.label}
-                {lowered === s.id && <Badge tone="blue">lowered for play-along</Badge>}
+                {lowered === s.id && <Badge tone="blue">{tr('lowered for play-along')}</Badge>}
               </span>
               <div className="flex gap-1">
                 <button
@@ -203,8 +206,8 @@ export function StemMixer({ track }: { track: BackingTrack }) {
                   aria-pressed={s.muted}
                   onClick={() => setStem(s.id, { muted: !s.muted })}
                   className={cn('h-7 w-8 rounded-md border text-xs font-extrabold', s.muted ? 'border-red/40 bg-red-soft text-red' : 'border-line bg-elevated text-muted hover:text-fg')}
-                  title={`Mute ${s.label}`}
-                  aria-label={`Mute ${s.label}`}
+                  title={tr('Mute {label}', { label: s.label })}
+                  aria-label={tr('Mute {label}', { label: s.label })}
                 >
                   M
                 </button>
@@ -213,21 +216,21 @@ export function StemMixer({ track }: { track: BackingTrack }) {
                   aria-pressed={s.solo}
                   onClick={() => setStem(s.id, { solo: !s.solo })}
                   className={cn('h-7 w-8 rounded-md border text-xs font-extrabold', s.solo ? 'border-amber/50 bg-amber-soft text-amber' : 'border-line bg-elevated text-muted hover:text-fg')}
-                  title={`Solo ${s.label}`}
-                  aria-label={`Solo ${s.label}`}
+                  title={tr('Solo {label}', { label: s.label })}
+                  aria-label={tr('Solo {label}', { label: s.label })}
                 >
                   S
                 </button>
               </div>
             </div>
-            <Slider label={`${s.label} volume`} hideLabel min={0} max={1.5} step={0.01} value={s.volume} onChange={(v) => setStem(s.id, { volume: v })} format={(v) => `${Math.round(v * 100)}%`} />
+            <Slider label={tr('{label} volume', { label: s.label })} hideLabel min={0} max={1.5} step={0.01} value={s.volume} onChange={(v) => setStem(s.id, { volume: v })} format={(v) => `${Math.round(v * 100)}%`} />
           </div>
         );
       })}
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-subtle">Real stems rendered separately; all start on the same audio-clock time (sample-aligned).</p>
+        <p className="text-[11px] text-subtle">{tr('Real stems rendered separately; all start on the same audio-clock time (sample-aligned).')}</p>
         <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={resetMixer}>
-          Reset
+          {tr('Reset')}
         </Button>
       </div>
     </div>
@@ -239,11 +242,11 @@ export function StemMixer({ track }: { track: BackingTrack }) {
 /* ------------------------------------------------------------------ */
 
 const MODES: { id: PracticeMode; label: string; icon: typeof Play; hint: string }[] = [
-  { id: 'free', label: 'Free Jam', icon: Music2, hint: 'No constraints — just jam. Turn on repeat (L) to loop the track endlessly.' },
-  { id: 'loop', label: 'Loop a Section', icon: Repeat, hint: 'Repeats the A–B section. Set A and B with the buttons or [ and ].' },
-  { id: 'slow', label: 'Slow Practice', icon: Turtle, hint: 'Sets speed to 75 % (granular mode — pitch is kept).' },
-  { id: 'ramp', label: 'Tempo Ramp', icon: TrendingUp, hint: 'Raises the speed step by step at loop boundaries until the target.' },
-  { id: 'play-along', label: 'Play Along', icon: Headphones, hint: 'Big current / next chord display with tips for your instrument.' },
+  { id: 'free', label: tr('Free Jam'), icon: Music2, hint: tr('No constraints — just jam. Turn on repeat (L) to loop the track endlessly.') },
+  { id: 'loop', label: tr('Loop a Section'), icon: Repeat, hint: tr('Repeats the A–B section. Set A and B with the buttons or [ and ].') },
+  { id: 'slow', label: tr('Slow Practice'), icon: Turtle, hint: tr('Sets speed to 75 % (granular mode — pitch is kept).') },
+  { id: 'ramp', label: tr('Tempo Ramp'), icon: TrendingUp, hint: tr('Raises the speed step by step at loop boundaries until the target.') },
+  { id: 'play-along', label: tr('Play Along'), icon: Headphones, hint: tr('Big current / next chord display with tips for your instrument.') },
 ];
 
 export function PracticePanel({ track }: { track: BackingTrack }) {
@@ -283,43 +286,43 @@ export function PracticePanel({ track }: { track: BackingTrack }) {
       {mode === 'ramp' && (
         <div className="space-y-2 rounded-lg border border-line p-2.5">
           <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-            <RampStepper label="Start" value={ramp.start} min={50} max={150} step={5} suffix="%" onChange={(v) => setRamp({ start: v })} />
-            <RampStepper label="Target" value={ramp.target} min={50} max={150} step={5} suffix="%" onChange={(v) => setRamp({ target: v })} />
-            <RampStepper label="Step" value={ramp.step} min={1} max={25} step={1} suffix="%" onChange={(v) => setRamp({ step: v })} />
-            <RampStepper label="Every" value={ramp.everyLoops} min={1} max={16} step={1} suffix={ramp.everyLoops === 1 ? ' loop' : ' loops'} onChange={(v) => setRamp({ everyLoops: v })} />
+            <RampStepper label={tr('Start')} value={ramp.start} min={50} max={150} step={5} suffix="%" onChange={(v) => setRamp({ start: v })} />
+            <RampStepper label={tr('Target')} value={ramp.target} min={50} max={150} step={5} suffix="%" onChange={(v) => setRamp({ target: v })} />
+            <RampStepper label={tr('Step')} value={ramp.step} min={1} max={25} step={1} suffix="%" onChange={(v) => setRamp({ step: v })} />
+            <RampStepper label={tr('Every')} value={ramp.everyLoops} min={1} max={16} step={1} suffix={ramp.everyLoops === 1 ? tr(' loop') : tr(' loops')} onChange={(v) => setRamp({ everyLoops: v })} />
           </div>
           <p className="font-mono text-xs text-muted" aria-live="polite">
-            Now {Math.round(speed * 100)}% ({Math.round(track.bpm * speed)} BPM) · {reached ? 'target reached' : loopMode === 'off' ? 'turn on a loop to ramp' : `next step in ${loopsToNext} loop${loopsToNext === 1 ? '' : 's'}`}
+            {tr('Now {speed}% ({bpm} BPM) · {value}', { speed: Math.round(speed * 100), bpm: Math.round(track.bpm * speed), value: reached ? tr('target reached') : loopMode === 'off' ? tr('turn on a loop to ramp') : trn('next step in {n} loop', 'next step in {n} loops', loopsToNext) })}
           </p>
           <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => setRamp({ start: ramp.start })}>
-            Restart ramp at {ramp.start}%
+            {tr('Restart ramp at {start}%', { start: ramp.start })}
           </Button>
         </div>
       )}
 
       {mode === 'play-along' && (
         <div className="space-y-2 rounded-lg border border-line p-2.5">
-          <span className="block text-xs font-semibold text-muted">Your instrument</span>
-          <Segmented<PlayAlongInstrument> label="Play-along instrument" size="sm" value={playAlong} onChange={setPlayAlong} options={PLAY_ALONG_INSTRUMENTS.map((p) => ({ value: p.id, label: p.label.replace(' / keys', '') }))} />
+          <span className="block text-xs font-semibold text-muted">{tr('Your instrument')}</span>
+          <Segmented<PlayAlongInstrument> label={tr('Play-along instrument')} size="sm" value={playAlong} onChange={setPlayAlong} options={PLAY_ALONG_INSTRUMENTS.map((p) => ({ value: p.id, label: nameOf(p.id) }))} />
           <p className="text-xs text-muted">
             {!hasStems
-              ? 'Full-mix track: nothing can be lowered — try a track with stems to take over a part.'
+              ? tr('Full-mix track: nothing can be lowered — try a track with stems to take over a part.')
               : lowered
-                ? `Lowered the ${stems.find((s) => s.id === lowered)?.label ?? lowered} stem so you can take over that part.`
+                ? tr('Lowered the {label} stem so you can take over that part.', { label: stems.find((s) => s.id === lowered)?.label ?? lowered })
                 : playAlong === 'vocals'
-                  ? 'No vocal stem to lower — sing over the full arrangement.'
-                  : `This track has no ${playAlong} stem, so nothing was lowered.`}
+                  ? tr('No vocal stem to lower — sing over the full arrangement.')
+                  : tr('This track has no {playAlong} stem, so nothing was lowered.', { playAlong })}
           </p>
         </div>
       )}
 
       <div className="flex items-center justify-between gap-2 rounded-lg bg-elevated px-2.5 py-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-          <Timer className="h-4 w-4" /> Session playback time
+          <Timer className="h-4 w-4" /> {tr('Session playback time')}
         </span>
         <span className="flex items-center gap-1">
           <span className="font-mono text-sm font-bold">{formatTime(seconds)}</span>
-          <IconButton size="sm" label="Reset session timer" onClick={resetPracticeTimer}>
+          <IconButton size="sm" label={tr('Reset session timer')} onClick={resetPracticeTimer}>
             <RotateCcw className="h-3.5 w-3.5" />
           </IconButton>
         </span>
@@ -332,7 +335,7 @@ function RampStepper({ label, value, min, max, step, suffix, onChange }: { label
   return (
     <div>
       <span className="mb-0.5 block text-[11px] font-semibold text-subtle">{label}</span>
-      <Stepper label={`Ramp ${label.toLowerCase()}`} value={value} min={min} max={max} step={step} onChange={onChange} format={(v) => `${v}${suffix}`} />
+      <Stepper label={tr('Ramp {label}', { label: label.toLowerCase() })} value={value} min={min} max={max} step={step} onChange={onChange} format={(v) => `${v}${suffix}`} />
     </div>
   );
 }
@@ -356,16 +359,16 @@ export function PlayAlongDisplay({ track, clock }: { track: BackingTrack; clock:
   const totalBeats = track.bars * bpb;
   const beatsLeft = (((nextStartBeat - curBeatAbs) % totalBeats) + totalBeats) % totalBeats || totalBeats;
   return (
-    <section className="card p-4" aria-label="Play along">
+    <section className="card p-4" aria-label={tr('Play along')}>
       <div className="flex items-stretch gap-3">
         <div className="flex-1 rounded-xl bg-amber-soft p-3 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber">Now</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-amber">{tr('Now')}</div>
           <div className="text-4xl font-extrabold tracking-tight sm:text-5xl" aria-live="polite">
             {show(cur.symbol)}
           </div>
         </div>
         <div className="flex w-[38%] flex-col justify-center rounded-xl bg-elevated p-3 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">Next · in {beatsLeft}</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Next · in {beatsLeft}', { beatsLeft })}</div>
           <div className="text-2xl font-bold text-muted sm:text-3xl">{show(next.symbol)}</div>
         </div>
       </div>
@@ -374,7 +377,7 @@ export function PlayAlongDisplay({ track, clock }: { track: BackingTrack; clock:
         <span>
           <span className="font-semibold text-fg">{PLAY_ALONG_INSTRUMENTS.find((p) => p.id === inst)?.label}: </span>
           {prettyNote(track.tips[inst])}
-          {transpose !== 0 && <span className="text-subtle"> (tips refer to the original key; chords above are transposed.)</span>}
+          {transpose !== 0 && <span className="text-subtle"> {tr('(tips refer to the original key; chords above are transposed.)')}</span>}
         </span>
       </p>
     </section>
@@ -392,7 +395,7 @@ export function QueuePanel() {
   if (!queue.length)
     return (
       <p className="text-sm text-muted">
-        The queue is empty. <Link to="/backing-tracks" className="font-semibold text-amber hover:underline">Browse tracks</Link>
+        {trx('The queue is empty. {browseTracks}', { browseTracks: <Link to="/backing-tracks" className="font-semibold text-amber hover:underline">{tr('Browse tracks')}</Link> })}
       </p>
     );
   return (
@@ -414,7 +417,7 @@ export function QueuePanel() {
                 </span>
               </button>
               {!current && (
-                <IconButton size="sm" label={`Remove ${t.title} from queue`} onClick={() => removeFromQueue(i)}>
+                <IconButton size="sm" label={tr('Remove {title} from queue', { title: t.title })} onClick={() => removeFromQueue(i)}>
                   <X className="h-4 w-4" />
                 </IconButton>
               )}
@@ -423,7 +426,7 @@ export function QueuePanel() {
         })}
       </ol>
       <Link to="/backing-tracks" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-fg">
-        <ListMusic className="h-3.5 w-3.5" /> Add more from the library
+        <ListMusic className="h-3.5 w-3.5" /> {tr('Add more from the library')}
       </Link>
     </div>
   );

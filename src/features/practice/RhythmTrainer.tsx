@@ -16,6 +16,8 @@ import { cn } from '@/utils/cn';
 import { formatRelative } from '@/utils/format';
 import { RHYTHM_EXERCISES, scoreTaps, targetTimes, type RhythmScore } from './rhythm';
 import { eventToHeardAudioTime, getTapCalibrationMs, setTapCalibrationMs } from './timing';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 type Phase = 'idle' | 'listening' | 'countin' | 'playing' | 'done' | 'calibrating';
 const BARS = 2;
@@ -124,9 +126,9 @@ export function RhythmTrainer() {
         const median = offsets[Math.floor(offsets.length / 2)];
         setTapCalibrationMs(median);
         setCalibration(Math.round(median));
-        toast.success('Calibrated', `Your device's tap latency is about ${Math.round(median)} ms; it will be compensated.`);
+        toast.success(tr('Calibrated'), tr("Your device's tap latency is about {median} ms; it will be compensated.", { median: Math.round(median) }));
       } else {
-        toast.warning('Not enough taps', 'Tap along with each click for both bars, then try again.');
+        toast.warning(tr('Not enough taps'), tr('Tap along with each click for both bars, then try again.'));
       }
       setPhase('idle');
       return;
@@ -168,12 +170,12 @@ export function RhythmTrainer() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Badge tone="amber">Level {ex.level}</Badge>
+          <Badge tone="amber">{tr('Level {level}', { level: ex.level })}</Badge>
           <h2 className="text-lg font-bold">{ex.name}</h2>
           <span className="text-sm text-muted">{ex.description}</span>
         </div>
         {/* pattern preview: one bar of 16 sixteenth slots with exact onset placement */}
-        <div className="relative mb-2 h-14 rounded-xl border border-line bg-elevated" aria-label={`Pattern: claps on beats ${ex.onsets.map((o) => (o + 1).toFixed(2).replace(/\.00$/, '')).join(', ')}`} role="img">
+        <div className="relative mb-2 h-14 rounded-xl border border-line bg-elevated" aria-label={tr('Pattern: claps on beats {notes}', { notes: ex.onsets.map((o) => (o + 1).toFixed(2).replace(/\.00$/, '')).join(', ') })} role="img">
           {[0, 1, 2, 3].map((b) => (
             <div key={b} className="absolute top-0 h-full border-l border-line-strong" style={{ left: `${(b / 4) * 100}%` }}>
               <span className="ml-1 font-mono text-[10px] text-subtle">{b + 1}</span>
@@ -183,7 +185,7 @@ export function RhythmTrainer() {
             <span key={i} className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber" style={{ left: `${(o / 4) * 100 + 1.5}%` }} />
           ))}
         </div>
-        <p className="mb-4 text-xs text-subtle">One bar shown. You'll hear a 1-bar count-in, then play the pattern for {BARS} bars.</p>
+        <p className="mb-4 text-xs text-subtle">{tr("One bar shown. You'll hear a 1-bar count-in, then play the pattern for {BARS} bars.", { BARS })}</p>
 
         {/* live timeline */}
         <div className="relative mb-4 h-24 overflow-hidden rounded-xl border border-line bg-surface" aria-hidden>
@@ -191,7 +193,7 @@ export function RhythmTrainer() {
             <div key={b} className={cn('absolute top-0 h-full border-l', b % 4 === 0 ? 'border-line-strong' : 'border-line')} style={{ left: `${(b / totalBeats) * 100}%` }} />
           ))}
           <div className="absolute inset-y-0 left-0 bg-blue-soft" style={{ width: `${(4 / totalBeats) * 100}%` }}>
-            <span className="ml-1 text-[10px] font-bold uppercase text-blue">count-in</span>
+            <span className="ml-1 text-[10px] font-bold uppercase text-blue">{tr('count-in')}</span>
           </div>
           {r?.targets.map((t, i) => {
             const res = score?.results[i];
@@ -201,7 +203,7 @@ export function RhythmTrainer() {
             <span key={i} className="absolute bottom-4 h-5 w-1 -translate-x-1/2 rounded-full bg-fg" style={{ left: `${posOf(t)}%` }} />
           ))}
           {active && <span className="absolute inset-y-0 w-0.5 bg-blue" style={{ left: `${progress * 100}%` }} />}
-          <span className="absolute bottom-0.5 right-1 text-[10px] text-subtle">amber = target · white = your taps</span>
+          <span className="absolute bottom-0.5 right-1 text-[10px] text-subtle">{tr('amber = target · white = your taps')}</span>
         </div>
 
         <button
@@ -214,7 +216,7 @@ export function RhythmTrainer() {
           className={cn('touch-none-select flex h-28 w-full flex-col items-center justify-center rounded-2xl border-2 text-lg font-bold transition-colors active:scale-[0.99]', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
         >
           <Hand className="mb-1 h-7 w-7" />
-          {phase === 'countin' ? 'Get ready…' : phase === 'playing' ? 'Tap here (or Space)' : phase === 'calibrating' ? 'Tap with every click' : 'Tap pad'}
+          {phase === 'countin' ? tr('Get ready…') : phase === 'playing' ? tr('Tap here (or Space)') : phase === 'calibrating' ? tr('Tap with every click') : tr('Tap pad')}
         </button>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -227,15 +229,15 @@ export function RhythmTrainer() {
                 setPhase('idle');
               }}
             >
-              Stop
+              {tr('Stop')}
             </Button>
           ) : (
             <>
               <Button variant="primary" icon={<Play className="h-4 w-4" />} onClick={() => begin('test')}>
-                Start exercise
+                {tr('Start exercise')}
               </Button>
               <Button icon={<Ear className="h-4 w-4" />} onClick={listen}>
-                Listen first
+                {tr('Listen first')}
               </Button>
             </>
           )}
@@ -243,31 +245,31 @@ export function RhythmTrainer() {
 
         {score && phase === 'done' && (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-live="polite">
-            <Stat label="Accuracy" value={`${Math.round(score.accuracy * 100)}%`} icon={<Target className="h-3.5 w-3.5" />} />
-            <Stat label="Hits" value={`${score.hits}/${score.results.length}`} hint={score.extraTaps ? `${score.extraTaps} extra taps` : 'no extra taps'} />
-            <Stat label="Avg timing" value={`${score.meanOffsetMs > 0 ? '+' : ''}${Math.round(score.meanOffsetMs)} ms`} hint={Math.abs(score.meanOffsetMs) < 10 ? 'centered' : score.meanOffsetMs < 0 ? 'you rush (early)' : 'you drag (late)'} />
-            <Stat label="Avg error" value={`${Math.round(score.meanAbsOffsetMs)} ms`} hint={`window ±${ex.windowMs} ms`} />
+            <Stat label={tr('Accuracy')} value={`${Math.round(score.accuracy * 100)}%`} icon={<Target className="h-3.5 w-3.5" />} />
+            <Stat label={tr('Hits')} value={`${score.hits}/${score.results.length}`} hint={score.extraTaps ? tr('{extraTaps} extra taps', { extraTaps: score.extraTaps }) : tr('no extra taps')} />
+            <Stat label={tr('Avg timing')} value={`${score.meanOffsetMs > 0 ? '+' : ''}${Math.round(score.meanOffsetMs)} ms`} hint={Math.abs(score.meanOffsetMs) < 10 ? tr('centered') : score.meanOffsetMs < 0 ? tr('you rush (early)') : tr('you drag (late)')} />
+            <Stat label={tr('Avg error')} value={`${Math.round(score.meanAbsOffsetMs)} ms`} hint={tr('window ±{windowMs} ms', { windowMs: ex.windowMs })} />
           </div>
         )}
       </div>
 
       <div className="space-y-4">
-        <Panel title="Exercise">
+        <Panel title={tr('Exercise')}>
           <div className="space-y-3">
-            <Select label="Pattern" value={exId} onChange={setExId} options={RHYTHM_EXERCISES.map((e) => ({ value: e.id, label: `L${e.level} · ${e.name}` }))} />
-            <Slider label="Tempo" value={bpm} min={40} max={160} onChange={setBpm} format={(v) => `${v} BPM`} disabled={active} />
+            <Select label={tr('Pattern')} value={exId} onChange={setExId} options={RHYTHM_EXERCISES.map((e) => ({ value: e.id, label: `L${e.level} · ${e.name}` }))} />
+            <Slider label={tr('Tempo')} value={bpm} min={40} max={160} onChange={setBpm} format={(v) => `${v} BPM`} disabled={active} />
             <p className="text-xs text-muted">
-              Timing is measured against the audio clock with output-latency compensation. Tap with <Kbd>Space</Kbd>, <Kbd>J</Kbd>, or the pad.
+              {trx('Timing is measured against the audio clock with output-latency compensation. Tap with {space}, {J}, or the pad.', { space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
             </p>
           </div>
         </Panel>
-        <Panel title="Latency calibration" action={<Gauge className="h-4 w-4 text-subtle" />}>
+        <Panel title={tr('Latency calibration')} action={<Gauge className="h-4 w-4 text-subtle" />}>
           <p className="text-sm text-muted">
-            Current offset: <span className="font-mono text-fg">{calibration} ms</span>. Bluetooth headphones and some devices add delay — calibrate by tapping along with 8 clicks.
+            {trx('Current offset: {calibration}. Bluetooth headphones and some devices add delay — calibrate by tapping along with 8 clicks.', { calibration: <span className="font-mono text-fg">{calibration} ms</span> })}
           </p>
           <div className="mt-3 flex gap-2">
             <Button size="sm" onClick={() => begin('calibrate')} disabled={active}>
-              Calibrate
+              {tr('Calibrate')}
             </Button>
             <Button
               size="sm"
@@ -277,13 +279,13 @@ export function RhythmTrainer() {
                 setCalibration(0);
               }}
             >
-              Reset
+              {tr('Reset')}
             </Button>
           </div>
         </Panel>
-        <Panel title="Recent results">
+        <Panel title={tr('Recent results')}>
           {!history?.length ? (
-            <p className="text-sm text-muted">No attempts yet.</p>
+            <p className="text-sm text-muted">{tr('No attempts yet.')}</p>
           ) : (
             <ul className="space-y-1.5">
               {history.map((h) => (

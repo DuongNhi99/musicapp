@@ -6,6 +6,7 @@ import { toast } from '@/components/feedback/toast';
 import { playbackBytes } from '@/services/backing-tracks/offlineCache';
 import type { BackingTrack } from '@/services/backing-tracks/types';
 import { ensureOfflineScan, useOfflineTracks } from '../useOfflineTracks';
+import { tr } from '@/i18n';
 
 const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
 
@@ -20,7 +21,7 @@ export function OfflineBadge({ trackId }: { trackId: string }) {
   if (e.status === 'saved')
     return (
       <Badge tone="green">
-        <CheckCircle2 className="h-3 w-3" /> Offline
+        <CheckCircle2 className="h-3 w-3" /> {tr('Offline')}
       </Badge>
     );
   if (e.status === 'saving')
@@ -41,14 +42,14 @@ export function OfflineButton({ track, size = 'md' }: { track: BackingTrack; siz
 
   if (e.status === 'unsupported')
     return (
-      <Button size={size} variant="ghost" disabled icon={<CloudOff className="h-4 w-4" />} title="Offline saving needs https and Cache Storage support">
-        Offline unavailable
+      <Button size={size} variant="ghost" disabled icon={<CloudOff className="h-4 w-4" />} title={tr('Offline saving needs https and Cache Storage support')}>
+        {tr('Offline unavailable')}
       </Button>
     );
   if (e.status === 'saving')
     return (
       <Button size={size} variant="blue" disabled icon={<Loader2 className="h-4 w-4 animate-spin" />} aria-live="polite">
-        Saving… {Math.round(e.progress * 100)}%
+        {tr('Saving… {progress}%', { progress: Math.round(e.progress * 100) })}
       </Button>
     );
   if (e.status === 'saved')
@@ -59,14 +60,14 @@ export function OfflineButton({ track, size = 'md' }: { track: BackingTrack; siz
         icon={<Trash2 className="h-4 w-4" />}
         onClick={async () => {
           await remove(track.id);
-          toast.info('Offline copy removed', track.title);
+          toast.info(tr('Offline copy removed'), track.title);
         }}
-        title="Saved for offline use — click to remove the offline copy"
+        title={tr('Saved for offline use — click to remove the offline copy')}
       >
         <span className="inline-flex items-center gap-1 text-green">
-          <CheckCircle2 className="h-4 w-4" /> Saved
+          <CheckCircle2 className="h-4 w-4" /> {tr('Saved')}
         </span>
-        <span className="text-muted">· Remove</span>
+        <span className="text-muted">{tr('· Remove')}</span>
       </Button>
     );
   return (
@@ -78,12 +79,12 @@ export function OfflineButton({ track, size = 'md' }: { track: BackingTrack; siz
         onClick={async () => {
           await save(track.id);
           const after = useOfflineTracks.getState().entries[track.id];
-          if (after?.status === 'saved') toast.success('Saved for offline', `${track.title} · ${mb(bytes)}`);
-          else if (after?.error) toast.error('Could not save offline', after.error);
+          if (after?.status === 'saved') toast.success(tr('Saved for offline'), `${track.title} · ${mb(bytes)}`);
+          else if (after?.error) toast.error(tr('Could not save offline'), after.error);
         }}
         disabled={e.status === 'unknown'}
       >
-        {e.status === 'error' ? 'Retry save' : 'Save offline'} <span className="font-mono text-xs text-muted">{mb(bytes)}</span>
+        {e.status === 'error' ? tr('Retry save') : tr('Save offline')} <span className="font-mono text-xs text-muted">{mb(bytes)}</span>
       </Button>
       {e.status === 'error' && e.error && <p className="max-w-xs text-xs text-red">{e.error}</p>}
     </div>

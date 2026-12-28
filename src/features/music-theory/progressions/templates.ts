@@ -1,4 +1,5 @@
 import type { Mode } from '@/utils/music/keys';
+import { tr } from '@/i18n';
 
 /**
  * Curated progression templates. Every chord is expressed relative to the
@@ -14,12 +15,12 @@ import type { Mode } from '@/utils/music/keys';
 export type Genre = 'pop' | 'emotional' | 'rock' | 'jazz' | 'blues' | 'lofi';
 
 export const GENRES: { id: Genre; label: string; blurb: string }[] = [
-  { id: 'pop', label: 'Pop', blurb: 'Diatonic four-chord loops that carry most of the charts.' },
-  { id: 'emotional', label: 'Emotional', blurb: 'Starts on or leans into minor chords; ballads and film moments.' },
-  { id: 'rock', label: 'Classic Rock', blurb: 'Borrowed ♭VII / ♭VI chords and I–IV–V drive.' },
-  { id: 'jazz', label: 'Jazz', blurb: 'Seventh chords, ii–V–I motion and turnarounds.' },
-  { id: 'blues', label: 'Blues', blurb: '8, 12 and 16-bar dominant-7th forms.' },
-  { id: 'lofi', label: 'Lo-fi', blurb: 'Lazy maj7, m7 and 9th colours over a swung beat.' },
+  { id: 'pop', label: tr('Pop'), blurb: tr('Diatonic four-chord loops that carry most of the charts.') },
+  { id: 'emotional', label: tr('Emotional'), blurb: tr('Starts on or leans into minor chords; ballads and film moments.') },
+  { id: 'rock', label: tr('Classic Rock'), blurb: tr('Borrowed ♭VII / ♭VI chords and I–IV–V drive.') },
+  { id: 'jazz', label: tr('Jazz'), blurb: tr('Seventh chords, ii–V–I motion and turnarounds.') },
+  { id: 'blues', label: tr('Blues'), blurb: tr('8, 12 and 16-bar dominant-7th forms.') },
+  { id: 'lofi', label: tr('Lo-fi'), blurb: tr('Lazy maj7, m7 and 9th colours over a swung beat.') },
 ];
 
 export const GENRE_LABEL: Record<Genre, string> = Object.fromEntries(GENRES.map((g) => [g.id, g.label])) as Record<Genre, string>;

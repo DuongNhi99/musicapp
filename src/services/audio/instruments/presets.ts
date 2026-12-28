@@ -2,6 +2,7 @@ import * as Tone from 'tone';
 import { Instrument } from './Instrument';
 import { audioEngine, AudioUnsupportedError } from '../AudioEngine';
 import { renderPluckSet, type PluckModel } from './pluckedString';
+import { tr } from '@/i18n';
 
 export type InstrumentPresetId =
   | 'grand-piano'
@@ -26,23 +27,23 @@ export interface PresetMeta {
 }
 
 export const KEYBOARD_PRESETS: PresetMeta[] = [
-  { id: 'grand-piano', name: 'Grand Piano', engine: 'Sampled (Salamander Grand, CC-BY)' },
-  { id: 'electric-piano', name: 'Electric Piano', engine: 'FM synthesis' },
-  { id: 'organ', name: 'Organ', engine: 'Additive drawbar synthesis' },
-  { id: 'synth', name: 'Synth', engine: 'Subtractive (saw + filter)' },
-  { id: 'strings', name: 'Strings', engine: 'Detuned saw ensemble' },
+  { id: 'grand-piano', name: tr('Grand Piano'), engine: tr('Sampled (Salamander Grand, CC-BY)') },
+  { id: 'electric-piano', name: tr('Electric Piano'), engine: tr('FM synthesis') },
+  { id: 'organ', name: tr('Organ'), engine: tr('Additive drawbar synthesis') },
+  { id: 'synth', name: tr('Synth'), engine: tr('Subtractive (saw + filter)') },
+  { id: 'strings', name: tr('Strings'), engine: tr('Detuned saw ensemble') },
 ];
 
 export const PRESET_META: Record<InstrumentPresetId, PresetMeta> = {
   ...Object.fromEntries(KEYBOARD_PRESETS.map((p) => [p.id, p])),
-  'acoustic-guitar': { id: 'acoustic-guitar', name: 'Acoustic Guitar', engine: 'Karplus–Strong physical model' },
-  'electric-guitar': { id: 'electric-guitar', name: 'Clean Electric', engine: 'Karplus–Strong physical model' },
-  'nylon-guitar': { id: 'nylon-guitar', name: 'Nylon Guitar (sampled)', engine: 'Sampled (Univ. of Iowa MIS classical guitar, via tonejs-instruments, CC-BY)' },
-  'bass-guitar': { id: 'bass-guitar', name: 'Electric Bass', engine: 'Karplus–Strong physical model' },
-  ukulele: { id: 'ukulele', name: 'Ukulele', engine: 'Karplus–Strong physical model' },
-  lyre: { id: 'lyre', name: 'Lyre Harp', engine: 'Karplus–Strong physical model' },
-  violin: { id: 'violin', name: 'Violin (sampled)', engine: 'Sampled (VSCO 2 CE violin, via tonejs-instruments, CC-BY)' },
-  'violin-pizz': { id: 'violin-pizz', name: 'Violin pizzicato', engine: 'Karplus–Strong physical model' },
+  'acoustic-guitar': { id: 'acoustic-guitar', name: tr('Acoustic Guitar'), engine: tr('Karplus–Strong physical model') },
+  'electric-guitar': { id: 'electric-guitar', name: tr('Clean Electric'), engine: tr('Karplus–Strong physical model') },
+  'nylon-guitar': { id: 'nylon-guitar', name: tr('Nylon Guitar (sampled)'), engine: tr('Sampled (Univ. of Iowa MIS classical guitar, via tonejs-instruments, CC-BY)') },
+  'bass-guitar': { id: 'bass-guitar', name: tr('Electric Bass'), engine: tr('Karplus–Strong physical model') },
+  ukulele: { id: 'ukulele', name: tr('Ukulele'), engine: tr('Karplus–Strong physical model') },
+  lyre: { id: 'lyre', name: tr('Lyre Harp'), engine: tr('Karplus–Strong physical model') },
+  violin: { id: 'violin', name: tr('Violin (sampled)'), engine: tr('Sampled (VSCO 2 CE violin, via tonejs-instruments, CC-BY)') },
+  'violin-pizz': { id: 'violin-pizz', name: tr('Violin pizzicato'), engine: tr('Karplus–Strong physical model') },
 } as Record<InstrumentPresetId, PresetMeta>;
 
 const PIANO_SAMPLE_NOTES = (() => {

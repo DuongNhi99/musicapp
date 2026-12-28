@@ -1,5 +1,6 @@
 import { Midi } from '@tonejs/midi';
 import type { MeasureInfo, PartInfo, PlaybackNote, PlaybackScore, TempoEvent } from '@/services/notation/types';
+import { tr } from '@/i18n';
 
 /**
  * Standard MIDI File → PlaybackScore. MIDI has no engraving information
@@ -12,7 +13,7 @@ export function midiToPlaybackScore(data: ArrayBuffer | Uint8Array, fallbackTitl
   try {
     midi = new Midi(data);
   } catch (e) {
-    throw new Error(`Could not read this MIDI file${e instanceof Error ? `: ${e.message}` : '.'}`);
+    throw new Error(tr('Could not read this MIDI file{value}', { value: e instanceof Error ? `: ${e.message}` : '.' }));
   }
   const ppq = midi.header.ppq || 480;
   const toBeats = (ticks: number) => Math.round((ticks / ppq) * 1e6) / 1e6;
@@ -30,7 +31,7 @@ export function midiToPlaybackScore(data: ArrayBuffer | Uint8Array, fallbackTitl
     const part = parts.length;
     parts.push({
       id: `T${part + 1}`,
-      name: track.name?.trim() || track.instrument.name || `Track ${part + 1}`,
+      name: track.name?.trim() || track.instrument.name || tr('Track {part}', { part: part + 1 }),
       staves: [{ number: 1, clef: 'none', isTab: false }],
       isGrandStaff: false,
       program: track.instrument.number,
@@ -49,8 +50,8 @@ export function midiToPlaybackScore(data: ArrayBuffer | Uint8Array, fallbackTitl
       });
     }
   });
-  if (skippedDrums) warnings.push('Percussion (channel 10) tracks are not played.');
-  if (!notes.length) throw new Error('This MIDI file contains no playable notes.');
+  if (skippedDrums) warnings.push(tr('Percussion (channel 10) tracks are not played.'));
+  if (!notes.length) throw new Error(tr('This MIDI file contains no playable notes.'));
   notes.sort((a, b) => a.startBeat - b.startBeat || a.midi - b.midi);
 
   // tempo map (quarter-note bpm)

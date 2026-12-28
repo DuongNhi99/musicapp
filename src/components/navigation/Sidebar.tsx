@@ -5,6 +5,7 @@ import { NAV_ITEMS, isNavActive, type NavItem } from './navItems';
 import { cn } from '@/utils/cn';
 import { Kbd } from '@/components/ui/display';
 import { Logo } from './Logo';
+import { tr } from '@/i18n';
 
 export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boolean; onToggle: () => void; onOpenPalette: () => void }) {
   const { pathname } = useLocation();
@@ -41,7 +42,7 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
   return (
     <aside
       className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface md:flex', collapsed ? 'w-[72px]' : 'w-[232px]')}
-      aria-label="Main navigation"
+      aria-label={tr('Main navigation')}
     >
       <div className={cn('flex h-16 items-center gap-2 px-4', collapsed && 'justify-center px-0')}>
         <Logo compact={collapsed} />
@@ -51,12 +52,12 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
           type="button"
           onClick={onOpenPalette}
           className={cn('flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-elevated px-2.5 text-sm text-subtle hover:text-fg', collapsed && 'justify-center px-0')}
-          aria-label={collapsed ? 'Search and quick actions' : undefined}
+          aria-label={collapsed ? tr('Search and quick actions') : undefined}
         >
           <Search className="h-4 w-4" />
           {!collapsed && (
             <>
-              <span className="flex-1 text-left">Search…</span>
+              <span className="flex-1 text-left">{tr('Search…')}</span>
               <Kbd>Ctrl K</Kbd>
             </>
           )}
@@ -68,12 +69,12 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
           type="button"
           onClick={toggleMore}
           aria-expanded={moreOpen}
-          aria-label={collapsed ? 'More tools' : undefined}
-          title={collapsed ? 'More tools' : undefined}
+          aria-label={collapsed ? tr('More tools') : undefined}
+          title={collapsed ? tr('More tools') : undefined}
           className={cn('mt-3 flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-xs font-bold text-subtle hover:bg-elevated hover:text-fg', collapsed && 'justify-center px-0')}
         >
           <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', !moreOpen && '-rotate-90')} />
-          {!collapsed && 'More tools'}
+          {!collapsed && tr('More tools')}
         </button>
         {/* closed: still show where you are if the current page lives in here */}
         {(moreOpen ? more : more.filter((n) => isNavActive(n, pathname))).map(renderItem)}
@@ -83,10 +84,10 @@ export function Sidebar({ collapsed, onToggle, onOpenPalette }: { collapsed: boo
           type="button"
           onClick={onToggle}
           className={cn('flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-sm text-subtle hover:bg-elevated hover:text-fg', collapsed && 'justify-center px-0')}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? tr('Expand sidebar') : tr('Collapse sidebar')}
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-          {!collapsed && 'Collapse'}
+          {!collapsed && tr('Collapse')}
         </button>
       </div>
     </aside>

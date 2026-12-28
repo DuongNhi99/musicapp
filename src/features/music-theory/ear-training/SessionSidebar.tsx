@@ -8,26 +8,28 @@ import { db } from '@/services/storage/db';
 import { formatRelative } from '@/utils/format';
 import { describeModeKey, DIFFICULTIES } from './questions';
 import type { SessionStats } from './useEarSession';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 export function SessionStatsPanel({ stats, onEnd }: { stats: SessionStats; onEnd: () => void }) {
   const accuracy = stats.total ? stats.correct / stats.total : 0;
   return (
     <Panel
-      title="This session"
+      title={tr('This session')}
       action={
         <Button size="sm" variant="outline" onClick={onEnd} disabled={!stats.total}>
-          End & save
+          {tr('End & save')}
         </Button>
       }
     >
       <div className="grid grid-cols-2 gap-2">
-        <Stat label="Score" icon={<Target className="h-3.5 w-3.5" />} value={`${stats.correct}/${stats.total}`} />
-        <Stat label="Accuracy" value={stats.total ? `${Math.round(accuracy * 100)}%` : '—'} />
-        <Stat label="Streak" icon={<Flame className="h-3.5 w-3.5" />} value={stats.streak} />
-        <Stat label="Best" icon={<Trophy className="h-3.5 w-3.5" />} value={stats.bestStreak} />
+        <Stat label={tr('Score')} icon={<Target className="h-3.5 w-3.5" />} value={`${stats.correct}/${stats.total}`} />
+        <Stat label={tr('Accuracy')} value={stats.total ? `${Math.round(accuracy * 100)}%` : '—'} />
+        <Stat label={tr('Streak')} icon={<Flame className="h-3.5 w-3.5" />} value={stats.streak} />
+        <Stat label={tr('Best')} icon={<Trophy className="h-3.5 w-3.5" />} value={stats.bestStreak} />
       </div>
-      {stats.total > 0 && <ProgressBar className="mt-3" value={accuracy} tone="green" label="Session accuracy" size="sm" />}
-      <p className="mt-2 text-xs text-subtle">Saved automatically when you switch mode, difficulty or leave the page.</p>
+      {stats.total > 0 && <ProgressBar className="mt-3" value={accuracy} tone="green" label={tr('Session accuracy')} size="sm" />}
+      <p className="mt-2 text-xs text-subtle">{tr('Saved automatically when you switch mode, difficulty or leave the page.')}</p>
     </Panel>
   );
 }
@@ -35,11 +37,11 @@ export function SessionStatsPanel({ stats, onEnd }: { stats: SessionStats; onEnd
 export function SessionHistory() {
   const rows = useLiveQuery(() => db.earTraining.orderBy('createdAt').reverse().limit(10).toArray(), []);
   return (
-    <Panel title="Recent sessions">
+    <Panel title={tr('Recent sessions')}>
       {rows === undefined ? (
-        <p className="py-4 text-center text-sm text-muted">Loading…</p>
+        <p className="py-4 text-center text-sm text-muted">{tr('Loading…')}</p>
       ) : rows.length === 0 ? (
-        <EmptyState icon={<History className="h-6 w-6" />} title="No sessions yet" description="Answer a few questions — your sessions will appear here." className="py-6" />
+        <EmptyState icon={<History className="h-6 w-6" />} title={tr('No sessions yet')} description={tr('Answer a few questions — your sessions will appear here.')} className="py-6" />
       ) : (
         <ul className="divide-y divide-line">
           {rows.map((r) => {
@@ -49,7 +51,7 @@ export function SessionHistory() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{describeModeKey(r.mode)}</p>
                   <p className="text-xs text-muted">
-                    {DIFFICULTIES.find((d) => d.id === r.difficulty)?.name ?? r.difficulty} · {formatRelative(r.createdAt)} · best streak <span className="font-mono">{r.bestStreak}</span>
+                    {trx('{name} · {time} · best streak {bestStreak}', { name: DIFFICULTIES.find((d) => d.id === r.difficulty)?.name ?? r.difficulty, time: formatRelative(r.createdAt), bestStreak: <span className="font-mono">{r.bestStreak}</span> })}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">

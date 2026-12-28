@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn';
 import { useBackingTrackPlayer } from './useBackingTrackPlayer';
 import { PlayPauseButton } from './components/Transport';
 import { TrackCover } from './components/TrackCover';
+import { tr } from '@/i18n';
 
 /**
  * Persistent compact player shown while a backing track is loaded. Rendered
@@ -41,7 +42,7 @@ export function MiniPlayer() {
   return (
     <div
       role="region"
-      aria-label="Now playing"
+      aria-label={tr('Now playing')}
       className={cn(
         'fixed z-40 animate-slide-up',
         'inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)]',
@@ -54,17 +55,17 @@ export function MiniPlayer() {
           className="group relative h-1.5 cursor-pointer bg-elevated-2"
           onPointerDown={onSeek}
           role="slider"
-          aria-label="Seek"
+          aria-label={tr('Seek')}
           aria-valuemin={0}
           aria-valuemax={Math.round(duration)}
           aria-valuenow={Math.round(position)}
-          aria-valuetext={`${formatTime(position)} of ${formatTime(duration)}`}
+          aria-valuetext={tr('{time} of {time2}', { time: formatTime(position), time2: formatTime(duration) })}
           tabIndex={-1}
         >
           <div className="h-full bg-amber" style={{ width: `${frac * 100}%` }} />
         </div>
         <div className="flex items-center gap-2 p-2 sm:gap-3">
-          <Link to={`/jam-studio?track=${track.id}`} className="shrink-0" aria-label="Open Jam Studio">
+          <Link to={`/jam-studio?track=${track.id}`} className="shrink-0" aria-label={tr('Open Jam Studio')}>
             <TrackCover track={track} className="h-11 w-11" rounded="rounded-lg" label={false} />
           </Link>
           <Link to={`/jam-studio?track=${track.id}`} className="min-w-0 flex-1">
@@ -72,12 +73,12 @@ export function MiniPlayer() {
             <span className="block truncate text-xs text-muted">
               {status === 'error' ? (
                 <span className="inline-flex items-center gap-1 text-red">
-                  <AlertTriangle className="h-3 w-3" /> {error ?? 'Could not load'}
+                  <AlertTriangle className="h-3 w-3" /> {error ?? tr('Could not load')}
                 </span>
               ) : status === 'loading' ? (
-                'Loading…'
+                tr('Loading…')
               ) : countIn > 0 ? (
-                <span className="font-bold text-amber">Count-in {countIn}</span>
+                <span className="font-bold text-amber">{tr('Count-in {countIn}', { countIn })}</span>
               ) : (
                 <>
                   <span className="font-mono">
@@ -85,7 +86,7 @@ export function MiniPlayer() {
                   </span>
                   <span className="px-1">·</span>
                   <span className="font-mono">{Math.round(track.bpm * speed)} BPM</span>
-                  {loopMode !== 'off' && <span className="text-amber"> · {loopMode === 'ab' ? 'A–B loop' : 'repeat'}</span>}
+                  {loopMode !== 'off' && <span className="text-amber"> · {loopMode === 'ab' ? tr('A–B loop') : tr('repeat')}</span>}
                 </>
               )}
             </span>
@@ -94,12 +95,12 @@ export function MiniPlayer() {
           <Link
             to={`/jam-studio?track=${track.id}`}
             className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-elevated hover:text-fg min-[380px]:grid"
-            aria-label="Open Jam Studio"
-            title="Open Jam Studio"
+            aria-label={tr('Open Jam Studio')}
+            title={tr('Open Jam Studio')}
           >
             <Maximize2 className="h-5 w-5" />
           </Link>
-          <IconButton label="Stop and close player" onClick={close}>
+          <IconButton label={tr('Stop and close player')} onClick={close}>
             <X className="h-5 w-5" />
           </IconButton>
         </div>

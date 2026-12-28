@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 export type ToastTone = 'info' | 'success' | 'warning' | 'error';
 
@@ -59,7 +60,7 @@ export function Toaster() {
                 </button>
               )}
             </div>
-            <button type="button" aria-label="Dismiss" onClick={() => dismiss(t.id)} className="text-subtle hover:text-fg">
+            <button type="button" aria-label={tr('Dismiss')} onClick={() => dismiss(t.id)} className="text-subtle hover:text-fg">
               <X className="h-4 w-4" />
             </button>
           </div>

@@ -13,6 +13,8 @@ import { midiToName } from '@/utils/music/notes';
 import type { EngineStatus } from '../engine/SheetPlaybackEngine';
 import type { PracticeMode } from '../prefs';
 import { MODE_INFO, type PlayerSettings, type TrackOption } from '../settings';
+import { tr } from '@/i18n';
+import { trx } from '@/i18n/rich';
 
 const SOUND_OPTIONS: { value: InstrumentPresetId; label: string }[] = [
   ...KEYBOARD_PRESETS.map((p) => ({ value: p.id, label: p.name })),
@@ -62,9 +64,9 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
 
   return (
     <div className="flex flex-col gap-3">
-      <Panel title="Practice mode">
+      <Panel title={tr('Practice mode')}>
         <Segmented<PracticeMode>
-          label="Practice mode"
+          label={tr('Practice mode')}
           value={s.mode}
           onChange={onMode}
           columns={3}
@@ -77,20 +79,20 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
             <p className="flex items-center gap-1.5 font-semibold text-fg">
               <Target className="h-3.5 w-3.5 text-blue" />
               {!s.userTracks.length
-                ? 'Choose which part you play below.'
+                ? tr('Choose which part you play below.')
                 : status.state === 'stopped' || status.state === 'paused'
                   ? ch.expected
-                    ? `Last run: ${Math.round(ch.accuracy * 100)}% — press Play for a new run`
-                    : 'Press Play and play your part in time.'
-                  : `Accuracy ${ch.expected ? Math.round(ch.accuracy * 100) : 0}%`}
+                    ? tr('Last run: {accuracy}% — press Play for a new run', { accuracy: Math.round(ch.accuracy * 100) })
+                    : tr('Press Play and play your part in time.')
+                  : tr('Accuracy {value}%', { value: ch.expected ? Math.round(ch.accuracy * 100) : 0 })}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular text-muted">
-              <span>Hits {ch.hits}/{ch.expected}</span>
-              <span>Missed {ch.misses}</span>
-              <span>Wrong/off-time {ch.wrong}</span>
-              {ch.hits > 0 && <span title="Negative = early">{ch.meanOffsetMs >= 0 ? '+' : ''}{Math.round(ch.meanOffsetMs)} ms avg</span>}
+              <span>{tr('Hits {hits}/{expected}', { hits: ch.hits, expected: ch.expected })}</span>
+              <span>{tr('Missed {misses}', { misses: ch.misses })}</span>
+              <span>{tr('Wrong/off-time {wrong}', { wrong: ch.wrong })}</span>
+              {ch.hits > 0 && <span title={tr('Negative = early')}>{tr('{offset} ms avg', { offset: `${ch.meanOffsetMs >= 0 ? '+' : ''}${Math.round(ch.meanOffsetMs)}` })}</span>}
               <button type="button" onClick={onResetStats} className="ml-auto inline-flex items-center gap-1 font-sans font-semibold text-muted hover:text-fg">
-                <RotateCcw className="h-3 w-3" /> Reset
+                <RotateCcw className="h-3 w-3" /> {tr('Reset')}
               </button>
             </div>
           </div>
@@ -99,7 +101,7 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
           <div className="mt-3 rounded-lg border border-green/30 bg-green-soft p-2.5 text-xs">
             {status.waitingFor ? (
               <p className="font-semibold text-fg">
-                Play:{' '}
+                {tr('Play:')}{' '}
                 {status.waitingFor.map((m) => (
                   <span key={m} className={status.waitHits.includes(m) ? 'mr-1 font-mono text-green line-through' : 'mr-1 font-mono text-green'}>
                     {midiToName(m)}
@@ -109,127 +111,127 @@ export function PracticePanel({ settings: s, onChange, onMode, measures, current
             ) : (
               <p className="text-muted">
                 {!tracks.length || !s.userTracks.length
-                  ? 'Choose which part you play below.'
+                  ? tr('Choose which part you play below.')
                   : status.state === 'stopped' || status.state === 'paused'
-                    ? 'Press Play — the music stops at each of your notes.'
-                    : 'Get ready for your next note…'}
+                    ? tr('Press Play — the music stops at each of your notes.')
+                    : tr('Get ready for your next note…')}
               </p>
             )}
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular text-muted">
-              <span>Prompts {stats.prompts}</span>
-              <span>Clean {stats.cleanHits}</span>
-              <span>Wrong notes {stats.wrongNotes}</span>
-              {stats.prompts > 0 && <span className="text-fg">{Math.round((stats.cleanHits / stats.prompts) * 100)}% first-try</span>}
+              <span>{tr('Prompts {prompts}', { prompts: stats.prompts })}</span>
+              <span>{tr('Clean {cleanHits}', { cleanHits: stats.cleanHits })}</span>
+              <span>{tr('Wrong notes {wrongNotes}', { wrongNotes: stats.wrongNotes })}</span>
+              {stats.prompts > 0 && <span className="text-fg">{tr('{cleanHits}% first-try', { cleanHits: Math.round((stats.cleanHits / stats.prompts) * 100) })}</span>}
               <button type="button" onClick={onResetStats} className="ml-auto inline-flex items-center gap-1 font-sans font-semibold text-muted hover:text-fg">
-                <RotateCcw className="h-3 w-3" /> Reset
+                <RotateCcw className="h-3 w-3" /> {tr('Reset')}
               </button>
             </div>
           </div>
         )}
       </Panel>
 
-      <Panel title="Your part">
+      <Panel title={tr('Your part')}>
         {tracks.length === 0 ? (
-          <p className="text-xs text-muted">No playable notes.</p>
+          <p className="text-xs text-muted">{tr('No playable notes.')}</p>
         ) : grandOnly ? (
           <Segmented
-            label="Hands you play"
+            label={tr('Hands you play')}
             value={handValue}
             onChange={setHands}
             fullWidth
             size="sm"
             options={[
-              { value: 'none', label: 'Neither' },
-              { value: 'right', label: 'Right' },
-              { value: 'left', label: 'Left' },
-              { value: 'both', label: 'Both' },
+              { value: 'none', label: tr('Neither') },
+              { value: 'right', label: tr('Right') },
+              { value: 'left', label: tr('Left') },
+              { value: 'both', label: tr('Both') },
             ]}
           />
         ) : (
           <div className="flex flex-col gap-2">
             {tracks.map((t) => (
-              <Toggle key={t.key} label={`I play: ${t.label}`} description={`${t.noteCount} notes`} checked={s.userTracks.includes(t.key)} onChange={(v) => toggleTrack(t.key, v)} />
+              <Toggle key={t.key} label={tr('I play: {label}', { label: t.label })} description={tr('{noteCount} notes', { noteCount: t.noteCount })} checked={s.userTracks.includes(t.key)} onChange={(v) => toggleTrack(t.key, v)} />
             ))}
           </div>
         )}
-        <p className="mt-2 text-xs text-muted">Parts you play are muted in the audio{s.waitForNotes ? ' and are what Wait mode listens for.' : s.challenge ? ' and are scored in real time by Challenge mode.' : '. Use Wait or Challenge mode to be checked.'}</p>
+        <p className="mt-2 text-xs text-muted">{tr('Parts you play are muted in the audio{value}', { value: s.waitForNotes ? tr(' and are what Wait mode listens for.') : s.challenge ? tr(' and are scored in real time by Challenge mode.') : tr('. Use Wait or Challenge mode to be checked.') })}</p>
       </Panel>
 
-      <Panel title="Tempo">
-        <Slider label="Speed" min={25} max={125} step={5} value={Math.round(s.speed * 100)} onChange={(v) => onChange({ speed: v / 100 })} format={(v) => `${v}%`} />
+      <Panel title={tr('Tempo')}>
+        <Slider label={tr('Speed')} min={25} max={125} step={5} value={Math.round(s.speed * 100)} onChange={(v) => onChange({ speed: v / 100 })} format={(v) => `${v}%`} />
         <div className="mt-2 flex items-end gap-2">
-          <Slider className="flex-1" label="Base tempo (♩/min)" min={30} max={240} step={1} value={tempoValue} onChange={(v) => onChange({ tempoOverride: v === Math.round(originalBpm) ? null : v })} format={(v) => `${v}${s.tempoOverride ? '' : ' (score)'}`} />
+          <Slider className="flex-1" label={tr('Base tempo (♩/min)')} min={30} max={240} step={1} value={tempoValue} onChange={(v) => onChange({ tempoOverride: v === Math.round(originalBpm) ? null : v })} format={(v) => `${v}${s.tempoOverride ? '' : tr(' (score)')}`} />
           {s.tempoOverride !== null && (
             <Button size="sm" variant="ghost" onClick={() => onChange({ tempoOverride: null })}>
-              Original
+              {tr('Original')}
             </Button>
           )}
         </div>
         <p className="mt-1.5 text-xs text-muted">
-          Playing at <span className="font-mono tabular text-fg">{Math.round(effectiveBpm)}</span> bpm. Tempo changes written in the score scale along.
+          {trx('Playing at {effectiveBpm} bpm. Tempo changes written in the score scale along.', { effectiveBpm: <span className="font-mono tabular text-fg">{Math.round(effectiveBpm)}</span> })}
         </p>
       </Panel>
 
-      <Panel title="Loop A–B">
-        <Toggle label="Loop selected bars" checked={s.loopOn} onChange={(v) => onChange({ loopOn: v })} />
+      <Panel title={tr('Loop A–B')}>
+        <Toggle label={tr('Loop selected bars')} checked={s.loopOn} onChange={(v) => onChange({ loopOn: v })} />
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <Select label="A (from)" value={String(s.loop.from)} options={measureOptions} onChange={(v) => onChange({ loop: { from: Number(v), to: Math.max(Number(v), s.loop.to) } })} />
-          <Select label="B (to)" value={String(s.loop.to)} options={measureOptions} onChange={(v) => onChange({ loop: { from: Math.min(Number(v), s.loop.from), to: Number(v) } })} />
+          <Select label={tr('A (from)')} value={String(s.loop.from)} options={measureOptions} onChange={(v) => onChange({ loop: { from: Number(v), to: Math.max(Number(v), s.loop.to) } })} />
+          <Select label={tr('B (to)')} value={String(s.loop.to)} options={measureOptions} onChange={(v) => onChange({ loop: { from: Math.min(Number(v), s.loop.from), to: Number(v) } })} />
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <Button size="sm" onClick={() => onChange({ loop: { from: currentMeasure, to: Math.max(currentMeasure, s.loop.to) } })}>
-            A = current bar
+            {tr('A = current bar')}
           </Button>
           <Button size="sm" onClick={() => onChange({ loop: { from: Math.min(currentMeasure, s.loop.from), to: currentMeasure } })}>
-            B = current bar
+            {tr('B = current bar')}
           </Button>
         </div>
       </Panel>
 
-      <Panel title="Count-in, click & view">
+      <Panel title={tr('Count-in, click & view')}>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">Count-in</span>
+            <span className="text-sm font-semibold">{tr('Count-in')}</span>
             <Segmented<0 | 1 | 2>
-              label="Count-in bars"
+              label={tr('Count-in bars')}
               size="sm"
               value={s.countIn}
               onChange={(v) => onChange({ countIn: v })}
               options={[
-                { value: 0, label: 'Off' },
-                { value: 1, label: '1 bar' },
-                { value: 2, label: '2 bars' },
+                { value: 0, label: tr('Off') },
+                { value: 1, label: tr('1 bar') },
+                { value: 2, label: tr('2 bars') },
               ]}
             />
           </div>
-          <Toggle label="Metronome click" description="Clicks on every beat, accent on the downbeat" checked={s.metronome} onChange={(v) => onChange({ metronome: v })} />
-          <Toggle label="Follow (auto-scroll)" description="Keep the playing measure in view" checked={s.follow} onChange={(v) => onChange({ follow: v })} />
+          <Toggle label={tr('Metronome click')} description={tr('Clicks on every beat, accent on the downbeat')} checked={s.metronome} onChange={(v) => onChange({ metronome: v })} />
+          <Toggle label={tr('Follow (auto-scroll)')} description={tr('Keep the playing measure in view')} checked={s.follow} onChange={(v) => onChange({ follow: v })} />
         </div>
       </Panel>
 
-      <Panel title="Transpose & sound">
+      <Panel title={tr('Transpose & sound')}>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold">Transpose</span>
-          <Stepper label="Transpose" min={-12} max={12} value={s.transpose} onChange={(v) => onChange({ transpose: v })} format={(v) => (v > 0 ? `+${v}` : `${v}`)} />
+          <span className="text-sm font-semibold">{tr('Transpose')}</span>
+          <Stepper label={tr('Transpose')} min={-12} max={12} value={s.transpose} onChange={(v) => onChange({ transpose: v })} format={(v) => (v > 0 ? `+${v}` : `${v}`)} />
         </div>
         <p className="mt-1.5 text-xs text-muted">
-          Applies to the audio{s.waitForNotes ? ' and to the notes Wait mode expects' : ''} only — the notation is not re-engraved{s.transpose !== 0 ? ', so what you hear differs from the page' : ''}.
+          {tr('Applies to the audio{value} only — the notation is not re-engraved{value2}.', { value: s.waitForNotes ? tr(' and to the notes Wait mode expects') : '', value2: s.transpose !== 0 ? tr(', so what you hear differs from the page') : '' })}
         </p>
-        <Select className="mt-3" label="Playback sound" value={preset} options={SOUND_OPTIONS} onChange={(v) => onPreset(v)} />
+        <Select className="mt-3" label={tr('Playback sound')} value={preset} options={SOUND_OPTIONS} onChange={(v) => onPreset(v)} />
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <Badge tone={loadState === 'ready' ? 'green' : loadState === 'loading' ? 'amber' : loadState === 'fallback' ? 'amber' : 'red'}>
-            {loadState === 'ready' ? 'Ready' : loadState === 'loading' ? 'Loading samples…' : loadState === 'fallback' ? 'Using synth fallback' : 'Sound unavailable'}
+            {loadState === 'ready' ? tr('Ready') : loadState === 'loading' ? tr('Loading samples…') : loadState === 'fallback' ? tr('Using synth fallback') : tr('Sound unavailable')}
           </Badge>
           <span>{PRESET_META[preset].engine}</span>
         </div>
       </Panel>
 
-      <Panel title="Sight reading" action={<Sparkles className="h-4 w-4 text-subtle" />}>
-        <p className="text-xs text-muted">Generates a brand-new melody you have never seen, then opens it in Wait mode (or Challenge, if selected) so every note you play is checked.</p>
-        <Select className="mt-2" label="Difficulty" value={String(level)} onChange={(v) => setLevel(Number(v) as SightLevel)} options={SIGHT_LEVELS.map((l) => ({ value: String(l.level), label: l.label }))} />
+      <Panel title={tr('Sight reading')} action={<Sparkles className="h-4 w-4 text-subtle" />}>
+        <p className="text-xs text-muted">{tr('Generates a brand-new melody you have never seen, then opens it in Wait mode (or Challenge, if selected) so every note you play is checked.')}</p>
+        <Select className="mt-2" label={tr('Difficulty')} value={String(level)} onChange={(v) => setLevel(Number(v) as SightLevel)} options={SIGHT_LEVELS.map((l) => ({ value: String(l.level), label: l.label }))} />
         <p className="mt-1 text-xs text-subtle">{SIGHT_LEVELS.find((l) => l.level === level)?.description}</p>
         <Button className="mt-2 w-full" variant={sightLevel ? 'primary' : 'secondary'} icon={<Sparkles className="h-4 w-4" />} onClick={() => onSightReading(level)}>
-          {sightLevel ? 'Next exercise' : 'New sight-reading exercise'}
+          {sightLevel ? tr('Next exercise') : tr('New sight-reading exercise')}
         </Button>
       </Panel>
     </div>

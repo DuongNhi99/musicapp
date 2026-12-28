@@ -19,13 +19,14 @@ import { COMMON_ROOTS, nameToMidi, pitchClass, pitchClassOfMidi, pretty } from '
 import { CIRCLE, describeKeySignature } from '@/utils/music/keys';
 import { TUNING_BY_ID, tuningMidi } from '@/utils/music/tunings';
 import { cn } from '@/utils/cn';
+import { tr } from '@/i18n';
 
 type Exercise = 'updown' | 'thirds' | 'fours' | 'twooct';
 const EXERCISES: { id: Exercise; label: string; desc: string }[] = [
-  { id: 'updown', label: 'Up & down', desc: 'One octave ascending and descending.' },
-  { id: 'twooct', label: 'Two octaves', desc: 'Extend the pattern across two octaves.' },
-  { id: 'thirds', label: 'In thirds', desc: '1-3, 2-4, 3-5… builds interval awareness.' },
-  { id: 'fours', label: 'Groups of four', desc: '1234, 2345, 3456… a classic finger sequence.' },
+  { id: 'updown', label: tr('Up & down'), desc: tr('One octave ascending and descending.') },
+  { id: 'twooct', label: tr('Two octaves'), desc: tr('Extend the pattern across two octaves.') },
+  { id: 'thirds', label: tr('In thirds'), desc: tr('1-3, 2-4, 3-5… builds interval awareness.') },
+  { id: 'fours', label: tr('Groups of four'), desc: tr('1234, 2345, 3456… a classic finger sequence.') },
 ];
 
 const GUITAR = TUNING_BY_ID['guitar-standard'];
@@ -141,23 +142,23 @@ export default function ScaleLibraryPage() {
 
   const addToPractice = async () => {
     const ref = `${root} ${scale.name}`;
-    await db.practiceItems.add({ type: 'scale', ref, label: `Scale: ${pretty(root)} ${scale.name}`, done: false, createdAt: Date.now() });
-    toast.success('Added to practice list', pretty(ref));
+    await db.practiceItems.add({ type: 'scale', ref, label: tr('Scale: {root} {name}', { root: pretty(root), name: scale.name }), done: false, createdAt: Date.now() });
+    toast.success(tr('Added to practice list'), pretty(ref));
   };
 
   return (
     <div>
-      <PageHeader title="Scale Library" subtitle="Every common scale and mode with correct spelling, formula, sound and fingerings." />
+      <PageHeader title={tr('Scale Library')} subtitle={tr('Every common scale and mode with correct spelling, formula, sound and fingerings.')} />
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[160px_1fr_auto]">
-        <Select label="Key" value={root} onChange={setRoot} options={COMMON_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
+        <Select label={tr('Key')} value={root} onChange={setRoot} options={COMMON_ROOTS.map((r) => ({ value: r, label: pretty(r) }))} />
         <Select
-          label="Scale"
+          label={tr('Scale')}
           value={scaleId}
           onChange={setScaleId}
-          options={SCALE_TYPES.map((s) => ({ value: s.id, label: `${s.name} — ${s.family}` }))}
+          options={SCALE_TYPES.map((s) => ({ value: s.id, label: `${s.name} — ${tr(s.family)}` }))}
         />
         <div className="flex items-end">
-          <Segmented label="Instrument view" value={view} onChange={setView} options={[{ value: 'guitar', label: 'Guitar' }, { value: 'piano', label: 'Piano' }]} />
+          <Segmented label={tr('Instrument view')} value={view} onChange={setView} options={[{ value: 'guitar', label: tr('Guitar') }, { value: 'piano', label: tr('Piano') }]} />
         </div>
       </div>
 
@@ -168,7 +169,7 @@ export default function ScaleLibraryPage() {
               <h2 className="text-xl font-bold">
                 {pretty(root)} {scale.name}
               </h2>
-              <Badge tone="blue">{scale.family}</Badge>
+              <Badge tone="blue">{tr(scale.family)}</Badge>
               <Badge>{scale.mood}</Badge>
             </div>
             <p className="mt-1 text-sm text-muted">{scale.description}</p>
@@ -186,7 +187,7 @@ export default function ScaleLibraryPage() {
                     }}
                     className={cn('flex flex-col items-center rounded-xl border py-2 transition-colors hover:border-line-strong', current !== null && pitchClassOfMidi(current) === pitchClass(n) ? 'border-green bg-green-soft' : i === 0 ? 'border-amber/50 bg-amber-soft' : 'border-line bg-elevated')}
                   >
-                    <span className="sr-only">Play </span>
+                    <span className="sr-only">{tr('Play')} </span>
                     <span className="text-lg font-extrabold">{pretty(n)}</span>
                     <span className="font-mono text-[11px] text-muted">{iv.degree}</span>
                   </button>
@@ -195,16 +196,16 @@ export default function ScaleLibraryPage() {
             </div>
             <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">Step pattern</dt>
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Step pattern')}</dt>
                 <dd className="font-mono">{stepPattern(scaleId)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">Formula</dt>
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Formula')}</dt>
                 <dd className="font-mono">{degreeFormula(scaleId)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">Key signature</dt>
-                <dd>{keyInfo ? describeKeySignature(keyInfo.accidentals) : scale.family === 'Modes' ? 'Borrowed from its parent major scale' : '—'}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Key signature')}</dt>
+                <dd>{keyInfo ? describeKeySignature(keyInfo.accidentals) : scale.family === 'Modes' ? tr('Borrowed from its parent major scale') : '—'}</dd>
               </div>
             </dl>
           </div>
@@ -225,13 +226,13 @@ export default function ScaleLibraryPage() {
                   instrument?.noteOn(m, v);
                 }}
                 onNoteOff={(m) => instrument?.noteOff(m)}
-                ariaLabel={`Piano showing ${root} ${scale.name}`}
+                ariaLabel={tr('Piano showing {root} {name}', { root, name: scale.name })}
               />
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-muted">Position</span>
-                  <Segmented label="Fretboard position" size="sm" value={position} onChange={setPosition} options={[0, 2, 5, 7, 9, 12].map((p) => ({ value: p, label: p === 0 ? 'Open' : `Fret ${p}` }))} />
+                  <span className="text-xs font-semibold text-muted">{tr('Position')}</span>
+                  <Segmented label={tr('Fretboard position')} size="sm" value={position} onChange={setPosition} options={[0, 2, 5, 7, 9, 12].map((p) => ({ value: p, label: p === 0 ? tr('Open') : tr('Fret {p}', { p }) }))} />
                 </div>
                 <Fretboard
                   tuning={tuningMidi(GUITAR)}
@@ -243,16 +244,16 @@ export default function ScaleLibraryPage() {
                     void ensureStarted();
                     instrument?.playNote(m, 1.2);
                   }}
-                  ariaLabel={`Guitar fretboard showing ${root} ${scale.name}`}
+                  ariaLabel={tr('Guitar fretboard showing {root} {name}', { root, name: scale.name })}
                 />
-                <p className="mt-2 text-xs text-muted">Numbers are suggested fingers (one finger per fret) for the selected position; “o” = open string. Amber = root.</p>
+                <p className="mt-2 text-xs text-muted">{tr('Numbers are suggested fingers (one finger per fret) for the selected position; “o” = open string. Amber = root.')}</p>
               </>
             )}
           </div>
         </div>
 
         <div className="space-y-4">
-          <Panel title="Hear & practise">
+          <Panel title={tr('Hear & practise')}>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-1.5">
                 {EXERCISES.map((e) => (
@@ -262,16 +263,16 @@ export default function ScaleLibraryPage() {
                 ))}
               </div>
               <p className="text-xs text-muted">{EXERCISES.find((e) => e.id === exercise)?.desc}</p>
-              <Slider label="Tempo (eighth notes)" value={bpm} min={40} max={200} onChange={setBpm} format={(v) => `${v} BPM`} />
+              <Slider label={tr('Tempo (eighth notes)')} value={bpm} min={40} max={200} onChange={setBpm} format={(v) => `${v} BPM`} />
               <Button variant={playing ? 'danger' : 'primary'} className="w-full" icon={playing ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />} onClick={play}>
-                {playing ? 'Stop' : 'Play exercise'}
+                {playing ? tr('Stop') : tr('Play exercise')}
               </Button>
               <Button variant="ghost" className="w-full" icon={<ListPlus className="h-4 w-4" />} onClick={addToPractice}>
-                Add to practice list
+                {tr('Add to practice list')}
               </Button>
             </div>
           </Panel>
-          <Panel title="Same notes, other names">
+          <Panel title={tr('Same notes, other names')}>
             <ul className="space-y-1 text-sm">
               {relatedModes(root, scaleId).map((r) => (
                 <li key={r.label}>
@@ -280,7 +281,7 @@ export default function ScaleLibraryPage() {
                   </button>
                 </li>
               ))}
-              {relatedModes(root, scaleId).length === 0 && <li className="text-muted">This scale isn’t a mode of the major scale.</li>}
+              {relatedModes(root, scaleId).length === 0 && <li className="text-muted">{tr('This scale isn’t a mode of the major scale.')}</li>}
             </ul>
           </Panel>
         </div>
