@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { User, Flame, Clock, BookOpen, Trophy, CheckCircle2, Circle, Settings as SettingsIcon } from 'lucide-react';
+import { User, Flame, Clock, BookOpen, Trophy, Settings as SettingsIcon } from 'lucide-react';
 import { useProgress } from '@/hooks/useProgress';
 import { useSettings } from '@/stores/settingsStore';
 import { db, localDay } from '@/services/storage/db';
@@ -12,8 +12,8 @@ import { PageHeader, ProgressBar, Stat, Badge } from '@/components/ui/display';
 import { ButtonLink } from '@/components/ui/Button';
 import { PageSkeleton } from '@/components/feedback/States';
 import { formatDuration, formatRelative } from '@/utils/format';
-import { cn } from '@/utils/cn';
 import { BadgeTile } from '../dashboard/BadgeIcon';
+import { QuestList } from '../dashboard/QuestList';
 import { WeekChart } from '../dashboard/WeekChart';
 import { locale, tr } from '@/i18n';
 import { nameOf } from '@/i18n/names';
@@ -149,15 +149,7 @@ export default function ProfilePage() {
           <Card>
             <CardHeader title={tr('Daily quests')} subtitle={tr('Reset at midnight')} />
             <CardBody className="space-y-2.5">
-              {progress.dailyQuests.map((q) => (
-                <Link key={q.id} to={q.link} className="flex items-center gap-2.5 rounded-lg p-1 hover:bg-elevated">
-                  {q.done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-green" /> : <Circle className="h-5 w-5 shrink-0 text-subtle" />}
-                  <div className="min-w-0 flex-1">
-                    <p className={cn('truncate text-sm font-semibold', q.done && 'text-muted line-through')}>{q.label}</p>
-                    {!q.done && <ProgressBar value={q.progress} size="sm" label={q.label} />}
-                  </div>
-                </Link>
-              ))}
+              <QuestList quests={progress.dailyQuests} />
               <div className="rounded-xl border border-line bg-elevated p-3">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-blue">{tr('Weekly challenge')}</p>
                 <p className="mt-0.5 text-sm font-semibold">{progress.weekly.label}</p>
@@ -183,6 +175,7 @@ export default function ProfilePage() {
                 <li>{tr('+{perPracticeMinute} XP per minute of active practice', { perPracticeMinute: XP_RULES.perPracticeMinute })}</li>
                 <li>{tr('+{perLesson} XP per completed lesson', { perLesson: XP_RULES.perLesson })}</li>
                 <li>{tr('+{perExercisePass} XP per lesson exercise passed at ≥ 80%', { perExercisePass: XP_RULES.perExercisePass })}</li>
+                <li>{tr('+{perReviewCorrect} XP per question right first time in a review or checkpoint', { perReviewCorrect: XP_RULES.perReviewCorrect })}</li>
                 <li>{tr('+{perEarCorrect} XP per correct ear-training answer', { perEarCorrect: XP_RULES.perEarCorrect })}</li>
                 <li>{tr('+{perRhythmPass} XP per rhythm exercise at ≥ 80%', { perRhythmPass: XP_RULES.perRhythmPass })}</li>
                 <li>{tr('+{perGoalDay} XP for each day you hit your goal', { perGoalDay: XP_RULES.perGoalDay })}</li>

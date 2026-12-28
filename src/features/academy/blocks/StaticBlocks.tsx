@@ -1,19 +1,17 @@
 import { useMemo } from 'react';
-import { AlertTriangle, Info, Lightbulb, Play, Video, ArrowRight } from 'lucide-react';
+import { AlertTriangle, Info, Lightbulb, Play, ArrowRight } from 'lucide-react';
 import { ButtonLink, Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/display';
 import { ChordDiagram } from '@/components/music/ChordDiagram';
 import { PianoKeyboard, type KeyTone } from '@/components/music/PianoKeyboard';
 import { Fretboard, posKey, type FretMark } from '@/components/music/Fretboard';
 import { cn } from '@/utils/cn';
 import { pretty } from '@/utils/music/notes';
-import type { CalloutBlock, ChordDiagramBlock, FretboardDiagramBlock, ListBlock, PianoDiagramBlock, TextBlock, VideoPlaceholderBlock } from '@/data/courses';
+import type { CalloutBlock, ChordDiagramBlock, FretboardDiagramBlock, ListBlock, PianoDiagramBlock, TextBlock } from '@/data/courses';
 import { SURFACE_STRING_NAMES, SURFACE_TUNING, fretChord, voicingMidi } from '@/data/courses/shapes';
 import { useBankInstrument } from '../audio/InstrumentBank';
 import { playNow } from '../audio/useSequencePlayer';
 import { RichText } from './RichText';
 import { tr } from '@/i18n';
-import { trx } from '@/i18n/rich';
 
 export function TextView({ block }: { block: TextBlock }) {
   return (
@@ -65,25 +63,6 @@ export function CalloutView({ block }: { block: CalloutBlock }) {
         )}
       </div>
     </aside>
-  );
-}
-
-/** Honest placeholder: this sample course ships without video. */
-export function VideoPlaceholderView({ block }: { block: VideoPlaceholderBlock }) {
-  return (
-    <figure className="overflow-hidden rounded-xl border border-dashed border-line-strong bg-elevated/40" aria-label={tr('Video placeholder: {title}', { title: block.title })}>
-      <div className="flex aspect-video max-h-64 w-full flex-col items-center justify-center gap-2 px-4 text-center">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-elevated text-subtle">
-          <Video className="h-6 w-6" />
-        </div>
-        <Badge tone="neutral">{tr('Placeholder')}</Badge>
-        <p className="text-sm font-bold text-fg">{tr('Video not included in this sample course')}</p>
-        <p className="max-w-sm text-xs text-muted">
-          {trx('Planned video: {title}', { title: <span className="font-semibold text-fg">{block.title}</span> })}
-          {block.minutes ? <span className="font-mono"> {tr('· ~{minutes} min', { minutes: block.minutes })}</span> : null}. {block.description}
-        </p>
-      </div>
-    </figure>
   );
 }
 

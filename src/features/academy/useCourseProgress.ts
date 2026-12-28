@@ -19,6 +19,8 @@ export interface CourseProgress {
   lastOpenedAt?: number;
   /** the lesson a "Continue" button should open */
   resumeLesson: Lesson;
+  /** stored course state: last lesson, jump unlocks, checkpoints */
+  state?: CourseState;
   /** progress rows keyed by lessonId (only lessons that exist in the course) */
   lessons: Record<string, LessonProgress>;
 }
@@ -61,6 +63,7 @@ export function computeCourseProgress(course: Course, rows: LessonProgress[], st
     lastLesson,
     lastOpenedAt: lastLesson ? state?.updatedAt : undefined,
     resumeLesson,
+    state,
     lessons,
   };
 }

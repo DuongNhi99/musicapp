@@ -12,19 +12,6 @@ export type CourseLevel = 'Beginner' | 'Basic' | 'Intermediate' | 'Advanced' | '
 export const COURSE_LEVELS: CourseLevel[] = ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
 export const COURSE_INSTRUMENTS: CourseInstrument[] = ['guitar', 'piano', 'theory', 'ukulele', 'bass', 'drums'];
 
-/**
- * Learning modes a lesson can offer (shown as tabs).
- * - watch: reading, diagrams, audio examples, video placeholders
- * - listen-repeat: the app plays a phrase, you play it back
- * - practice: hands-on drills (play the chord, play along with audio)
- * - follow-notes: the next target note is highlighted; advance by playing it
- * - challenge: the same exercises without hints, timed
- * - assessment: the lesson quiz (score saved)
- */
-export type LearningMode = 'watch' | 'listen-repeat' | 'practice' | 'follow-notes' | 'challenge' | 'assessment';
-
-export const LEARNING_MODES: LearningMode[] = ['watch', 'listen-repeat', 'practice', 'follow-notes', 'challenge', 'assessment'];
-
 /** Instrument surface an exercise is played on. */
 export type ExerciseSurface = 'piano' | 'guitar' | 'ukulele' | 'bass';
 
@@ -152,8 +139,8 @@ export interface AudioExampleBlock {
   loop?: boolean;
   /** optional visual step pattern (e.g. strumming D - D U), highlighted in time */
   pattern?: { labels: string[]; stepBeats: number };
-  /** shown in the Practice tab instead of Watch & Learn */
-  mode?: LearningMode;
+  /** something to play along with rather than just listen to */
+  mode?: 'practice';
 }
 
 export interface VideoPlaceholderBlock {
@@ -219,7 +206,6 @@ export interface DrumGrooveBlock {
   /** per voice: 'X' accent, 'x' normal hit, '.' rest — one character per step */
   rows: Partial<Record<DrumVoiceId, string>>;
   swing?: number;
-  mode?: LearningMode;
 }
 
 /** Tap a rhythm in time; scored against the audio clock (latency-compensated). */
@@ -254,8 +240,6 @@ export interface QuizBlock {
   type: 'quiz';
   title?: string;
   questions: QuizQuestion[];
-  /** fraction needed to pass (default 0.7) */
-  passMark?: number;
 }
 
 export type LessonBlock =
@@ -283,7 +267,6 @@ export interface Lesson {
   title: string;
   summary: string;
   minutes: number;
-  modes: LearningMode[];
   blocks: LessonBlock[];
 }
 
@@ -298,53 +281,40 @@ export interface Course {
   prerequisites: string[];
   tags: string[];
   lessons: Lesson[];
+  /** named groups of consecutive lessons on the learning path; one unit named after the course when omitted */
+  units?: { title: string; lessons: number }[];
   sample: boolean;
 }
 
-/* ---------------- mode helpers ---------------- */
+/* ---------------- helpers ---------------- */
+
+export type ExerciseBlock = ListenRepeatBlock | FollowNotesBlock | PlayChordBlock | RhythmTapBlock;
 
 const EXERCISE_TYPES: LessonBlockType[] = ['listen-repeat', 'follow-notes', 'play-chord', 'rhythm-tap'];
 
-export function isExerciseBlock(b: LessonBlock): b is ListenRepeatBlock | FollowNotesBlock | PlayChordBlock | RhythmTapBlock {
+export function isExerciseBlock(b: LessonBlock): b is ExerciseBlock {
   return EXERCISE_TYPES.includes(b.type);
 }
 
-/** Primary tab a block appears in. Exercise blocks additionally appear in Challenge. */
-export function blockMode(b: LessonBlock): LearningMode {
-  switch (b.type) {
-    case 'quiz':
-      return 'assessment';
-    case 'listen-repeat':
-      return 'listen-repeat';
-    case 'follow-notes':
-      return 'follow-notes';
-    case 'play-chord':
-    case 'rhythm-tap':
-      return 'practice';
-    case 'drum-groove':
-      return b.mode ?? 'watch';
-    case 'audio':
-      return b.mode ?? 'watch';
-    default:
-      return 'watch';
-  }
+export interface CourseUnit {
+  index: number;
+  title: string;
+  lessons: Lesson[];
 }
 
-export function blocksForMode(lesson: Lesson, mode: LearningMode): LessonBlock[] {
-  if (mode === 'challenge') return lesson.blocks.filter(isExerciseBlock);
-  return lesson.blocks.filter((b) => blockMode(b) === mode);
+/** The course split into the units shown on the learning path. */
+export function courseUnits(c: Course): CourseUnit[] {
+  let from = 0;
+  return (c.units ?? [{ title: c.title, lessons: c.lessons.length }]).map((u, index) => {
+    const lessons = c.lessons.slice(from, from + u.lessons);
+    from += u.lessons;
+    return { index, title: u.title, lessons };
+  });
 }
 
-/** Derive the available modes from a lesson's blocks (keeps data consistent). */
-export function deriveModes(blocks: LessonBlock[]): LearningMode[] {
-  const set = new Set<LearningMode>(blocks.map(blockMode));
-  if (blocks.some(isExerciseBlock)) set.add('challenge');
-  return LEARNING_MODES.filter((m) => set.has(m));
-}
-
-/** Authoring helper: fills `modes` from the blocks. */
-export function lesson(l: Omit<Lesson, 'modes'>): Lesson {
-  return { ...l, modes: deriveModes(l.blocks) };
+/** Authoring helper: type-checks a lesson. */
+export function lesson(l: Lesson): Lesson {
+  return l;
 }
 
 /** Authoring helper: fills `estimatedMinutes` from the lessons. */

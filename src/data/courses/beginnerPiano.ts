@@ -54,6 +54,10 @@ export const beginnerPiano: Course = course({
     'Start piano from zero. You will learn how the keyboard is laid out, name every white key, play in C five-finger position, read the treble clef, count note values with a metronome, build major chords and finish with Beethoven’s “Ode to Joy” — first the melody, then with left-hand chords. Use a real keyboard or the on-screen piano; every exercise checks the keys you play.',
   prerequisites: ['A keyboard or piano is optional — the on-screen piano works for every exercise', 'No prior music knowledge needed'],
   tags: ['note names', 'five-finger position', 'treble clef', 'major chords', 'melody'],
+  units: [
+    { title: 'Finding your way around the keys', lessons: 4 },
+    { title: 'Rhythm, chords and melodies', lessons: 4 },
+  ],
   sample: true,
   lessons: [
     lesson({
@@ -327,7 +331,6 @@ export const beginnerPiano: Course = course({
         {
           type: 'quiz',
           title: 'Course check',
-          passMark: 0.8,
           questions: [
             { prompt: 'B – D – G is which chord?', options: ['B minor', 'G major (inverted)', 'D major', 'E minor'], answer: 1, explanation: 'Same notes as G – B – D, rearranged: an inversion of G major.' },
             { prompt: 'Why use an inversion in the left hand?', options: ['It is louder', 'It keeps the hand close to the previous chord', 'It changes the chord quality', 'It is required by the key'], answer: 1, explanation: 'Inversions minimise hand movement between chords.' },

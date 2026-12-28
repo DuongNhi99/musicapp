@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Clock, GraduationCap, Layers, SearchX } from 'lucide-react';
+import { ArrowLeft, Clock, GraduationCap, Layers, SearchX } from 'lucide-react';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { PageHeader, ProgressBar, SampleTag } from '@/components/ui/display';
 import { Segmented } from '@/components/ui/controls';
@@ -16,14 +16,14 @@ import { trx } from '@/i18n/rich';
 type InstrumentFilter = 'all' | CourseInstrument;
 type LevelFilter = 'all' | CourseLevel;
 
-export default function AcademyPage() {
+export default function CoursesPage() {
   const [params, setParams] = useSearchParams();
   // start on the learner's own instrument; "All" is one tap away
   const focus = useSettings((s) => s.focusInstrument);
   const instrument = (params.get('instrument') as InstrumentFilter | null) ?? COURSE_INSTRUMENTS.find((i) => i === focus) ?? 'all';
   // each instrument has only a couple of courses, so level only filters the full list
   const level = instrument === 'all' ? ((params.get('level') as LevelFilter | null) ?? 'all') : 'all';
-  const { byCourse, recent } = useCourseProgress();
+  const { byCourse } = useCourseProgress();
 
   const setFilter = (key: 'instrument' | 'level', value: string) => {
     const next = new URLSearchParams(params);
@@ -33,7 +33,6 @@ export default function AcademyPage() {
   };
 
   const filtered = useMemo(() => COURSES.filter((c) => (instrument === 'all' || c.instrument === instrument) && (level === 'all' || c.level === level)), [instrument, level]);
-  const resume = recent.find((p) => !p.finished);
   const totals = useMemo(() => {
     const all = Object.values(byCourse);
     return { done: all.reduce((a, p) => a + p.completed, 0), total: all.reduce((a, p) => a + p.total, 0) };
@@ -41,28 +40,15 @@ export default function AcademyPage() {
 
   return (
     <div className="space-y-5">
+      <Link to="/learn" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
+        <ArrowLeft className="h-4 w-4" /> {tr('Learn')}
+      </Link>
       <PageHeader
-        title={tr('Learn')}
+        title={tr('All courses')}
         subtitle={tr('Structured courses with interactive, self-checking exercises.')}
         icon={<GraduationCap className="h-5 w-5" />}
         actions={<SampleTag>{tr('Sample courses')}</SampleTag>}
       />
-
-      {resume && (
-        <Link to={`/learn/${resume.courseId}/${resume.resumeLesson.id}`} className="card group flex items-center gap-3 p-4 transition-colors hover:border-line-strong sm:gap-4">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-soft text-amber">
-            <InstrumentIcon instrument={resume.course.instrument} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Continue where you left off')}</div>
-            <div className="truncate text-sm font-bold text-fg sm:text-base">{resume.resumeLesson.title}</div>
-            <div className="truncate text-xs text-muted">
-              {trx('{title} · {completed} lessons done', { title: resume.course.title, completed: <span className="font-mono">{resume.completed}/{resume.total}</span> })}
-            </div>
-          </div>
-          <ArrowRight className="h-5 w-5 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-amber" />
-        </Link>
-      )}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 space-y-2">
@@ -153,14 +139,9 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
         </div>
         <ProgressBar value={progress.fraction} tone={progress.finished ? 'green' : 'amber'} size="sm" label={tr('{title} progress', { title: c.title })} />
       </div>
-      <div className="mt-4 flex gap-2">
-        <ButtonLink to={`/learn/${c.id}`} variant="secondary" size="sm" className="flex-1">
-          {tr('Details')}
-        </ButtonLink>
-        <ButtonLink to={`/learn/${c.id}/${progress.resumeLesson.id}`} variant={progress.started && !progress.finished ? 'primary' : 'outline'} size="sm" className="flex-1">
-          {progress.finished ? tr('Review') : progress.started ? tr('Continue') : tr('Start')}
-        </ButtonLink>
-      </div>
+      <ButtonLink to={`/learn/${c.id}`} variant={progress.started && !progress.finished ? 'primary' : 'secondary'} size="sm" className="mt-4">
+        {progress.finished ? tr('Review') : progress.started ? tr('Continue') : tr('Start')}
+      </ButtonLink>
     </article>
   );
 }

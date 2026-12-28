@@ -1,9 +1,9 @@
-import type { LessonBlock } from '@/data/courses';
+import type { ExerciseBlock } from '@/data/courses';
 import type { ExerciseRecord } from '@/services/storage/db';
 import type { ExerciseResult } from '../progressActions';
+import type { LearnBlock } from '../session';
 import { AudioExampleView } from './AudioExampleView';
-import { QuizView, type QuizResult } from './QuizView';
-import { CalloutView, ChordDiagramView, FretboardDiagramView, ListView, PianoDiagramView, TextView, VideoPlaceholderView } from './StaticBlocks';
+import { CalloutView, ChordDiagramView, FretboardDiagramView, ListView, PianoDiagramView, TextView } from './StaticBlocks';
 import { StaffBlockView, TabView } from './TabView';
 import { FollowNotesView } from './exercises/FollowNotesView';
 import { ListenRepeatView } from './exercises/ListenRepeatView';
@@ -16,15 +16,11 @@ import { trn } from '@/i18n';
 export function BlockRenderer({
   block,
   challenge,
-  onQuizResult,
-  bestScore,
   record,
   onExerciseResult,
 }: {
-  block: LessonBlock;
+  block: LearnBlock | ExerciseBlock;
   challenge?: boolean;
-  onQuizResult?: (r: QuizResult) => void;
-  bestScore?: number;
   /** previous results for this exercise block */
   record?: ExerciseRecord;
   onExerciseResult?: (r: ExerciseResult) => void;
@@ -50,8 +46,6 @@ export function BlockRenderer({
       return <ListView block={block} />;
     case 'callout':
       return <CalloutView block={block} />;
-    case 'video':
-      return <VideoPlaceholderView block={block} />;
     case 'chord-diagram':
       return <ChordDiagramView block={block} />;
     case 'piano-diagram':
@@ -74,7 +68,5 @@ export function BlockRenderer({
       return <DrumGrooveView block={block} />;
     case 'rhythm-tap':
       return withRecord(<RhythmTapView block={block} challenge={challenge} onResult={report('rhythm-tap')} />);
-    case 'quiz':
-      return <QuizView block={block} onResult={onQuizResult} bestScore={bestScore} />;
   }
 }

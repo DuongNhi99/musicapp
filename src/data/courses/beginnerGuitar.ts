@@ -19,6 +19,10 @@ export const beginnerGuitar: Course = course({
     'A step-by-step start on acoustic or electric guitar. You will learn the parts of the instrument, tune up, fret clean notes, play five essential open chords (Em, Am, C, G, D), strum in time with a metronome, read tablature and put everything together in a real chord progression. Every exercise listens to what you play on the on-screen fretboard and checks it.',
   prerequisites: ['Access to a guitar (any size, acoustic or electric) — or use the on-screen fretboard', 'No prior music knowledge needed'],
   tags: ['open chords', 'strumming', 'tablature', 'tuning'],
+  units: [
+    { title: 'Tuning, clean notes and first chords', lessons: 4 },
+    { title: 'Rhythm, chord changes and a first song', lessons: 4 },
+  ],
   sample: true,
   lessons: [
     lesson({
@@ -472,7 +476,6 @@ export const beginnerGuitar: Course = course({
         {
           type: 'quiz',
           title: 'Course check',
-          passMark: 0.8,
           questions: [
             { prompt: 'In the key of G, which chord is vi?', options: ['C', 'D', 'Em', 'Am'], answer: 2, explanation: 'G major scale: G A B C D E F♯. The 6th degree is E, and the vi chord is E minor.' },
             { prompt: 'Which chord in this progression uses only four strings?', options: ['G', 'D', 'Em', 'C'], answer: 1, explanation: 'D starts from the open D string.' },

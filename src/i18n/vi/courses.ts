@@ -3,6 +3,10 @@ import type { Dictionary } from '..';
 /** Vietnamese for the lessons in `src/data/courses`. Entries equal to the English are note names and names that stay the same. */
 export const courses: Dictionary = {
   "Beginner Guitar": "Guitar cho người mới",
+  "Tuning, clean notes and first chords": "Lên dây, bấm nốt sạch tiếng và hợp âm đầu tiên",
+  "Rhythm, chord changes and a first song": "Nhịp điệu, chuyển hợp âm và bài hát đầu tiên",
+  "Finding your way around the keys": "Làm quen với bàn phím",
+  "Rhythm, chords and melodies": "Nhịp điệu, hợp âm và giai điệu",
   "From holding the guitar to strumming your first four-chord song.": "Từ cách cầm đàn đến quạt bài bốn hợp âm đầu tiên.",
   "A step-by-step start on acoustic or electric guitar. You will learn the parts of the instrument, tune up, fret clean notes, play five essential open chords (Em, Am, C, G, D), strum in time with a metronome, read tablature and put everything together in a real chord progression. Every exercise listens to what you play on the on-screen fretboard and checks it.": "Khởi đầu từng bước với guitar thùng hoặc guitar điện. Bạn sẽ học các bộ phận của đàn, lên dây, bấm nốt sạch tiếng, chơi năm hợp âm thế buông thiết yếu (Em, Am, C, G, D), quạt dây đúng nhịp với máy đếm nhịp, đọc tab và ghép tất cả thành một vòng hợp âm thật. Mỗi bài tập đều nghe những gì bạn chơi trên cần đàn trên màn hình và kiểm tra.",
   "Access to a guitar (any size, acoustic or electric) — or use the on-screen fretboard": "Có một cây guitar (cỡ nào cũng được, thùng hoặc điện) — hoặc dùng cần đàn trên màn hình",

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useMatches } from 'react-router-dom';
 import { Search, WifiOff, Volume2, VolumeX } from 'lucide-react';
 import { Sidebar } from '@/components/navigation/Sidebar';
 import { BottomNav } from '@/components/navigation/BottomNav';
@@ -15,7 +15,6 @@ import { useMiniPlayerFlag } from '@/features/backing-tracks/miniPlayerFlag';
 import { audioBus } from '@/services/audio/audioBus';
 import { useOnline } from '@/hooks/useMediaQuery';
 import { useAudio } from '@/stores/audioStore';
-import { cn } from '@/utils/cn';
 import { tr } from '@/i18n';
 
 const MiniPlayer = lazy(() => import('@/features/backing-tracks/MiniPlayer').then((m) => ({ default: m.MiniPlayer })));
@@ -25,6 +24,8 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('musora-sidebar') === '1');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
+  // lessons and reviews fill the screen: navigation steps aside until they are closed
+  const fullScreen = useMatches().some((m) => (m.handle as { fullScreen?: boolean } | undefined)?.fullScreen);
   const online = useOnline();
   const muted = useAudio((s) => s.muted);
   const setMuted = useAudio((s) => s.setMuted);
@@ -58,10 +59,10 @@ export function AppLayout() {
       <a href="#main" className="sr-only z-[100] rounded-lg bg-amber px-3 py-2 font-bold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         {tr('Skip to content')}
       </a>
-      <Sidebar collapsed={collapsed} onToggle={toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />
+      {!fullScreen && <Sidebar collapsed={collapsed} onToggle={toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* mobile / tablet top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-bg/90 px-4 pt-safe backdrop-blur md:hidden">
+        {!fullScreen && <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-bg/90 px-4 pt-safe backdrop-blur md:hidden">
           <Logo />
           <div className="flex items-center gap-1">
             {!online && (
@@ -76,14 +77,14 @@ export function AppLayout() {
               <Search className="h-5 w-5" />
             </button>
           </div>
-        </header>
+        </header>}
         {!online && (
           <div className="hidden items-center justify-center gap-2 border-b border-line bg-elevated px-4 py-1.5 text-xs font-semibold text-muted md:flex" role="status">
             <WifiOff className="h-3.5 w-3.5" /> {tr("You're offline — instruments, theory tools and saved lessons still work. Backing tracks play only if saved offline.")}
           </div>
         )}
         <AudioStatusBanner />
-        <main id="main" className={cn('mx-auto w-full max-w-[1400px] flex-1 px-4 pb-40 pt-4 sm:px-6 sm:pt-6 md:pb-28 lg:px-8')}>
+        <main id="main" className={fullScreen ? 'flex w-full flex-1 flex-col' : 'mx-auto w-full max-w-[1400px] flex-1 px-4 pb-40 pt-4 sm:px-6 sm:pt-6 md:pb-28 lg:px-8'}>
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />
@@ -91,12 +92,12 @@ export function AppLayout() {
           </ErrorBoundary>
         </main>
       </div>
-      {miniActive && (
+      {miniActive && !fullScreen && (
         <Suspense fallback={null}>
           <MiniPlayer />
         </Suspense>
       )}
-      <BottomNav />
+      {!fullScreen && <BottomNav />}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <UpdatePrompt />
       <Onboarding />

@@ -33,12 +33,6 @@ export function nextLesson(courseId: string, lessonId: string): Lesson | undefin
   return c && i >= 0 ? c.lessons[i + 1] : undefined;
 }
 
-export function prevLesson(courseId: string, lessonId: string): Lesson | undefined {
-  const c = getCourse(courseId);
-  const i = lessonIndex(courseId, lessonId);
-  return c && i > 0 ? c.lessons[i - 1] : undefined;
-}
-
 export const INSTRUMENT_LABEL: Record<Course['instrument'], string> = {
   guitar: tr('Guitar'),
   piano: tr('Piano'),

@@ -12,6 +12,7 @@ export const XP_RULES = {
   perLesson: 50,
   perExercisePass: 5, // lesson exercise with best score ≥ 80%
   perEarCorrect: 2,
+  perReviewCorrect: 2, // question right at the first attempt in a review or checkpoint
   perRhythmPass: 10, // attempt with ≥ 80% accuracy
   perGoalDay: 20,
 };
@@ -23,6 +24,8 @@ export interface ProgressInput {
   rhythm: RhythmResult[];
   dailyGoalMinutes: number;
   completedCourses: number;
+  /** questions answered right in reviews and checkpoints */
+  reviewCorrect?: number;
 }
 
 export interface Badge {
@@ -98,15 +101,16 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const todaySeconds = perDay.get(today) ?? 0;
   const weekSeconds = week.reduce((a, b) => a + b.seconds, 0);
 
-  // streak: consecutive days with ≥ 60 s practice, ending today (or yesterday if nothing yet today)
-  const active = (day: string) => (perDay.get(day) ?? 0) >= 60;
+  // streak: consecutive days with ≥ 60 s practice or a finished lesson, ending today (or yesterday if nothing yet today)
+  const activeDays = new Set([...perDay.entries()].filter(([, s]) => s >= 60).map(([d]) => d));
+  for (const l of input.lessons) if (l.status === 'completed' && l.completedAt) activeDays.add(localDay(l.completedAt));
+  const active = (day: string) => activeDays.has(day);
   let streak = 0;
   let cursor = active(today) ? today : addDays(today, -1);
   while (active(cursor)) {
     streak++;
     cursor = addDays(cursor, -1);
   }
-  const activeDays = new Set([...perDay.entries()].filter(([, s]) => s >= 60).map(([d]) => d));
   let bestStreak = 0;
   for (const d of activeDays) {
     if (activeDays.has(addDays(d, -1))) continue;
@@ -126,7 +130,7 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const rhythmPasses = input.rhythm.filter((r) => r.accuracy >= 0.8).length;
   const exercisePasses = input.lessons.reduce((a, l) => a + Object.values(l.exercises ?? {}).filter((e) => e.best >= 0.8).length, 0);
 
-  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay;
+  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay + (input.reviewCorrect ?? 0) * XP_RULES.perReviewCorrect;
   const level = levelForXp(xp);
 
   const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'lyre', 'violin', 'synth'].includes(s.activity)).map((s) => s.activity));

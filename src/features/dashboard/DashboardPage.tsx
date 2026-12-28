@@ -4,7 +4,8 @@ import { Flame, Piano, Guitar, Gauge, Metronome, Headphones, ArrowRight, Target,
 import { useProgress } from '@/hooks/useProgress';
 import { useSettings } from '@/stores/settingsStore';
 import { db } from '@/services/storage/db';
-import { COURSES, getCourse, getLesson, INSTRUMENT_LABEL } from '@/data/courses';
+import { COURSES, INSTRUMENT_LABEL } from '@/data/courses';
+import { useCourseProgress } from '@/features/academy/useCourseProgress';
 import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import { ButtonLink, IconButton } from '@/components/ui/Button';
 import { Badge, ProgressBar, ProgressRing } from '@/components/ui/display';
@@ -48,17 +49,13 @@ export default function DashboardPage() {
   const lastRoute = useSettings((s) => s.lastInstrumentRoute);
   const goalMin = useSettings((s) => s.dailyGoalMinutes);
 
-  const courseState = useLiveQuery(() => db.courseState.orderBy('updatedAt').reverse().first(), []);
-  const lessonProgress = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  const { recent, byCourse, loading } = useCourseProgress();
   const practiceItems = useLiveQuery(() => db.practiceItems.orderBy('createdAt').reverse().limit(6).toArray(), []);
-  const done = new Set(lessonProgress?.filter((l) => l.status === 'completed').map((l) => l.lessonId));
 
-  // continue learning: last opened course, else the first course for the focus instrument
-  const continueCourse = courseState ? getCourse(courseState.courseId) : undefined;
-  const fallbackCourse = COURSES.find((c) => c.instrument === focus) ?? COURSES[0];
-  const course = continueCourse ?? fallbackCourse;
-  const nextUp = course ? (continueCourse && courseState ? getLesson(course.id, courseState.lastLessonId) : undefined) ?? course.lessons.find((l) => !done.has(l.id)) ?? course.lessons[0] : undefined;
-  const courseDone = course ? course.lessons.filter((l) => done.has(l.id)).length : 0;
+  // continue learning: the course opened last, else the first course for the focus instrument
+  const continueCourse = recent.find((p) => !p.finished);
+  const upNext = continueCourse ?? byCourse[(COURSES.find((c) => c.instrument === focus && !byCourse[c.id].finished) ?? COURSES[0]).id];
+  const { course, resumeLesson: nextUp, completed: courseDone } = upNext;
 
   const lastInstrument = INSTRUMENT_ROUTES[lastRoute] ?? INSTRUMENT_ROUTES['/studio/guitar'];
 
@@ -74,7 +71,7 @@ export default function DashboardPage() {
           </h1>
         </div>
         {progress && (
-          <Link to="/profile" className={cn('flex items-center gap-1.5 rounded-xl border px-3 py-2', progress.streak ? 'border-amber/30 bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} title={tr('Consecutive days with at least 1 minute of practice. Open your progress.')}>
+          <Link to="/profile" className={cn('flex items-center gap-1.5 rounded-xl border px-3 py-2', progress.streak ? 'border-amber/30 bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} title={tr('Days in a row with a finished lesson or at least 1 minute of practice. Open your progress.')}>
             <Flame className="h-4 w-4" />
             <span className="font-mono text-sm font-bold">{progress.streak}</span>
             <span className="text-xs font-semibold">{tr('day streak')}</span>
@@ -85,9 +82,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* continue learning */}
         <Card className="lg:col-span-2">
-          <CardHeader title={tr('Continue learning')} subtitle={continueCourse ? tr('Pick up where you left off') : tr('Recommended starting point')} icon={<GraduationCap className="h-4 w-4" />} action={<Link to="/learn" className="text-xs font-semibold text-muted hover:text-fg">{tr('All courses')}</Link>} />
+          <CardHeader title={tr('Continue learning')} subtitle={continueCourse ? tr('Pick up where you left off') : tr('Recommended starting point')} icon={<GraduationCap className="h-4 w-4" />} action={<Link to={`/learn/${course.id}`} className="text-xs font-semibold text-muted hover:text-fg">{tr('Open path')}</Link>} />
           <CardBody>
-            {course && nextUp ? (
+            {!loading ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">

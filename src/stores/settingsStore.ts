@@ -22,6 +22,8 @@ export interface Settings {
   preferFlats: boolean;
   showNoteLabels: boolean;
   showKeyboardHints: boolean;
+  /** short right / wrong sounds in lessons */
+  lessonSounds: boolean;
   lastInstrumentRoute: string;
   /** reduce non-essential animations beyond the OS setting */
   reduceMotion: boolean;
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   preferFlats: false,
   showNoteLabels: true,
   showKeyboardHints: true,
+  lessonSounds: true,
   lastInstrumentRoute: '/studio/guitar',
   reduceMotion: false,
 };

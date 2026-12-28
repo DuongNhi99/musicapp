@@ -119,6 +119,7 @@ export default function SettingsPage() {
             <Toggle label={tr('Prefer flat note names')} description={tr('Show D♭ instead of C♯ for black keys')} checked={s.preferFlats} onChange={(v) => s.set('preferFlats', v)} />
             <Toggle label={tr('Computer-key hints on piano')} checked={s.showKeyboardHints} onChange={(v) => s.set('showKeyboardHints', v)} />
             <Toggle label={tr('Show note labels by default')} checked={s.showNoteLabels} onChange={(v) => s.set('showNoteLabels', v)} />
+            <Toggle label={tr('Lesson sounds')} description={tr('Short sounds for right and wrong answers')} checked={s.lessonSounds} onChange={(v) => s.set('lessonSounds', v)} />
           </div>
         </Panel>
 

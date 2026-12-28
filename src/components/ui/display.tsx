@@ -14,7 +14,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
   return <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[11px] font-bold', tones[tone], className)}>{children}</span>;
 }
 
-export function ProgressBar({ value, max = 1, tone = 'amber', label, className, size = 'md' }: { value: number; max?: number; tone?: 'amber' | 'blue' | 'green'; label?: string; className?: string; size?: 'sm' | 'md' }) {
+export function ProgressBar({ value, max = 1, tone = 'amber', label, className, size = 'md' }: { value: number; max?: number; tone?: 'amber' | 'blue' | 'green'; label?: string; className?: string; size?: 'sm' | 'md' | 'lg' }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   const color = tone === 'amber' ? 'bg-amber' : tone === 'blue' ? 'bg-blue' : 'bg-green';
   return (
@@ -24,7 +24,7 @@ export function ProgressBar({ value, max = 1, tone = 'amber', label, className, 
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
-      className={cn('w-full overflow-hidden rounded-full bg-elevated-2', size === 'sm' ? 'h-1.5' : 'h-2', className)}
+      className={cn('w-full overflow-hidden rounded-full bg-elevated-2', size === 'sm' ? 'h-1.5' : size === 'lg' ? 'h-3.5' : 'h-2', className)}
     >
       <div className={cn('h-full rounded-full transition-[width] duration-500', color)} style={{ width: `${pct}%` }} />
     </div>

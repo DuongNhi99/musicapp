@@ -53,12 +53,46 @@ export interface LessonProgress {
   /** interactive exercise results keyed by block index within the lesson (non-indexed field) */
   exercises?: Record<string, ExerciseRecord>;
   completedAt?: number;
+  /** where the learner left an unfinished lesson (non-indexed; validated when restored) */
+  session?: LessonSession;
+  updatedAt: number;
+}
+
+/** Position in a step-by-step lesson. Steps are referred to by key. */
+export interface LessonSession {
+  /** steps in playing order; a missed question is appended again */
+  queue: string[];
+  pos: number;
+  /** question key → right at the first attempt */
+  firstTry: Record<string, boolean>;
+  /** exercises passed over without a result */
+  skipped: string[];
+  /** time spent so far */
+  seconds: number;
+}
+
+/** Spaced-repetition record of one quiz question, written only when it is actually answered. */
+export interface QuestionStat {
+  /** see `questionKey` in features/academy/session.ts */
+  key: string;
+  /** repetition step: 0 = missed last time, higher = longer interval */
+  box: number;
+  /** when it should come back (ms) */
+  due: number;
+  correct: number;
+  wrong: number;
+  /** right answers given in reviews and checkpoints (earn XP) */
+  reviewCorrect: number;
   updatedAt: number;
 }
 
 export interface CourseState {
   courseId: string;
   lastLessonId: string;
+  /** lesson reached by passing a jump test: it and everything before it is open */
+  unlockedTo?: string;
+  /** finished unit checkpoints (unit indices) */
+  checkpoints?: number[];
   updatedAt: number;
 }
 
@@ -167,7 +201,7 @@ export interface KV {
   value: unknown;
 }
 
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 export class MusoraDB extends Dexie {
   kv!: EntityTable<KV, 'key'>;
@@ -185,10 +219,11 @@ export class MusoraDB extends Dexie {
   trackHistory!: EntityTable<TrackPlay, 'id'>;
   playlists!: EntityTable<Playlist, 'id'>;
   achievements!: EntityTable<UnlockedAchievement, 'id'>;
+  questionStats!: EntityTable<QuestionStat, 'key'>;
 
   constructor() {
     super('musora');
-    this.version(DB_SCHEMA_VERSION).stores({
+    this.version(1).stores({
       kv: '&key',
       practiceSessions: '++id, startedAt, day, activity',
       lessonProgress: '&lessonId, courseId, status, updatedAt',
@@ -205,6 +240,7 @@ export class MusoraDB extends Dexie {
       playlists: '++id, name, createdAt',
       achievements: '&id, unlockedAt',
     });
+    this.version(DB_SCHEMA_VERSION).stores({ questionStats: '&key, due' });
   }
 }
 

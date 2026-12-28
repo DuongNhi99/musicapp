@@ -16,13 +16,14 @@ export function useProgress(): ProgressSummary | undefined {
     return localDay(d.getTime());
   }, []);
   const data = useLiveQuery(async () => {
-    const [sessions, lessons, ear, rhythm] = await Promise.all([
+    const [sessions, lessons, ear, rhythm, stats] = await Promise.all([
       db.practiceSessions.where('day').aboveOrEqual(since).toArray(),
       db.lessonProgress.toArray(),
       db.earTraining.toArray(),
       db.rhythmResults.toArray(),
+      db.questionStats.toArray(),
     ]);
-    return { sessions, lessons, ear, rhythm };
+    return { sessions, lessons, ear, rhythm, reviewCorrect: stats.reduce((a, q) => a + q.reviewCorrect, 0) };
   }, [since]);
 
   const summary = useMemo(() => {

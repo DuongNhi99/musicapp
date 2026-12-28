@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'blue';
+export type ButtonVariant = 'primary' | 'success' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'blue';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const base =
@@ -10,6 +10,7 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-amber text-on-amber hover:brightness-110',
+  success: 'bg-green text-on-green hover:brightness-110',
   secondary: 'bg-elevated text-fg hover:bg-elevated-2 border border-line',
   ghost: 'text-muted hover:text-fg hover:bg-elevated',
   outline: 'border border-line-strong text-fg hover:bg-elevated',

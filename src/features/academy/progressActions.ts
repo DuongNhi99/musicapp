@@ -1,4 +1,5 @@
-import { db, type ExerciseRecord, type LessonProgress } from '@/services/storage/db';
+import { db, type CourseState, type ExerciseRecord, type LessonSession } from '@/services/storage/db';
+import { nextStat } from './review';
 
 /**
  * Persistence for Academy progress. `lessonProgress` is keyed by lessonId
@@ -9,13 +10,14 @@ import { db, type ExerciseRecord, type LessonProgress } from '@/services/storage
 export async function markLessonOpened(courseId: string, lessonId: string): Promise<void> {
   const now = Date.now();
   await db.transaction('rw', db.courseState, db.lessonProgress, async () => {
-    await db.courseState.put({ courseId, lastLessonId: lessonId, updatedAt: now });
+    const state = await db.courseState.get(courseId);
+    await db.courseState.put({ ...state, courseId, lastLessonId: lessonId, updatedAt: now });
     const existing = await db.lessonProgress.get(lessonId);
     if (!existing) await db.lessonProgress.put({ lessonId, courseId, status: 'started', updatedAt: now });
   });
 }
 
-/** Mark a lesson completed. Keeps the best measured score. */
+/** Mark a lesson completed and forget the saved place. Keeps the best measured score. */
 export async function markLessonComplete(courseId: string, lessonId: string, score?: number): Promise<void> {
   const now = Date.now();
   await db.transaction('rw', db.lessonProgress, async () => {
@@ -23,36 +25,12 @@ export async function markLessonComplete(courseId: string, lessonId: string, sco
     const best = bestScore(existing?.score, score);
     await db.lessonProgress.put({
       ...existing,
+      session: undefined,
       lessonId,
       courseId,
       status: 'completed',
       ...(best !== undefined ? { score: best } : {}),
       completedAt: existing?.status === 'completed' && existing.completedAt ? existing.completedAt : now,
-      updatedAt: now,
-    });
-  });
-}
-
-/** Undo completion (keeps any score). */
-export async function markLessonIncomplete(courseId: string, lessonId: string): Promise<void> {
-  const existing = await db.lessonProgress.get(lessonId);
-  const row: LessonProgress = { ...existing, lessonId, courseId, status: 'started', updatedAt: Date.now() };
-  delete row.completedAt;
-  await db.lessonProgress.put(row);
-}
-
-/**
- * Save an assessment (quiz) result. A passing score completes the lesson;
- * a failing one is stored (best score) without completing.
- */
-export async function saveAssessment(courseId: string, lessonId: string, score: number, passed: boolean): Promise<void> {
-  if (passed) return markLessonComplete(courseId, lessonId, score);
-  const now = Date.now();
-  await db.transaction('rw', db.lessonProgress, async () => {
-    const existing = await db.lessonProgress.get(lessonId);
-    await db.lessonProgress.put({
-      ...(existing ?? { lessonId, courseId, status: 'started' as const }),
-      score: bestScore(existing?.score, score),
       updatedAt: now,
     });
   });
@@ -95,3 +73,28 @@ function bestScore(a?: number, b?: number): number | undefined {
   if (b === undefined) return a;
   return Math.max(a, b);
 }
+
+/** Remember the place in an unfinished lesson (null = start from the beginning next time). */
+export async function saveLessonSession(lessonId: string, session: LessonSession | null): Promise<void> {
+  await db.lessonProgress.update(lessonId, { session: session ?? undefined });
+}
+
+/** Store one answered question for spaced review. */
+export async function recordAnswer(key: string, correct: boolean, review: boolean): Promise<void> {
+  await db.transaction('rw', db.questionStats, async () => {
+    await db.questionStats.put(nextStat(key, await db.questionStats.get(key), correct, review));
+  });
+}
+
+async function updateCourseState(courseId: string, lastLessonId: string, change: (s?: CourseState) => Partial<CourseState>): Promise<void> {
+  await db.transaction('rw', db.courseState, async () => {
+    const state = await db.courseState.get(courseId);
+    await db.courseState.put({ ...state, courseId, lastLessonId: state?.lastLessonId ?? lastLessonId, updatedAt: Date.now(), ...change(state) });
+  });
+}
+
+/** A passed jump test opens the path up to this lesson. The lessons before it are not marked as done. */
+export const unlockLesson = (courseId: string, lessonId: string) => updateCourseState(courseId, lessonId, () => ({ unlockedTo: lessonId, lastLessonId: lessonId }));
+
+export const completeCheckpoint = (courseId: string, unit: number, lessonId: string) =>
+  updateCourseState(courseId, lessonId, (s) => ({ checkpoints: [...new Set([...(s?.checkpoints ?? []), unit])] }));

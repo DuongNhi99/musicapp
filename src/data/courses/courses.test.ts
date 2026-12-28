@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chordPitchClasses, parseChordSymbol } from '@/utils/music/chords';
 import { pitchClassOfMidi } from '@/utils/music/notes';
-import { COURSES, getCourse, getLesson, nextLesson, prevLesson, blocksForMode, deriveModes, COURSE_LEVELS, isExerciseBlock, type LessonBlock } from './index';
+import { COURSES, getCourse, getLesson, nextLesson, courseUnits, COURSE_LEVELS, isExerciseBlock, type LessonBlock } from './index';
 import { SURFACE_TUNING, fretChord, isPreferredShape, voicingMidi, strumEvents } from './shapes';
 
 const allBlocks = () => COURSES.flatMap((c) => c.lessons.flatMap((l) => l.blocks.map((b) => ({ c, l, b }))));
@@ -22,7 +22,7 @@ describe('course data integrity', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('every course has lessons and every lesson has blocks, minutes and modes', () => {
+  it('every course has lessons and every lesson has blocks and minutes', () => {
     for (const c of COURSES) {
       expect(c.lessons.length, c.id).toBeGreaterThan(0);
       expect(COURSE_LEVELS).toContain(c.level);
@@ -31,10 +31,20 @@ describe('course data integrity', () => {
       for (const l of c.lessons) {
         expect(l.blocks.length, `${c.id}/${l.id}`).toBeGreaterThan(0);
         expect(l.minutes).toBeGreaterThan(0);
-        expect(l.modes).toEqual(deriveModes(l.blocks));
-        for (const m of l.modes) expect(blocksForMode(l, m).length, `${l.id} ${m}`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('units cover every lesson once, in order', () => {
+    for (const c of COURSES) expect(courseUnits(c).flatMap((u) => u.lessons.map((l) => l.id)), c.id).toEqual(c.lessons.map((l) => l.id));
+  });
+
+  it('every lesson has questions (checkpoints, review and jump tests draw on them)', () => {
+    for (const c of COURSES) for (const l of c.lessons) expect(l.blocks.some((b) => b.type === 'quiz'), `${c.id}/${l.id}`).toBe(true);
+  });
+
+  it('course ids do not collide with the fixed /learn routes', () => {
+    for (const c of COURSES) expect(['courses', 'review']).not.toContain(c.id);
   });
 
   it('the two main beginner courses have 6–8 lessons each', () => {
@@ -50,7 +60,6 @@ describe('course data integrity', () => {
     expect(getLesson(c.id, c.lessons[1].id)).toBe(c.lessons[1]);
     expect(nextLesson(c.id, c.lessons[0].id)).toBe(c.lessons[1]);
     expect(nextLesson(c.id, c.lessons[c.lessons.length - 1].id)).toBeUndefined();
-    expect(prevLesson(c.id, c.lessons[0].id)).toBeUndefined();
     expect(getLesson('nope', 'x')).toBeUndefined();
   });
 

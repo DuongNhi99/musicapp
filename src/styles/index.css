@@ -222,6 +222,55 @@
   animation: fade-in 0.15s ease-out;
 }
 
+/* Lessons: tactile buttons and path nodes with a solid lower edge that sinks when pressed. */
+.chunky {
+  --edge: color-mix(in oklab, currentColor 22%, transparent);
+  box-shadow: 0 3px 0 var(--edge);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s ease-out;
+}
+.chunky.bg-amber {
+  --edge: color-mix(in oklab, var(--c-amber) 65%, black);
+}
+.chunky.bg-green {
+  --edge: color-mix(in oklab, var(--c-green) 65%, black);
+}
+.chunky:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
+}
+.chunky:disabled {
+  box-shadow: none;
+}
+.path-node {
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--node) 65%, black);
+  background: var(--node);
+  color: var(--on-node);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+button.path-node:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 transparent;
+}
+.node-amber { --node: var(--c-amber); --on-node: var(--c-on-amber); }
+.node-green { --node: var(--c-green); --on-node: var(--c-on-green); }
+.node-blue { --node: var(--c-blue); --on-node: var(--c-on-blue); }
+.node-off { --node: var(--c-elevated-2); --on-node: var(--c-subtle); }
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.45s ease-out;
+}
+@keyframes hop {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+.animate-hop {
+  animation: hop 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

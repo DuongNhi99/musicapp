@@ -29,6 +29,17 @@
 
 `usePracticeActivity(kind)` on a page declares the activity. Time only accrues while real musical activity occurs (every `Instrument` note calls `audioEngine.markActivity`; features with no notes — tuner, metronome, track playback — call `practiceTracker.markActivity()` while running). Never fake practice time or accuracy.
 
+Answering a quiz question also counts as activity (`practiceTracker.markActivity()` in the lesson player); reading does not.
+
+## Learning path and lessons
+
+- `/learn` shows one course as a path (`features/academy/PathPage.tsx`). Which lessons are open is decided only by `path/buildPath.ts`: the lesson before it is done, it was already started, or a jump test reached it. Locks guide the learner on the path; a direct link to a lesson still opens it.
+- Lessons, reviews, checkpoints and jump tests all run in `player/SessionPlayer.tsx` as a queue of steps. The queue logic is pure and lives in `session.ts`. Routes with `handle: { fullScreen: true }` hide the app navigation.
+- Course files stay lists of blocks. `buildLessonSteps` groups them into screens, so a new course needs no UI code. Every lesson needs a quiz: reviews, checkpoints and jump tests draw on it. Group lessons with `units`.
+- Results are measured: accuracy counts first attempts only, XP on the finish screen is the stored total now minus the total at the start, and a passed jump test opens lessons without marking them as done.
+- `questionStats` holds the review schedule (`review.ts`). Its keys contain block and question positions, so reordering a lesson's quiz resets those questions.
+- No leaderboards or friends: without accounts they would be fake data (see Honesty rules).
+
 ## Keyboard shortcuts
 
 Use `useGlobalKeys({ onDown, onUp })` — it ignores typing in inputs, modifier combos, key repeat and open modals.

@@ -14,9 +14,12 @@ const UkulelePage = lazy(() => import('@/features/instruments/ukulele/UkulelePag
 const LyrePage = lazy(() => import('@/features/instruments/lyre/LyrePage'));
 const ViolinPage = lazy(() => import('@/features/instruments/violin/ViolinPage'));
 const SynthPage = lazy(() => import('@/features/instruments/synth/SynthPage'));
-const AcademyPage = lazy(() => import('@/features/academy/AcademyPage'));
-const CoursePage = lazy(() => import('@/features/academy/CoursePage'));
+const PathPage = lazy(() => import('@/features/academy/PathPage'));
+const CoursesPage = lazy(() => import('@/features/academy/CoursesPage'));
 const LessonPage = lazy(() => import('@/features/academy/LessonPage'));
+const ReviewPage = lazy(() => import('@/features/academy/ReviewPage'));
+const CheckpointPage = lazy(() => import('@/features/academy/CheckpointPage'));
+const JumpTestPage = lazy(() => import('@/features/academy/JumpTestPage'));
 const TunerPage = lazy(() => import('@/features/tuner/TunerPage'));
 const SheetPlayerPage = lazy(() => import('@/features/sheet-player/SheetPlayerPage'));
 const TheoryLayout = lazy(() => import('@/features/music-theory/TheoryLayout'));
@@ -33,6 +36,9 @@ const JamStudioPage = lazy(() => import('@/features/backing-tracks/JamStudioPage
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
 
+/** Steps through a lesson without the app navigation (see AppLayout). */
+const fullScreen = { fullScreen: true };
+
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -48,9 +54,13 @@ export const router = createBrowserRouter([
       { path: 'studio/lyre', element: <LyrePage /> },
       { path: 'studio/violin', element: <ViolinPage /> },
       { path: 'studio/synth', element: <SynthPage /> },
-      { path: 'learn', element: <AcademyPage /> },
-      { path: 'learn/:courseId', element: <CoursePage /> },
-      { path: 'learn/:courseId/:lessonId', element: <LessonPage /> },
+      { path: 'learn', element: <PathPage /> },
+      { path: 'learn/courses', element: <CoursesPage /> },
+      { path: 'learn/review', element: <ReviewPage />, handle: fullScreen },
+      { path: 'learn/:courseId', element: <PathPage /> },
+      { path: 'learn/:courseId/:lessonId', element: <LessonPage />, handle: fullScreen },
+      { path: 'learn/:courseId/checkpoint/:unit', element: <CheckpointPage />, handle: fullScreen },
+      { path: 'learn/:courseId/jump/:lessonId', element: <JumpTestPage />, handle: fullScreen },
       { path: 'tuner', element: <TunerPage /> },
       { path: 'sheet', element: <SheetPlayerPage /> },
       {
