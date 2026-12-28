@@ -450,6 +450,7 @@ export default function SheetPlayerPage() {
   return (
     <div>
       <PageHeader
+        toolFirst
         title={tr('Sheet Player')}
         icon={<FileMusic className="h-5 w-5" />}
         subtitle={tr('Read along, slow down, loop and play your part — with real audio-clock timing.')}

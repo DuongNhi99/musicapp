@@ -6,6 +6,7 @@ import { ClickVoice } from '@/services/audio/ClickVoice';
 import { audioEngine } from '@/services/audio/AudioEngine';
 import { useAudio } from '@/stores/audioStore';
 import { useGlobalKeys } from '@/hooks/useKeyboard';
+import { useHasKeyboard } from '@/hooks/useMediaQuery';
 import { Button } from '@/components/ui/Button';
 import { Kbd } from '@/components/ui/display';
 import { scoreTaps, type RhythmScore } from '@/features/practice/rhythm';
@@ -25,6 +26,7 @@ type Phase = 'idle' | 'demo' | 'countin' | 'playing' | 'done';
  * Trainer. In Challenge mode the written pattern is hidden: listen and play.
  */
 export function RhythmTapView({ block, challenge = false, onResult }: { block: RhythmTapBlock; challenge?: boolean; onResult?: (r: { score: number; seconds?: number }) => void }) {
+  const hasKeyboard = useHasKeyboard();
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const bars = block.bars ?? 2;
   const windowMs = block.windowMs ?? 100;
@@ -131,14 +133,14 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
       {block.instructions && <p className="mb-3 text-sm text-muted">{block.instructions}</p>}
       {/* one bar of the pattern (hidden in challenge mode) */}
       {!challenge && (
-        <div className="relative mb-3 h-10 rounded-lg border border-line bg-elevated" role="img" aria-label={tr('Pattern: hits on beats {notes}', { notes: block.onsets.map((o) => (o + 1).toString()).join(', ') })}>
+        <div className="relative mb-3 h-14 rounded-lg border border-line bg-elevated" role="img" aria-label={tr('Pattern: hits on beats {notes}', { notes: block.onsets.map((o) => (o + 1).toString()).join(', ') })}>
           {[0, 1, 2, 3].map((b) => (
             <div key={b} className="absolute top-0 h-full border-l border-line-strong" style={{ left: `${(b / 4) * 100}%` }}>
-              <span className="ml-1 font-mono text-[10px] text-subtle">{b + 1}</span>
+              <span className="ml-1 font-mono text-3xs text-subtle">{b + 1}</span>
             </div>
           ))}
           {block.onsets.map((o, i) => (
-            <span key={i} className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber" style={{ left: `${(o / 4) * 100 + 2}%` }} />
+            <span key={i} className="absolute bottom-2 h-5 w-5 rounded-full bg-amber" style={{ left: `calc(${(o / 4) * 100}% + 3px)` }} />
           ))}
         </div>
       )}
@@ -163,10 +165,10 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
           e.preventDefault();
           tap(e.timeStamp);
         }}
-        className={cn('touch-none-select flex h-20 w-full flex-col items-center justify-center rounded-xl border-2 text-sm font-bold', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
+        className={cn('touch-none-select flex h-32 w-full flex-col items-center justify-center rounded-xl border-2 text-sm font-bold', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
       >
         <Hand className="mb-1 h-6 w-6" />
-        {phase === 'countin' ? tr('Count-in… get ready') : phase === 'playing' ? tr('Tap here (or Space)') : tr('Tap pad')}
+        {phase === 'countin' ? tr('Count-in… get ready') : phase === 'playing' ? hasKeyboard ? tr('Tap here (or Space)') : tr('Tap here') : tr('Tap pad')}
       </button>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {active || phase === 'demo' ? (
@@ -191,7 +193,7 @@ export function RhythmTapView({ block, challenge = false, onResult }: { block: R
           </>
         )}
         <span className="text-xs text-muted">
-          {trx('{bpm} BPM · 1-bar count-in · {bars} bars · {space} or {J}', { bpm: block.bpm, bars, space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
+          {!hasKeyboard ? tr('{bpm} BPM · 1-bar count-in · {bars} bars', { bpm: block.bpm, bars }) : trx('{bpm} BPM · 1-bar count-in · {bars} bars · {space} or {J}', { bpm: block.bpm, bars, space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
         </span>
       </div>
       {score && phase === 'done' && (

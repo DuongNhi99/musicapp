@@ -45,7 +45,7 @@ const TONES = { info: 'text-blue', success: 'text-green', warning: 'text-amber',
 export function Toaster() {
   const { toasts, dismiss } = useToasts();
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex flex-col items-center gap-2 p-3 pt-safe sm:items-end sm:p-4">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex flex-col items-center gap-2 p-3 pt-safe-3 sm:items-end sm:px-4">
       {toasts.map((t) => {
         const Icon = ICONS[t.tone];
         return (
@@ -55,12 +55,12 @@ export function Toaster() {
               <p className="text-sm font-semibold">{t.title}</p>
               {t.description && <p className="mt-0.5 text-xs text-muted">{t.description}</p>}
               {t.action && (
-                <button type="button" className="mt-2 text-xs font-bold text-amber hover:underline" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>
+                <button type="button" className="-mb-2 mt-1 min-h-10 text-sm font-bold text-amber hover:underline" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>
                   {t.action.label}
                 </button>
               )}
             </div>
-            <button type="button" aria-label={tr('Dismiss')} onClick={() => dismiss(t.id)} className="text-subtle hover:text-fg">
+            <button type="button" aria-label={tr('Dismiss')} onClick={() => dismiss(t.id)} className="-m-2 grid h-10 w-10 shrink-0 place-items-center text-subtle hover:text-fg">
               <X className="h-4 w-4" />
             </button>
           </div>

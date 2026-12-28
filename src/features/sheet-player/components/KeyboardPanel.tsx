@@ -3,6 +3,7 @@ import { ArrowDownToLine } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { PianoKeyboard, type KeyTone } from '@/components/music/PianoKeyboard';
 import { Kbd } from '@/components/ui/display';
+import { useHasKeyboard } from '@/hooks/useMediaQuery';
 import { midiToName } from '@/utils/music/notes';
 import { tr } from '@/i18n';
 import { trx } from '@/i18n/rich';
@@ -28,11 +29,13 @@ interface KeyboardPanelProps {
 }
 
 export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi, falling, fallingOn, onToggleFalling, surfaceSwitch }: KeyboardPanelProps) {
+  const hasKeyboard = useHasKeyboard();
   const hints = useMemo(() => {
+    if (!hasKeyboard) return undefined;
     const m = new Map<number, string>();
     Object.entries(SHEET_KEYS).forEach(([k, off]) => m.set(baseMidi + off, k.toUpperCase()));
     return m;
-  }, [baseMidi]);
+  }, [baseMidi, hasKeyboard]);
   return (
     <section className="card p-3 sm:p-4" aria-label={tr('Piano keyboard')}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
@@ -51,11 +54,11 @@ export const KeyboardPanel = memo(function KeyboardPanel({ startMidi, endMidi, h
           type="button"
           onClick={onToggleFalling}
           aria-pressed={fallingOn}
-          className={cn('inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold', fallingOn ? 'border-amber/40 bg-amber-soft text-amber' : 'border-line bg-elevated text-muted hover:text-fg')}
+          className={cn('inline-flex h-tap-sm items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold', fallingOn ? 'border-amber/40 bg-amber-soft text-amber' : 'border-line bg-elevated text-muted hover:text-fg')}
         >
           <ArrowDownToLine className="h-3.5 w-3.5" /> {tr('Falling notes')}
         </button>
-        <span className="hidden items-center gap-1 sm:flex">
+        <span className="hidden items-center gap-1 desk:flex">
           {trx('Keys {A}–{K} from {note} · {Z}/{X} octave', { A: <Kbd>A</Kbd>, K: <Kbd>K</Kbd>, note: <span className="font-mono">{midiToName(baseMidi)}</span>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd> })}
         </span>
         {surfaceSwitch}

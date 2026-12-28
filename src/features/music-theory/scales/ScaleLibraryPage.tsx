@@ -173,7 +173,7 @@ export default function ScaleLibraryPage() {
               <Badge>{scale.mood}</Badge>
             </div>
             <p className="mt-1 text-sm text-muted">{scale.description}</p>
-            <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${notes.length}, minmax(0, 1fr))` }}>
+            <div className="mt-4 grid gap-1 sm:gap-2" style={{ gridTemplateColumns: `repeat(${notes.length}, minmax(0, 1fr))` }}>
               {notes.map((n, i) => {
                 const iv = getInterval(scale.intervals[i]);
                 const midi = nameToMidi(`${root}4`) + iv.semitones;
@@ -189,22 +189,22 @@ export default function ScaleLibraryPage() {
                   >
                     <span className="sr-only">{tr('Play')} </span>
                     <span className="text-lg font-extrabold">{pretty(n)}</span>
-                    <span className="font-mono text-[11px] text-muted">{iv.degree}</span>
+                    <span className="font-mono text-2xs text-muted">{iv.degree}</span>
                   </button>
                 );
               })}
             </div>
             <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Step pattern')}</dt>
+                <dt className="text-2xs font-bold uppercase tracking-wider text-subtle">{tr('Step pattern')}</dt>
                 <dd className="font-mono">{stepPattern(scaleId)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Formula')}</dt>
+                <dt className="text-2xs font-bold uppercase tracking-wider text-subtle">{tr('Formula')}</dt>
                 <dd className="font-mono">{degreeFormula(scaleId)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Key signature')}</dt>
+                <dt className="text-2xs font-bold uppercase tracking-wider text-subtle">{tr('Key signature')}</dt>
                 <dd>{keyInfo ? describeKeySignature(keyInfo.accidentals) : scale.family === 'Modes' ? tr('Borrowed from its parent major scale') : '—'}</dd>
               </div>
             </dl>
@@ -257,7 +257,7 @@ export default function ScaleLibraryPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-1.5">
                 {EXERCISES.map((e) => (
-                  <button key={e.id} type="button" onClick={() => setExercise(e.id)} className={cn('rounded-lg border px-2 py-2 text-left text-xs font-semibold', exercise === e.id ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated hover:border-line-strong')} aria-pressed={exercise === e.id}>
+                  <button key={e.id} type="button" onClick={() => setExercise(e.id)} className={cn('min-h-tap-md rounded-lg border px-3 py-2 text-left text-xs font-semibold', exercise === e.id ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated hover:border-line-strong')} aria-pressed={exercise === e.id}>
                     {e.label}
                   </button>
                 ))}
@@ -273,10 +273,10 @@ export default function ScaleLibraryPage() {
             </div>
           </Panel>
           <Panel title={tr('Same notes, other names')}>
-            <ul className="space-y-1 text-sm">
+            <ul className="text-sm">
               {relatedModes(root, scaleId).map((r) => (
                 <li key={r.label}>
-                  <button type="button" className="text-left hover:text-amber" onClick={() => { setRoot(r.root); setScaleId(r.scaleId); }}>
+                  <button type="button" className="min-h-tap-sm text-left hover:text-amber" onClick={() => { setRoot(r.root); setScaleId(r.scaleId); }}>
                     {pretty(r.label)}
                   </button>
                 </li>

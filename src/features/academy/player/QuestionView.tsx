@@ -44,7 +44,7 @@ export function QuestionView({ question, chosen, checked, repeated, onChoose }: 
               disabled={checked}
               onClick={() => onChoose(i)}
               className={cn(
-                'chunky flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[15px] font-semibold text-fg disabled:cursor-default',
+                'chunky flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold text-fg disabled:cursor-default',
                 isAnswer ? 'border-green bg-green-soft' : isWrong ? 'border-red bg-red-soft' : isChosen ? 'border-blue bg-blue-soft' : cn('border-line-strong bg-surface', checked ? 'text-subtle' : 'hover:bg-elevated'),
               )}
             >
@@ -53,7 +53,7 @@ export function QuestionView({ question, chosen, checked, repeated, onChoose }: 
               ) : isWrong ? (
                 <CircleX className="h-5 w-5 shrink-0 text-red" aria-label={tr('Your answer')} />
               ) : (
-                <span aria-hidden className="shrink-0">
+                <span aria-hidden className="hidden shrink-0 desk:inline">
                   <Kbd>{i + 1}</Kbd>
                 </span>
               )}

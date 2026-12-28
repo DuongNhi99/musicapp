@@ -20,6 +20,7 @@ import { fingering, placeKey, placeMidi, placesInPosition, positionOffsets, VIOL
 import { LoadStateBadge, StudioHeader } from '../shared/StudioHeader';
 import { RecorderPanel } from '../shared/RecorderPanel';
 import { useRecorder } from '../shared/useRecorder';
+import { useHasKeyboard } from '@/hooks/useMediaQuery';
 import { tr } from '@/i18n';
 import { trx } from '@/i18n/rich';
 
@@ -63,7 +64,8 @@ export default function ViolinPage() {
   useEffect(() => localStorage.setItem(STORE_KEY, JSON.stringify(prefs)), [prefs]);
 
   const position = VIOLIN_POSITIONS.find((p) => p.id === prefs.position)!;
-  const showHints = useSettings((s) => s.showKeyboardHints);
+  const hasKeyboard = useHasKeyboard();
+  const showHints = useSettings((s) => s.showKeyboardHints) && hasKeyboard;
   const preferFlats = useSettings((s) => s.preferFlats);
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const { instrument, loadState } = useInstrument(prefs.technique);
@@ -176,7 +178,7 @@ export default function ViolinPage() {
           <ViolinFingerboard position={position} marks={marks} active={lit} labels={prefs.labels} noteName={noteName} keyHints={hints} onPress={press} onRelease={release} />
           <p className="mt-2 text-xs text-subtle">
             {tr('{value} Slide to change notes (they snap to semitones); hold two strings for a double stop.', { value: bowed ? tr('A note lasts as long as you hold it, up to one 8-second bow stroke.') : tr('Notes stop when you let go.') })}
-            <span className="hidden sm:inline">
+            <span className="hidden desk:inline">
               {' '}
               {trx('Computer keys: one row per string, from {Z} (open G) up to {k1} (open E).', { Z: <Kbd>Z</Kbd>, k1: <Kbd>1</Kbd> })}
             </span>

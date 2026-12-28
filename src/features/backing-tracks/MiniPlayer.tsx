@@ -14,7 +14,7 @@ import { tr } from '@/i18n';
  * globally by AppLayout, so playback controls stay available on every route
  * (backing-track playback intentionally persists across navigation).
  *
- * Mobile: sits directly above the 64px bottom nav (+ safe area).
+ * Mobile: sits directly above the bottom nav (+ safe area).
  * md+: floating bar in the bottom-right corner of the content area.
  * Hidden on /jam-studio, which is the expanded player.
  */
@@ -45,14 +45,14 @@ export function MiniPlayer() {
       aria-label={tr('Now playing')}
       className={cn(
         'fixed z-40 animate-slide-up',
-        'inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)]',
+        'inset-x-2 bottom-[calc(var(--bottomnav)+0.5rem)]',
         'md:inset-x-auto md:bottom-4 md:right-4 md:w-[min(560px,calc(100vw-2rem-232px))] md:min-w-[380px]',
       )}
     >
       <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface/95 shadow-2xl backdrop-blur">
         {/* progress (tap/click to seek) */}
         <div
-          className="group relative h-1.5 cursor-pointer bg-elevated-2"
+          className="group relative h-1.5 cursor-pointer bg-elevated-2 after:absolute after:inset-x-0 after:-top-1 after:h-4 after:content-['']"
           onPointerDown={onSeek}
           role="slider"
           aria-label={tr('Seek')}
@@ -94,7 +94,7 @@ export function MiniPlayer() {
           <PlayPauseButton size="md" />
           <Link
             to={`/jam-studio?track=${track.id}`}
-            className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-elevated hover:text-fg min-[380px]:grid"
+            className="hidden h-tap-md w-tap-md shrink-0 place-items-center rounded-xl text-muted hover:bg-elevated hover:text-fg min-[380px]:grid"
             aria-label={tr('Open Jam Studio')}
             title={tr('Open Jam Studio')}
           >

@@ -75,7 +75,7 @@ export function Onboarding() {
         <p className="mb-2 text-sm font-semibold">{tr('Experience')}</p>
         <div className="flex flex-wrap gap-1.5">
           {LEVELS.map((l) => (
-            <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className={cn('h-8 rounded-lg border px-3 text-xs font-bold', level === l ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
+            <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className={cn('h-tap-sm rounded-lg border px-3 text-xs font-bold', level === l ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
               {tr(l)}
             </button>
           ))}
@@ -104,13 +104,13 @@ export function Onboarding() {
       onClose={() => finish()}
       title={titles[step]}
       footer={
-        <div className="flex w-full items-center justify-between gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1" aria-label={tr('Step {step} of {count}', { step: step + 1, count: steps.length })}>
             {steps.map((_, i) => (
               <span key={i} className={cn('h-1.5 w-6 rounded-full', i <= step ? 'bg-amber' : 'bg-elevated-2')} />
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-1 flex-wrap justify-end gap-2">
             {step > 0 && (
               <Button variant="ghost" onClick={() => setStep(step - 1)}>
                 {tr('Back')}

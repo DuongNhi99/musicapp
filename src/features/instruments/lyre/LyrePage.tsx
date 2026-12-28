@@ -8,7 +8,7 @@ import { Slider, Toggle } from '@/components/ui/controls';
 import { Kbd } from '@/components/ui/display';
 import { useGlobalKeys } from '@/hooks/useKeyboard';
 import { useInstrument } from '@/hooks/useInstrument';
-import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useHasKeyboard, useIsMobile } from '@/hooks/useMediaQuery';
 import { usePracticeActivity } from '@/hooks/usePracticeActivity';
 import { audioEngine, gainToDb } from '@/services/audio/AudioEngine';
 import { PRESET_META } from '@/services/audio/instruments/presets';
@@ -39,7 +39,8 @@ export default function LyrePage() {
   useEffect(() => setSetting('lastInstrumentRoute', '/studio/lyre'), [setSetting]);
 
   const { size, tunedTo, mirrored, patch } = useLyre();
-  const showHints = useSettings((s) => s.showKeyboardHints);
+  const hasKeyboard = useHasKeyboard();
+  const showHints = useSettings((s) => s.showKeyboardHints) && hasKeyboard;
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const isMobile = useIsMobile();
   const { instrument, loadState } = useInstrument('lyre');
@@ -170,10 +171,10 @@ export default function LyrePage() {
               </Button>
             </div>
           </div>
-          <LyreStrings strings={strings} activeNotes={lit} highlights={highlights} keyHints={hints} mirrored={mirrored} onPluck={pluck} minStringWidth={isMobile ? 38 : 30} height={isMobile ? 250 : 300} />
+          <LyreStrings strings={strings} activeNotes={lit} highlights={highlights} keyHints={hints} mirrored={mirrored} onPluck={pluck} minStringWidth={isMobile ? 42 : 30} height={isMobile ? 250 : 300} />
           <p className="mt-2 text-xs text-subtle">
             {tr('Drag across the strings for a glissando. Strings ring until you pluck them again or damp them.')}
-            <span className="hidden sm:inline">
+            <span className="hidden desk:inline">
               {' '}
               {trx('Computer keys: {A}–{key} from the lowest string, then {Q}–{P}', { A: <Kbd>A</Kbd>, key: <Kbd>;</Kbd>, Q: <Kbd>Q</Kbd>, P: <Kbd>P</Kbd> })}
               {strings.length > 20 && (
@@ -195,10 +196,10 @@ export default function LyrePage() {
                 type="button"
                 onClick={() => void rollChord(i)}
                 aria-pressed={chordIdx === i}
-                className={cn('flex flex-col items-center rounded-xl border py-2', chordIdx === i ? 'border-blue bg-blue-soft' : 'border-line bg-elevated hover:border-line-strong')}
+                className={cn('flex flex-col items-center rounded-xl border py-2.5', chordIdx === i ? 'border-blue bg-blue-soft' : 'border-line bg-elevated hover:border-line-strong')}
               >
                 <span className="font-mono text-sm font-bold">{pretty(c.chord.symbol)}</span>
-                <span className="text-[11px] text-muted">{c.roman}</span>
+                <span className="text-2xs text-muted">{c.roman}</span>
               </button>
             ))}
           </div>

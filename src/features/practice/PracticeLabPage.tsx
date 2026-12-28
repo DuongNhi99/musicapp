@@ -24,6 +24,7 @@ export default function PracticeLabPage() {
   return (
     <div>
       <PageHeader
+        toolFirst
         title={tr('Metronome & Rhythm')}
         subtitle={tr('Sample-accurate metronome, tap tempo, speed trainer and rhythm exercises with real timing feedback.')}
         icon={<MetronomeIcon className="h-5 w-5" />}
@@ -76,12 +77,12 @@ function PracticeTimer({ autoRunning }: { autoRunning: boolean }) {
   const done = goal > 0 && remaining === 0;
 
   return (
-    <div className={cn('flex items-center gap-2 rounded-xl border bg-surface px-2 py-1.5', done ? 'border-green' : 'border-line')}>
+    <div className={cn('flex items-center gap-1 rounded-xl border bg-surface px-2 py-1 sm:gap-2', done ? 'border-green' : 'border-line')}>
       <Timer className={cn('ml-1 h-4 w-4', running ? 'text-amber' : 'text-subtle')} />
       <span className="min-w-[3.5rem] font-mono text-sm font-semibold tabular" aria-live="off" title={goal ? tr('Time remaining') : tr('Session time')}>
         {remaining !== null ? formatClock(remaining) : formatClock(elapsed)}
       </span>
-      <select aria-label={tr('Timer goal')} value={goal} onChange={(e) => setGoal(Number(e.target.value))} className="h-8 rounded-lg border border-line bg-elevated px-1 text-xs">
+      <select aria-label={tr('Timer goal')} value={goal} onChange={(e) => setGoal(Number(e.target.value))} className="h-tap-sm min-w-0 flex-1 rounded-lg border border-line bg-elevated px-1 text-field sm:flex-none">
         <option value={0}>{tr('Stopwatch')}</option>
         <option value={5}>{tr('5 min')}</option>
         <option value={10}>{tr('10 min')}</option>

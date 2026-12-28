@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -27,6 +28,32 @@ export function CardHeader({ title, subtitle, icon, action, className }: { title
 
 export function CardBody({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('p-4 pt-2 sm:p-5 sm:pt-2', className)}>{children}</div>;
+}
+
+/** Link to a tool: a compact row on phones so the whole list fits, a tile from sm up. */
+export function LinkCard({ to, title, desc, icon: Icon, badge, tags }: { to: string; title: string; desc: string; icon: LucideIcon; badge?: ReactNode; tags?: ReactNode }) {
+  return (
+    <Link to={to} className="card group flex items-center gap-3 p-3 transition-colors hover:border-line-strong active:bg-elevated sm:flex-col sm:items-stretch sm:gap-0 sm:p-5">
+      <div className="flex items-center justify-between sm:mb-3">
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-elevated text-amber sm:h-11 sm:w-11">
+          <Icon className="h-6 w-6 sm:h-5 sm:w-5" />
+        </span>
+        {badge && <span className="hidden sm:block">{badge}</span>}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2">
+          <h2 className="text-base font-bold">{title}</h2>
+          {badge && <span className="sm:hidden">{badge}</span>}
+        </div>
+        <p className="mt-0.5 line-clamp-2 text-xs text-muted sm:mt-1 sm:line-clamp-none sm:text-sm">{desc}</p>
+      </div>
+      <ChevronRight className="h-5 w-5 shrink-0 text-subtle sm:hidden" aria-hidden />
+      <div className="mt-4 hidden items-center justify-between sm:flex">
+        <div className="flex flex-wrap gap-1">{tags}</div>
+        <ArrowRight className="h-4 w-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-amber" />
+      </div>
+    </Link>
+  );
 }
 
 /** Collapsed-by-default section for secondary controls; `hint` shows the current values while closed. */

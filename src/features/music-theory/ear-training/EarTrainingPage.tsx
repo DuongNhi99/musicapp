@@ -251,7 +251,7 @@ export default function EarTrainingPage() {
               <Button variant="primary" size="lg" className="mt-5" icon={<Play className="h-5 w-5" />} onClick={next} disabled={!instrument}>
                 {tr('Start')}
               </Button>
-              <p className="mt-3 hidden text-xs text-subtle sm:block">
+              <p className="mt-3 hidden text-xs text-subtle desk:block">
                 {trx('Shortcuts: {k1}–{k9} answer · {R} replay · {N} next', { k1: <Kbd>1</Kbd>, k9: <Kbd>9</Kbd>, R: <Kbd>R</Kbd>, N: <Kbd>N</Kbd> })}
               </p>
             </div>
@@ -270,7 +270,7 @@ export default function EarTrainingPage() {
                   {Array.from({ length: 8 }, (_, i) => (
                     <span key={i} className={cn('h-2 flex-1 rounded-full', player.beat === i ? (i < 4 ? 'bg-blue' : 'bg-amber') : i < 4 ? 'bg-blue-soft' : 'bg-elevated-2')} />
                   ))}
-                  <span className="ml-1 shrink-0 text-[10px] font-semibold text-subtle">{tr('count-in · bar')}</span>
+                  <span className="ml-1 shrink-0 text-3xs font-semibold text-subtle">{tr('count-in · bar')}</span>
                 </div>
               )}
 
@@ -288,7 +288,7 @@ export default function EarTrainingPage() {
                           disabled={chosen !== null}
                           aria-label={`${o.label}${ANSWER_KEYS[i] ? tr(' (key {hint})', { hint: ANSWER_KEYS[i] }) : ''}`}
                           className={cn(
-                            'flex w-full min-w-0 flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors disabled:cursor-default',
+                            'flex min-h-12 w-full min-w-0 flex-col items-start justify-center gap-1 rounded-xl border p-3 text-left transition-colors disabled:cursor-default',
                             state === 'idle' && 'border-line bg-elevated hover:border-line-strong hover:bg-elevated-2',
                             state === 'correct' && 'border-green/50 bg-green-soft',
                             state === 'wrong' && 'border-red/50 bg-red-soft',
@@ -297,11 +297,11 @@ export default function EarTrainingPage() {
                         >
                           <span className="flex w-full items-center gap-2">
                             {ANSWER_KEYS[i] && <Kbd>{ANSWER_KEYS[i]}</Kbd>}
-                            <span className="min-w-0 flex-1 truncate text-sm font-bold">{o.label}</span>
+                            <span className="min-w-0 flex-1 text-sm font-bold sm:truncate">{o.label}</span>
                             {state === 'correct' && <Check className="h-4 w-4 shrink-0 text-green" aria-label={tr('Correct answer')} />}
                             {state === 'wrong' && <X className="h-4 w-4 shrink-0 text-red" aria-label={tr('Your answer')} />}
                           </span>
-                          {o.sub && <span className="font-mono text-[11px] text-muted">{o.sub}</span>}
+                          {o.sub && <span className="font-mono text-2xs text-muted">{o.sub}</span>}
                           {o.rhythm && <RhythmGlyph pattern={o.rhythm} className="mt-1" />}
                         </button>
                         {chosen !== null && (
@@ -309,7 +309,7 @@ export default function EarTrainingPage() {
                             type="button"
                             onClick={() => void player.play(o.playback)}
                             disabled={player.playing}
-                            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-lg bg-surface/80 text-muted hover:text-fg disabled:opacity-40"
+                            className="absolute right-1 top-1 grid h-tap-xs w-tap-xs place-items-center rounded-lg bg-surface/80 text-muted hover:text-fg disabled:opacity-40"
                             aria-label={tr('Hear {label}', { label: o.label })}
                             title={tr('Hear {label}', { label: o.label })}
                           >
@@ -424,7 +424,7 @@ function DictationInput({
               )}
             >
               <span>{val !== undefined ? pretty(midiToName(val)) : i + 1}</span>
-              {results && !res && <span className="text-[10px] font-semibold text-muted">{pretty(midiToName(t))}</span>}
+              {results && !res && <span className="text-3xs font-semibold text-muted">{pretty(midiToName(t))}</span>}
             </div>
           );
         })}

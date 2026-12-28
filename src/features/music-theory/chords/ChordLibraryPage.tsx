@@ -20,6 +20,7 @@ import { DEFAULT_ROOTS, pitchClass, pretty } from '@/utils/music/notes';
 import { generateVoicings } from '@/utils/music/fretVoicings';
 import { TUNING_BY_ID, tuningMidi } from '@/utils/music/tunings';
 import { cn } from '@/utils/cn';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import { tr } from '@/i18n';
 import { searchKey } from '@/utils/format';
 
@@ -105,6 +106,9 @@ export default function ChordLibraryPage() {
     else await db.savedChords.put({ symbol: current.symbol, createdAt: Date.now() });
   };
 
+  const categoryRow = useScrollRow(category);
+  const chordRow = useScrollRow<HTMLUListElement>(`${category}:${query}:${current.symbol}`);
+
   const addToPractice = async () => {
     const exists = await db.practiceItems.where('ref').equals(current.symbol).first();
     if (exists) {
@@ -123,30 +127,32 @@ export default function ChordLibraryPage() {
         <Select label={tr('Root')} hideLabel value={root} onChange={setRoot} options={DEFAULT_ROOTS.map((r) => ({ value: r, label: tr('Root {r}', { r: pretty(r) }) }))} className="sm:w-36" />
         <Segmented label={tr('Instrument')} value={view} onChange={setView} options={[{ value: 'guitar', label: tr('Guitar') }, { value: 'piano', label: tr('Piano') }, { value: 'ukulele', label: tr('Ukulele') }]} />
       </div>
-      <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">
+      <div ref={categoryRow} className="scroll-row -mx-4 mb-3 flex gap-1.5 px-4 sm:mx-0 sm:mb-4 sm:flex-wrap sm:px-0">
         {CATEGORIES.map((c) => (
-          <button key={c} type="button" onClick={() => setCategory(c)} className={cn('h-8 shrink-0 rounded-lg border px-3 text-xs font-bold', category === c ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} aria-pressed={category === c}>
+          <button key={c} type="button" onClick={() => setCategory(c)} className={cn('h-tap-sm shrink-0 rounded-lg border px-3 text-xs font-bold', category === c ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} aria-pressed={category === c}>
             {c === 'Favorites' ? tr('♥ Favorites ({count})', { count: favorites?.length ?? 0 }) : tr(c)}
           </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="card max-h-[60vh] overflow-y-auto p-2 lg:max-h-[calc(100dvh-16rem)]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* below lg the chords are a swipeable strip, so the chosen chord stays visible right under it */}
+        <div className="min-w-0 lg:rounded-[var(--radius-card)] lg:border lg:border-line lg:bg-surface lg:shadow-card lg:max-h-[calc(100dvh-16rem)] lg:overflow-y-auto lg:p-2">
           {chords.length === 0 ? (
             <EmptyState title={category === 'Favorites' ? tr('No favorites yet') : tr('No chords match')} description={category === 'Favorites' ? tr('Tap the heart on any chord to save it here.') : tr('Try a chord symbol like Am7 or Gsus4.')} className="border-0" />
           ) : (
-            <ul aria-label={tr('Chords')}>
+            <ul ref={chordRow} aria-label={tr('Chords')} className="scroll-row -mx-4 flex gap-2 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:block lg:px-0">
               {chords.map((c) => (
-                <li key={c.symbol}>
+                <li key={c.symbol} className="shrink-0">
                   <button
                     type="button"
                     aria-pressed={current.symbol === c.symbol}
                     onClick={() => setSelected(c.symbol)}
-                    className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left', current.symbol === c.symbol ? 'bg-amber-soft' : 'hover:bg-elevated')}
+                    className={cn('flex h-12 w-full min-w-14 items-center justify-center gap-2 rounded-xl border px-3 text-left lg:h-9 lg:justify-between lg:rounded-lg lg:border-transparent', current.symbol === c.symbol ? 'border-amber bg-amber-soft' : 'border-line bg-surface hover:bg-elevated lg:bg-transparent')}
                   >
-                    <span className={cn('font-mono text-sm font-bold', current.symbol === c.symbol && 'text-amber')}>{pretty(c.symbol)}</span>
-                    <span className="truncate text-xs text-muted">
+                    <span className={cn('font-mono text-base font-bold lg:text-sm', current.symbol === c.symbol && 'text-amber')}>{pretty(c.symbol)}</span>
+                    <span className="sr-only lg:hidden">{c.type.name}</span>
+                    <span className="hidden truncate text-xs text-muted lg:block">
                       {c.type.name}
                       {c.bass && tr(' / {bass} bass', { bass: pretty(c.bass) })}
                     </span>
@@ -158,7 +164,7 @@ export default function ChordLibraryPage() {
           )}
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="card p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -171,7 +177,7 @@ export default function ChordLibraryPage() {
                   {current.bass && tr(' with {bass} in the bass', { bass: pretty(current.bass) })}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 <Button variant="primary" icon={<Play className="h-4 w-4" />} onClick={playBlock}>
                   {tr('Play')}
                 </Button>
@@ -181,20 +187,20 @@ export default function ChordLibraryPage() {
                 <Button variant={favSet.has(current.symbol) ? 'danger' : 'secondary'} icon={<Heart className={cn('h-4 w-4', favSet.has(current.symbol) && 'fill-current')} />} onClick={toggleFavorite} aria-pressed={favSet.has(current.symbol)}>
                   {favSet.has(current.symbol) ? tr('Saved') : tr('Save')}
                 </Button>
-                <Button variant="ghost" icon={<ListPlus className="h-4 w-4" />} onClick={addToPractice}>
+                <Button variant="secondary" icon={<ListPlus className="h-4 w-4" />} onClick={addToPractice}>
                   {tr('Practice')}
                 </Button>
               </div>
             </div>
             <p className="mt-3 text-sm">{current.type.description}</p>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[360px] text-sm">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider text-subtle">
-                    <th className="pb-1 font-bold">{tr('Note')}</th>
-                    <th className="pb-1 font-bold">{tr('Degree')}</th>
-                    <th className="pb-1 font-bold">{tr('Interval from root')}</th>
-                    <th className="pb-1 font-bold">{tr('Semitones')}</th>
+                  <tr className="text-left align-bottom text-2xs uppercase text-subtle sm:tracking-wider">
+                    <th className="pb-1 pr-2 font-bold">{tr('Note')}</th>
+                    <th className="pb-1 pr-2 font-bold">{tr('Degree')}</th>
+                    <th className="pb-1 pr-2 font-bold">{tr('Interval from root')}</th>
+                    <th className="pb-1 pr-2 font-bold">{tr('Semitones')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -246,9 +252,9 @@ export default function ChordLibraryPage() {
             ) : voicings.length === 0 ? (
               <p className="text-sm text-muted">{tr('No comfortable shape found within four frets for this chord. Try the piano view.')}</p>
             ) : (
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                 {voicings.map((v, i) => (
-                  <div key={v.frets.join(',')} className="rounded-xl border border-line bg-elevated p-2">
+                  <div key={v.frets.join(',')} className="flex justify-center rounded-xl border border-line bg-elevated p-1 sm:p-2 [&>svg]:h-auto [&>svg]:max-w-full">
                     <ChordDiagram voicing={v} stringNames={(view === 'ukulele' ? UKE : GUITAR).notes.map((n) => n.replace(/\d/, ''))} title={i === 0 ? current.symbol : tr('Alt {i}', { i })} />
                   </div>
                 ))}
@@ -256,7 +262,7 @@ export default function ChordLibraryPage() {
             )}
           </Panel>
           <p className="flex items-center gap-1.5 text-xs text-subtle">
-            <Check className="h-3.5 w-3.5" /> {tr('Fingerings are computed for standard tuning and limited to a 4-fret span; numbers show suggested fingers.')}
+            <Check className="h-3.5 w-3.5 shrink-0" /> {tr('Fingerings are computed for standard tuning and limited to a 4-fret span; numbers show suggested fingers.')}
           </p>
         </div>
       </div>

@@ -41,6 +41,15 @@ Answering a quiz question also counts as activity (`practiceTracker.markActivity
 - No hearts or lives: a mistake never stops or costs the learner anything. Accuracy is rewarded instead (answers in a row, perfect-lesson XP, which any replay can still earn).
 - No leaderboards or friends: without accounts they would be fake data (see Honesty rules).
 
+## Responsive layout (phones first)
+
+- Write the phone layout first, then add `sm:`/`lg:`. Check 360 px (and 320 px) wide: nothing may scroll sideways except rows made for it, and the main action should be visible without scrolling.
+- Sizes are tokens in `styles/index.css`. Text (`text-3xs` to `text-sm`) grows on narrow screens; controls (`h-tap-xs` to `h-tap-lg`, `text-field`) grow on touch screens. Use them instead of fixed sizes such as `h-8` or `text-[10px]`. `text-field` is 16 px on touch, which stops iOS from zooming into inputs.
+- Variants: `short:` is a phone held sideways, `desk:` a mouse, so probably a keyboard (hooks `useIsShort`, `useHasKeyboard`). Show keyboard hints only with `desk:` or `<Kbd>`.
+- Rows that scroll sideways use `scroll-row` with `useScrollRow(selected)`: the selected item stays in view and the edge fades where there is more.
+- `cn` only joins classes; it does not resolve conflicts. Override with a variant (`max-sm:`), not with a second plain class.
+- Fixed bars use `pt-safe`/`pb-safe`. Anything placed above them uses `--topbar`, `--bottomnav` and `--mini` (the mini player's height).
+
 ## Keyboard shortcuts
 
 Use `useGlobalKeys({ onDown, onUp })` — it ignores typing in inputs, modifier combos, key repeat and open modals.

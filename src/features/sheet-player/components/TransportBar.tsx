@@ -22,14 +22,14 @@ interface TransportBarProps {
 
 /**
  * Sticky transport. On phones it sits just above the app's bottom nav
- * (4rem + safe area); from md up it sticks near the viewport bottom.
+ * and the mini player; from md up it sticks near the viewport bottom.
  */
 export function TransportBar({ view, measureCount, bpm, loopOn, metronome, disabled, onToggle, onStop, onRestart, onStep, onSeekMeasure, onToggleLoop, onToggleMetronome }: TransportBarProps) {
   const playing = view.state === 'playing' || view.state === 'countin' || view.state === 'waiting';
   const stateLabel =
     view.state === 'countin' ? tr('Count-in {countInLeft}', { countInLeft: view.countInLeft }) : view.state === 'waiting' ? tr('Waiting for you') : view.state === 'playing' ? tr('Playing') : view.state === 'paused' ? tr('Paused') : tr('Stopped');
   return (
-    <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-20 mt-4 md:bottom-3">
+    <div className="sticky bottom-[calc(var(--bottomnav)+var(--mini)+0.5rem)] z-20 mt-4 md:bottom-3">
       <div className="card flex flex-col gap-1.5 p-2 shadow-2xl sm:p-3">
         <input
           type="range"
@@ -51,7 +51,7 @@ export function TransportBar({ view, measureCount, bpm, loopOn, metronome, disab
               {view.measureNumber}
               <span className="text-subtle">/{view.writtenCount || measureCount}</span>
               {view.pass > 1 && (
-                <span className="ml-1 rounded bg-blue-soft px-1 text-[11px] text-blue" title={tr('Repeat — pass {pass}', { pass: view.pass })}>
+                <span className="ml-1 rounded bg-blue-soft px-1 text-2xs text-blue" title={tr('Repeat — pass {pass}', { pass: view.pass })}>
                   ×{view.pass}
                 </span>
               )}
@@ -60,7 +60,7 @@ export function TransportBar({ view, measureCount, bpm, loopOn, metronome, disab
               {view.beat}
               <span className="text-subtle">/{view.beatsInMeasure}</span>
             </div>
-            <div className={cn('truncate text-[11px] font-semibold', view.state === 'waiting' ? 'text-green' : view.state === 'countin' ? 'text-amber' : 'text-muted')}>
+            <div className={cn('truncate text-2xs font-semibold', view.state === 'waiting' ? 'text-green' : view.state === 'countin' ? 'text-amber' : 'text-muted')}>
               {stateLabel} · <span className="font-mono tabular">{Math.round(bpm)}</span> bpm
             </div>
           </div>

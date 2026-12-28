@@ -55,7 +55,7 @@ export function ScorePicker({ currentId, recent, busy, onPickSample, onImportFil
                   <Badge>{s.format === 'midi' ? tr('MIDI · piano roll') : tr('MusicXML')}</Badge>
                 </span>
                 <span className="text-xs text-muted">{s.description}</span>
-                <span className="text-[11px] text-subtle">{tr('License: {license}', { license: s.license })}</span>
+                <span className="text-2xs text-subtle">{tr('License: {license}', { license: s.license })}</span>
               </button>
             </li>
           ))}

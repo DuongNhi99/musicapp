@@ -8,7 +8,7 @@ import { Segmented, Select, Slider, TextInput, Toggle } from '@/components/ui/co
 import { PageHeader, Badge } from '@/components/ui/display';
 import { Modal } from '@/components/ui/Modal';
 import { toast } from '@/components/feedback/toast';
-import { useOnline } from '@/hooks/useMediaQuery';
+import { useHasKeyboard, useOnline } from '@/hooks/useMediaQuery';
 import { usePwaInstall } from '@/app/providers/usePwaInstall';
 import { LANGUAGES, tr } from '@/i18n';
 
@@ -28,6 +28,7 @@ const FOCUS: { value: FocusInstrument; label: string }[] = [
 export default function SettingsPage() {
   const s = useSettings();
   const online = useOnline();
+  const hasKeyboard = useHasKeyboard();
   const { canInstall, install, installed } = usePwaInstall();
   const [confirmReset, setConfirmReset] = useState(false);
   const [storage, setStorage] = useState<{ usage: number; quota: number; persisted: boolean } | null>(null);
@@ -98,13 +99,13 @@ export default function SettingsPage() {
 
         <Panel title={tr('Appearance & notation')}>
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
               <span className="flex items-center gap-2 text-sm font-semibold">
                 <Languages className="h-4 w-4 text-muted" /> {tr('Language')}
               </span>
               <Segmented label={tr('Language')} value={s.language} onChange={(v) => s.set('language', v)} options={LANGUAGES} />
             </div>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
               <span className="text-sm font-semibold">{tr('Theme')}</span>
               <Segmented
                 label={tr('Theme')}
@@ -117,7 +118,7 @@ export default function SettingsPage() {
               />
             </div>
             <Toggle label={tr('Prefer flat note names')} description={tr('Show D♭ instead of C♯ for black keys')} checked={s.preferFlats} onChange={(v) => s.set('preferFlats', v)} />
-            <Toggle label={tr('Computer-key hints on piano')} checked={s.showKeyboardHints} onChange={(v) => s.set('showKeyboardHints', v)} />
+            {hasKeyboard && <Toggle label={tr('Computer-key hints on piano')} checked={s.showKeyboardHints} onChange={(v) => s.set('showKeyboardHints', v)} />}
             <Toggle label={tr('Show note labels by default')} checked={s.showNoteLabels} onChange={(v) => s.set('showNoteLabels', v)} />
             <Toggle label={tr('Lesson sounds')} description={tr('Short sounds for right and wrong answers')} checked={s.lessonSounds} onChange={(v) => s.set('lessonSounds', v)} />
           </div>
@@ -137,9 +138,9 @@ export default function SettingsPage() {
               <span className="flex items-center gap-2">{online ? <Wifi className="h-4 w-4 text-green" /> : <WifiOff className="h-4 w-4 text-amber" />} {tr('Network')}</span>
               <Badge tone={online ? 'green' : 'amber'}>{online ? tr('Online') : tr('Offline')}</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <span className="flex items-center gap-2">
-                <Smartphone className="h-4 w-4 text-blue" /> {tr('Install as app')}
+                <Smartphone className="h-4 w-4 shrink-0 text-blue" /> {tr('Install as app')}
               </span>
               {installed ? (
                 <Badge tone="green">{tr('Installed')}</Badge>
@@ -148,16 +149,16 @@ export default function SettingsPage() {
                   {tr('Install')}
                 </Button>
               ) : (
-                <span className="text-right text-xs text-muted">{tr('Use your browser menu → “Install app” / “Add to Home Screen”')}</span>
+                <span className="text-xs text-muted sm:text-right">{tr('Use your browser menu → “Install app” / “Add to Home Screen”')}</span>
               )}
             </div>
             {storage && (
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-x-2">
                   <span className="flex items-center gap-2">
-                    <HardDrive className="h-4 w-4 text-muted" /> {tr('Storage used')}
+                    <HardDrive className="h-4 w-4 shrink-0 text-muted" /> {tr('Storage used')}
                   </span>
-                  <span className="font-mono text-xs">
+                  <span className="whitespace-nowrap font-mono text-xs">
                     {mb(storage.usage)} / {mb(storage.quota)}
                   </span>
                 </div>
@@ -201,7 +202,7 @@ export default function SettingsPage() {
                 e.target.value = '';
               }}
             />
-            <Button variant="ghost" icon={<RotateCcw className="h-4 w-4" />} onClick={() => s.reset()}>
+            <Button variant="ghost" className="max-w-full max-sm:h-auto max-sm:min-h-tap-md max-sm:whitespace-normal max-sm:px-3 max-sm:text-left" icon={<RotateCcw className="h-4 w-4 shrink-0" />} onClick={() => s.reset()}>
               {tr('Reset preferences & replay intro')}
             </Button>
             <Button variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => setConfirmReset(true)}>

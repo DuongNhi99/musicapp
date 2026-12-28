@@ -18,7 +18,7 @@ import { toggleFavorite, useFavorites } from './useTrackLibrary';
 import { TrackCover } from './components/TrackCover';
 import { StemsBadge } from './components/TrackCard';
 import { BeatIndicator, Waveform } from './components/Waveform';
-import { TimeReadout, TransportControls, VolumeControl } from './components/Transport';
+import { TimeReadout, TransportControls } from './components/Transport';
 import { LoopPanel, MetronomePanel, PlayAlongDisplay, PracticePanel, QueuePanel, StemMixer, TempoPitchPanel } from './components/JamPanels';
 import { ChordChart } from './components/ChordChart';
 import { OfflineButton } from './components/OfflineControls';
@@ -178,12 +178,12 @@ function Studio({ track }: { track: BackingTrack }) {
   const loading = status === 'loading';
 
   return (
-    <div ref={ref} className={cn(isFullscreen && 'overflow-y-auto bg-bg p-3 sm:p-6', pseudo && 'fixed inset-0 z-[70] pt-safe pb-safe')}>
+    <div ref={ref} className={cn(isFullscreen && 'overflow-y-auto bg-bg p-3 sm:p-6', pseudo && 'fixed inset-0 z-[70] pb-safe-3 pt-safe-3')}>
       {/* header */}
       <section className="card mb-4 flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <TrackCover track={track} className="h-16 w-16 sm:h-24 sm:w-24" label={!isMobile} />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Jam Studio')}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-subtle">{tr('Jam Studio')}</p>
           <h1 className="truncate text-lg font-extrabold tracking-tight sm:text-2xl">
             <Link to={`/backing-tracks/${track.id}`} className="hover:text-amber">
               {track.title}
@@ -254,7 +254,6 @@ function Studio({ track }: { track: BackingTrack }) {
             )}
             <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-between">
               <TransportControls compact={isMobile} />
-              <VolumeControl />
             </div>
           </section>
 
@@ -303,9 +302,9 @@ function Studio({ track }: { track: BackingTrack }) {
 function JamSection({ title, defaultOpen, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   return (
     <details className="card group" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 sm:px-4 [&::-webkit-details-marker]:hidden">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-subtle">{title}</h2>
-        <ChevronDown className="h-4 w-4 text-subtle transition-transform group-open:rotate-180" />
+      <summary className="flex cursor-pointer min-h-12 list-none items-center justify-between gap-2 px-3 py-2 sm:px-4 [&::-webkit-details-marker]:hidden">
+        <h2 className="text-sm font-bold">{title}</h2>
+        <ChevronDown className="h-5 w-5 text-subtle transition-transform group-open:rotate-180" />
       </summary>
       <div className="px-3 pb-3 sm:px-4 sm:pb-4">{children}</div>
     </details>

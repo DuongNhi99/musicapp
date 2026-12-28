@@ -14,7 +14,7 @@ const KEYS = LYRE_KEYS.map((k) => {
 export function LyreSetupControls() {
   const { size, tunedTo, patch } = useLyre();
   return (
-    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
+    <div className="grid w-full grid-cols-[1.3fr_1fr] gap-2 sm:flex sm:w-auto sm:flex-wrap">
       <Select label={tr('Your lyre')} className="sm:w-44" value={size} onChange={(v) => patch({ size: v })} options={SIZES} />
       <Select label={tr('Tuned to')} className="sm:w-44" value={tunedTo} onChange={(v) => patch({ tunedTo: v })} options={KEYS} />
     </div>

@@ -162,7 +162,7 @@ export default function DrumsPage() {
               <Pad key={v.id} voice={v.id} label={v.name} short={v.short} hint={v.key} color={v.color} hitCount={hits[v.id] ?? 0} onHit={hitPad} />
             ))}
           </div>
-          <p className="mt-3 hidden text-xs text-subtle sm:block">
+          <p className="mt-3 hidden text-xs text-subtle desk:block">
             {trx('Keys: {Q}{W}{E}{R} / {A}{S}{D}{F} / {Z}{X}{C}{V} · {space} play/stop. Tap near the pad centre for a louder hit.', { Q: <Kbd>Q</Kbd>, W: <Kbd>W</Kbd>, E: <Kbd>E</Kbd>, R: <Kbd>R</Kbd>, A: <Kbd>A</Kbd>, S: <Kbd>S</Kbd>, D: <Kbd>D</Kbd>, F: <Kbd>F</Kbd>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd>, C: <Kbd>C</Kbd>, V: <Kbd>V</Kbd>, space: <Kbd>Space</Kbd> })}
           </p>
         </div>
@@ -185,10 +185,10 @@ export default function DrumsPage() {
             >
               {recording ? tr('Recording') : tr('Record')}
             </Button>
-            <Button icon={<Magnet className="h-4 w-4" />} onClick={quantize} disabled={!hasOffsets} title={tr('Snap recorded hits to the grid')}>
+            <Button className="max-sm:px-2.5" icon={<Magnet className="h-4 w-4" />} onClick={quantize} disabled={!hasOffsets} title={tr('Snap recorded hits to the grid')}>
               {tr('Quantize')}
             </Button>
-            <Button variant="ghost" icon={<Eraser className="h-4 w-4" />} onClick={() => setPattern(emptyPattern(pattern.steps))}>
+            <Button variant="ghost" className="max-sm:px-2.5" icon={<Eraser className="h-4 w-4" />} onClick={() => setPattern(emptyPattern(pattern.steps))}>
               {tr('Clear')}
             </Button>
             <div className="ml-auto flex gap-1">
@@ -202,13 +202,14 @@ export default function DrumsPage() {
           </div>
 
           <div className="scroll-x">
-            <div className="min-w-[520px]">
+            {/* wide enough for finger-sized steps on touch; voice names stay in view while scrolling */}
+            <div className="min-w-[calc(var(--steps)*1.6rem+6.5rem)] pointer-coarse:min-w-[calc(var(--steps)*2.75rem+6.75rem)]" style={{ ['--steps' as string]: pattern.steps }}>
               {SEQ_VOICES.map((voice) => {
                 const meta = DRUM_VOICES.find((d) => d.id === voice)!;
                 const row = pattern.grid[voice] ?? [];
                 return (
                   <div key={voice} className="mb-1 flex items-center gap-1">
-                    <button type="button" onClick={() => hitPad(voice)} className="w-24 shrink-0 truncate rounded-md px-2 py-1 text-left text-xs font-semibold text-muted hover:bg-elevated hover:text-fg">
+                    <button type="button" onClick={() => hitPad(voice)} className="sticky left-0 z-10 h-tap-sm w-20 shrink-0 bg-surface pr-1 text-left text-xs font-semibold leading-tight text-muted hover:text-fg sm:w-24">
                       {meta.name}
                     </button>
                     <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${pattern.steps}, minmax(0, 1fr))` }}>
@@ -224,7 +225,7 @@ export default function DrumsPage() {
                             aria-pressed={!!vel}
                             onClick={() => toggleCell(voice, s)}
                             className={cn(
-                              'relative h-8 rounded-md border transition-colors',
+                              'relative h-tap-sm rounded-md border transition-colors',
                               vel ? 'border-amber bg-amber' : beat ? 'border-line-strong bg-elevated-2' : 'border-line bg-elevated',
                               currentStep === s && 'ring-2 ring-blue',
                             )}
@@ -238,7 +239,7 @@ export default function DrumsPage() {
                   </div>
                 );
               })}
-              <div className="flex gap-1 pl-[100px]">
+              <div className="flex gap-1 pl-[84px] sm:pl-[100px]">
                 <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${pattern.steps}, minmax(0, 1fr))` }}>
                   {Array.from({ length: pattern.steps }, (_, s) => (
                     <div key={s} className={cn('h-1.5 rounded-full', currentStep === s ? 'bg-blue' : 'bg-transparent')} />
@@ -341,9 +342,9 @@ function Pad({ voice, label, short, hint, color, hitCount, onHit }: { voice: Dru
       }}
       className={cn('touch-none-select flex aspect-square flex-col items-center justify-center rounded-2xl border-2 bg-elevated text-fg transition-[background-color,transform] duration-75 active:scale-[0.96]', PAD_COLORS[color])}
     >
-      <span aria-hidden className="text-base font-extrabold sm:text-lg">{short}</span>
-      <span className="mt-0.5 max-w-full truncate px-1 text-[10px] font-semibold opacity-70">{label}</span>
-      <span aria-hidden className="mt-1 hidden rounded border border-current/30 px-1 font-mono text-[10px] opacity-60 sm:block">{hint}</span>
+      <span aria-hidden className="text-xl font-extrabold">{short}</span>
+      <span className="mt-0.5 max-w-full px-0.5 text-center text-3xs font-semibold leading-tight opacity-80">{label}</span>
+      <span aria-hidden className="mt-1 hidden rounded border border-current/30 px-1 font-mono text-3xs opacity-60 desk:block">{hint}</span>
       <span className="sr-only">{tr('(key {hint})', { hint })}</span>
     </button>
   );

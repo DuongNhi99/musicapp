@@ -30,7 +30,10 @@ export function Modal({ open, onClose, title, children, footer, variant = 'dialo
     document.body.style.overflow = 'hidden';
     const t = window.setTimeout(() => {
       const first = panelRef.current?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close]), [href], [tabindex]:not([tabindex="-1"])');
-      (first ?? panelRef.current)?.focus();
+      // on touch screens focusing a field would open the on-screen keyboard over the sheet,
+      // and a focus ring on the first button looks like a selection
+      const target = window.matchMedia('(pointer: coarse)').matches ? null : first;
+      (target ?? panelRef.current)?.focus();
     }, 20);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -42,7 +45,7 @@ export function Modal({ open, onClose, title, children, footer, variant = 'dialo
         if (!items.length) return;
         const first = items[0];
         const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -80,9 +83,9 @@ export function Modal({ open, onClose, title, children, footer, variant = 'dialo
         )}
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden />
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
           <h2 className="text-base font-bold">{title}</h2>
-          <button data-close type="button" onClick={onClose} aria-label={tr('Close')} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg">
+          <button data-close type="button" onClick={onClose} aria-label={tr('Close')} className="-mr-2 grid h-tap-md w-tap-md shrink-0 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-fg">
             <X className="h-5 w-5" />
           </button>
         </div>

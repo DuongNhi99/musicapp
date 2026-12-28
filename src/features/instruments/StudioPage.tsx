@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
-import { Drum, Guitar, KeyboardMusic, Piano, ArrowRight } from 'lucide-react';
+import { Drum, Guitar, KeyboardMusic, Piano } from 'lucide-react';
 import { PageHeader, Badge } from '@/components/ui/display';
+import { LinkCard } from '@/components/ui/Card';
 import { Lyre } from '@/components/icons/Lyre';
 import { Violin } from '@/components/icons/Violin';
 import { useSettings } from '@/stores/settingsStore';
@@ -22,26 +22,9 @@ export default function StudioPage() {
   return (
     <div>
       <PageHeader title={tr('Instruments')} subtitle={tr('Guitar is home base — the others are here when you want them.')} icon={<Piano className="h-5 w-5" />} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
         {CARDS.map((c) => (
-          <Link key={c.to} to={c.to} className="card group flex flex-col p-4 transition-colors hover:border-line-strong sm:p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-xl bg-elevated text-amber">
-                <c.icon className="h-5 w-5" />
-              </div>
-              {last === c.to && <Badge tone="amber">{tr('Last used')}</Badge>}
-            </div>
-            <h2 className="text-base font-bold">{c.title}</h2>
-            <p className="mt-1 flex-1 text-sm text-muted">{c.desc}</p>
-            <div className="mt-4 flex items-center justify-between">
-              <div className="flex flex-wrap gap-1">
-                {c.tags.map((t) => (
-                  <Badge key={t}>{t}</Badge>
-                ))}
-              </div>
-              <ArrowRight className="h-4 w-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-amber" />
-            </div>
-          </Link>
+          <LinkCard key={c.to} to={c.to} title={c.title} desc={c.desc} icon={c.icon} badge={last === c.to && <Badge tone="amber">{tr('Last used')}</Badge>} tags={c.tags.map((t) => <Badge key={t}>{t}</Badge>)} />
         ))}
       </div>
     </div>

@@ -14,6 +14,10 @@ export function useMediaQuery(query: string): boolean {
 
 export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');
 export const useIsMobile = () => useMediaQuery('(max-width: 767px)');
+/** Phone held sideways: very little height. Same query as the `short:` variant. */
+export const useIsShort = () => useMediaQuery('(max-height: 500px)');
+/** A physical keyboard is likely (mouse or trackpad as main pointer). Same query as the `desk:` variant. */
+export const useHasKeyboard = () => useMediaQuery('(hover: hover) and (pointer: fine)');
 export const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 
 export function useOnline(): boolean {

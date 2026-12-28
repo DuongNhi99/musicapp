@@ -19,9 +19,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-5 text-base',
+  sm: 'h-tap-sm px-3 text-xs',
+  md: 'h-tap-md px-4 text-sm',
+  lg: 'h-tap-lg px-5 text-base',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -75,7 +75,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   { label, size = 'md', variant = 'ghost', active, className, children, type = 'button', ...rest },
   ref,
 ) {
-  const dims = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-10 w-10';
+  const dims = size === 'sm' ? 'h-tap-sm w-tap-sm' : size === 'lg' ? 'h-tap-lg w-tap-lg' : 'h-tap-md w-tap-md';
   return (
     <button
       ref={ref}
@@ -83,7 +83,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={cn(base, variants[variant], dims, 'px-0', active && 'bg-amber-soft text-amber', className)}
+      className={cn(base, variants[variant], dims, 'shrink-0 px-0', active && 'bg-amber-soft text-amber', className)}
       {...rest}
     >
       {children}

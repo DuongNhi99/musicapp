@@ -40,7 +40,7 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/learn" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
+      <Link to="/learn" className="-mt-2 inline-flex min-h-tap-sm items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
         <ArrowLeft className="h-4 w-4" /> {tr('Learn')}
       </Link>
       <PageHeader
@@ -109,16 +109,16 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
         </div>
         <div className="flex flex-wrap justify-end gap-1">
           <LevelBadge level={c.level} />
-          {short && <span className="inline-flex items-center rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[11px] font-bold text-muted">{tr('Short course')}</span>}
+          {short && <span className="inline-flex items-center rounded-md border border-line bg-elevated px-1.5 py-0.5 text-2xs font-bold text-muted">{tr('Short course')}</span>}
           {c.sample && <SampleTag>{tr('Sample')}</SampleTag>}
         </div>
       </div>
-      <h2 className="mt-3 text-base font-extrabold tracking-tight text-fg">
-        <Link to={`/learn/${c.id}`} className="hover:text-amber focus-visible:underline">
+      <h2 className="mt-2 text-lg sm:text-base font-extrabold tracking-tight text-fg">
+        <Link to={`/learn/${c.id}`} className="block py-1 hover:text-amber focus-visible:underline">
           {c.title}
         </Link>
       </h2>
-      <p className="mt-1 flex-1 text-sm text-muted">{c.summary}</p>
+      <p className="flex-1 text-sm text-muted">{c.summary}</p>
       <div className="mt-3 flex items-center gap-3 text-xs text-subtle">
         <span className="inline-flex items-center gap-1">
           <Layers className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ function CourseCard({ progress }: { progress: CourseProgress }) {
         </div>
         <ProgressBar value={progress.fraction} tone={progress.finished ? 'green' : 'amber'} size="sm" label={tr('{title} progress', { title: c.title })} />
       </div>
-      <ButtonLink to={`/learn/${c.id}`} variant={progress.started && !progress.finished ? 'primary' : 'secondary'} size="sm" className="mt-4">
+      <ButtonLink to={`/learn/${c.id}`} variant={progress.started && !progress.finished ? 'primary' : 'secondary'} className="mt-4">
         {progress.finished ? tr('Review') : progress.started ? tr('Continue') : tr('Start')}
       </ButtonLink>
     </article>

@@ -1,6 +1,7 @@
 import { useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import { tr } from '@/i18n';
 
 /* ---------------- Slider ---------------- */
@@ -89,7 +90,7 @@ export function Select<T extends string = string>({
           aria-label={hideLabel ? label : undefined}
           value={value}
           onChange={(e) => onChange(e.target.value as T)}
-          className="h-10 w-full appearance-none rounded-xl border border-line bg-elevated pl-3 pr-9 text-sm font-medium text-fg hover:border-line-strong focus:border-blue"
+          className="h-tap-md w-full appearance-none text-ellipsis rounded-xl border border-line bg-elevated pl-3 pr-9 text-field font-medium text-fg hover:border-line-strong focus:border-blue"
           {...rest}
         >
           {options.map((o) => (
@@ -121,7 +122,7 @@ export function Toggle({ label, checked, onChange, description, className, disab
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={cn('relative h-6 w-11 shrink-0 rounded-full border transition-colors', checked ? 'border-amber bg-amber' : 'border-line-strong bg-elevated-2')}
+        className={cn("relative h-6 w-11 shrink-0 rounded-full border transition-colors after:absolute after:-inset-2.5 after:content-['']", checked ? 'border-amber bg-amber' : 'border-line-strong bg-elevated-2')}
       >
         <span className={cn('absolute left-0 top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[22px]' : 'translate-x-0.5')} />
       </button>
@@ -151,11 +152,13 @@ export function Segmented<T extends string | number>({
   /** lay options out on a grid with this many columns (wraps instead of scrolling) */
   columns?: number;
 }) {
+  const row = useScrollRow(value);
   return (
     <div
+      ref={row}
       role="radiogroup"
       aria-label={label}
-      className={cn(columns ? 'grid w-full gap-1 rounded-xl border border-line bg-elevated p-1' : 'inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-elevated p-1 no-scrollbar', !columns && fullWidth && 'flex w-full', className)}
+      className={cn(columns ? 'grid w-full gap-1 rounded-xl border border-line bg-elevated p-1' : 'scroll-row inline-flex max-w-full gap-1 rounded-xl border border-line bg-elevated p-1', !columns && fullWidth && 'flex w-full', className)}
       style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((o) => {
@@ -170,7 +173,7 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(o.value)}
             className={cn(
               'shrink-0 rounded-lg font-semibold transition-colors',
-              size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-sm',
+              size === 'sm' ? 'min-h-tap-xs px-2.5 text-xs' : 'min-h-tap-sm px-3 text-sm',
               fullWidth && 'flex-1',
               active ? 'bg-surface text-fg shadow-sm ring-1 ring-line-strong' : 'text-muted hover:text-fg',
             )}
@@ -188,13 +191,13 @@ export function Segmented<T extends string | number>({
 export function Stepper({ label, value, onChange, min, max, step = 1, format }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; format?: (v: number) => string }) {
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" aria-label={tr('Decrease {label}', { label })} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
+      <button type="button" aria-label={tr('Decrease {label}', { label })} className="grid h-tap-md w-tap-md place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         −
       </button>
       <span className="min-w-[3.5rem] text-center font-mono text-sm tabular" aria-live="polite">
         {format ? format(value) : value}
       </span>
-      <button type="button" aria-label={tr('Increase {label}', { label })} className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
+      <button type="button" aria-label={tr('Increase {label}', { label })} className="grid h-tap-md w-tap-md place-items-center rounded-lg border border-line bg-elevated text-lg font-bold hover:bg-elevated-2 disabled:opacity-40" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
         +
       </button>
     </div>
@@ -221,7 +224,7 @@ export function TextInput({ label, value, onChange, placeholder, icon, className
           aria-label={hideLabel ? label : undefined}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={cn('h-10 w-full rounded-xl border border-line bg-elevated pr-3 text-sm text-fg placeholder:text-subtle hover:border-line-strong focus:border-blue focus:outline-none', icon ? 'pl-9' : 'pl-3')}
+          className={cn('h-tap-md w-full rounded-xl border border-line bg-elevated pr-3 text-field text-fg placeholder:text-subtle hover:border-line-strong focus:border-blue focus:outline-none', icon ? 'pl-9' : 'pl-3')}
         />
       </div>
     </div>

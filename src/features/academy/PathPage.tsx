@@ -104,7 +104,7 @@ function CoursePath({ course: p, progress }: { course: CourseProgress; progress?
 function Stats({ progress: p }: { progress: ProgressSummary }) {
   const goal = Math.min(100, Math.round((p.todaySeconds / p.goalSeconds) * 100));
   return (
-    <Link to="/profile" className="flex shrink-0 items-center gap-3 rounded-xl px-2 py-2 font-mono text-sm font-bold hover:bg-elevated sm:gap-4">
+    <Link to="/profile" className="flex min-h-tap-md shrink-0 items-center gap-3 rounded-xl px-2 py-2 font-mono text-sm font-bold hover:bg-elevated sm:gap-4">
       <span className={cn('flex items-center gap-1', p.streak ? 'text-amber' : 'text-subtle')} title={tr('day streak')}>
         <Flame className="h-5 w-5" aria-hidden />
         {p.streak}
@@ -127,12 +127,12 @@ const UNIT_TONES = ['bg-amber text-on-amber', 'bg-blue text-on-blue', 'bg-green 
 
 function UnitBanner({ unit, onGuide }: { unit: PathUnit; onGuide: () => void }) {
   return (
-    <div className={cn('sticky top-16 z-10 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-lg md:top-3', UNIT_TONES[unit.index % UNIT_TONES.length])}>
+    <div className={cn('sticky top-[calc(var(--topbar)+0.5rem)] z-10 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-lg md:top-3', UNIT_TONES[unit.index % UNIT_TONES.length])}>
       <div className="min-w-0">
         <p className="text-xs font-extrabold uppercase tracking-wider">{tr('Unit {n}', { n: unit.index + 1 })}</p>
         <h2 className="text-balance text-base font-extrabold leading-tight sm:text-lg">{unit.title}</h2>
       </div>
-      <button type="button" onClick={onGuide} className="flex h-10 shrink-0 items-center gap-2 rounded-xl border-2 border-current px-3 text-sm font-extrabold">
+      <button type="button" onClick={onGuide} className="flex h-tap-md shrink-0 items-center gap-2 rounded-xl border-2 border-current px-3 text-sm font-extrabold">
         <BookOpenText className="h-5 w-5" aria-hidden />
         <span className="sr-only sm:not-sr-only">{tr('Guide')}</span>
       </button>

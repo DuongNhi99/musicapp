@@ -10,7 +10,7 @@ export function ChordStrip({ progression, activeIndex, onAudition }: { progressi
     <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={tr('Chord chart')}>
       {bars.map(({ bar, items }) => (
         <li key={bar} className="min-w-0 rounded-xl border border-line bg-elevated/40 p-1.5">
-          <div className="mb-1 px-1 font-mono text-[10px] font-semibold text-subtle tabular">{tr('Bar {bar}', { bar: bar + 1 })}</div>
+          <div className="mb-1 px-1 font-mono text-3xs font-semibold text-subtle tabular">{tr('Bar {bar}', { bar: bar + 1 })}</div>
           <div className="flex gap-1.5">
             {items.map(({ chord, index }) => {
               const active = index === activeIndex;
@@ -26,8 +26,8 @@ export function ChordStrip({ progression, activeIndex, onAudition }: { progressi
                   )}
                 >
                   <span className={cn('max-w-full truncate text-base font-extrabold sm:text-lg', active ? 'text-amber' : 'text-fg')}>{pretty(chord.symbol)}</span>
-                  <span className="max-w-full truncate font-mono text-[11px] font-semibold text-muted">{chord.roman}</span>
-                  {chord.beats !== 4 && <span className="font-mono text-[9px] text-subtle tabular">{tr('{beats} beats', { beats: chord.beats })}</span>}
+                  <span className="max-w-full truncate font-mono text-2xs font-semibold text-muted">{chord.roman}</span>
+                  {chord.beats !== 4 && <span className="font-mono text-3xs text-subtle tabular">{tr('{beats} beats', { beats: chord.beats })}</span>}
                 </button>
               );
             })}

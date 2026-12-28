@@ -61,7 +61,7 @@ function Tile({ tone, icon, label, value }: { tone: 'amber' | 'green' | 'blue'; 
   const cls = { amber: 'border-amber/40 text-amber', green: 'border-green/40 text-green', blue: 'border-blue/40 text-blue' }[tone];
   return (
     <div className={cn('flex flex-col-reverse justify-end gap-1.5 rounded-2xl border-2 bg-surface p-3', cls)}>
-      <dt className="text-[11px] font-bold leading-tight text-muted">{label}</dt>
+      <dt className="text-2xs font-bold leading-tight text-muted">{label}</dt>
       <dd className="flex items-center justify-center gap-1.5 font-mono text-lg font-bold">
         {icon}
         {value}

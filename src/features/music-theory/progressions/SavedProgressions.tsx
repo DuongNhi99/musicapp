@@ -38,7 +38,7 @@ export function SavedProgressions({ onLoad }: { onLoad: (row: SavedProgressionRo
                 <div className="truncate text-xs text-muted">
                   {keyName(pretty(r.key), r.mode)} · {GENRE_LABEL[r.genre as Genre] ?? r.genre} · <span className="font-mono tabular">{r.bpm} BPM</span> · {formatRelative(r.createdAt)}
                 </div>
-                <div className="truncate font-mono text-[11px] text-subtle">{r.chords.slice(0, 8).map(pretty).join(' – ')}{r.chords.length > 8 ? ' …' : ''}</div>
+                <div className="truncate font-mono text-2xs text-subtle">{r.chords.slice(0, 8).map(pretty).join(' – ')}{r.chords.length > 8 ? ' …' : ''}</div>
               </div>
               <IconButton label={tr('Load {name}', { name: r.name })} size="sm" onClick={() => onLoad(r)}>
                 <FolderOpen className="h-4 w-4" />

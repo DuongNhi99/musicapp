@@ -172,7 +172,7 @@ export function MetronomePanel({ onRunningChange }: { onRunningChange?: (running
         <p className="mt-3 h-5 text-sm text-muted" aria-live="polite">
           {beat?.countIn ? tr('Count-in… {beat}', { beat: beat.beat + 1 }) : running ? tr('Bar {bar}', { bar: (beat?.bar ?? 0) + 1 }) : ''}
         </p>
-        <p className="mt-1 hidden text-xs text-subtle sm:block">
+        <p className="mt-1 hidden text-xs text-subtle desk:block">
           {trx('{space} start/stop · {T} tap tempo · {up}/{down} ±1 BPM', { space: <Kbd>Space</Kbd>, T: <Kbd>T</Kbd>, up: <Kbd>↑</Kbd>, down: <Kbd>↓</Kbd> })}
         </p>
       </div>

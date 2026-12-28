@@ -84,7 +84,7 @@ export function ChordDiagramView({ block }: { block: ChordDiagramBlock }) {
               title={tr('Play {symbol}', { symbol: pretty(symbol) })}
             >
               <ChordDiagram voicing={voicing} title={symbol} stringNames={names} />
-              <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-subtle group-hover:text-amber">
+              <span className="mt-1 inline-flex items-center gap-1 text-2xs font-semibold text-subtle group-hover:text-amber">
                 <Play className="h-3 w-3" /> {tr('Play')}
               </span>
             </button>

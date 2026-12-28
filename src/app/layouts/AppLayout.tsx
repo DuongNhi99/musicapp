@@ -13,7 +13,7 @@ import { AudioStatusBanner } from '@/app/providers/AudioStatusBanner';
 import { Onboarding } from '@/features/onboarding/Onboarding';
 import { useMiniPlayerFlag } from '@/features/backing-tracks/miniPlayerFlag';
 import { audioBus } from '@/services/audio/audioBus';
-import { useOnline } from '@/hooks/useMediaQuery';
+import { useIsShort, useOnline } from '@/hooks/useMediaQuery';
 import { useAudio } from '@/stores/audioStore';
 import { tr } from '@/i18n';
 
@@ -27,6 +27,7 @@ export function AppLayout() {
   // lessons and reviews fill the screen: navigation steps aside until they are closed
   const fullScreen = useMatches().some((m) => (m.handle as { fullScreen?: boolean } | undefined)?.fullScreen);
   const online = useOnline();
+  const short = useIsShort();
   const muted = useAudio((s) => s.muted);
   const setMuted = useAudio((s) => s.setMuted);
 
@@ -55,25 +56,25 @@ export function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh px-safe" style={{ ['--mini' as string]: miniActive ? '4.75rem' : '0px' }}>
       <a href="#main" className="sr-only z-[100] rounded-lg bg-amber px-3 py-2 font-bold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         {tr('Skip to content')}
       </a>
-      {!fullScreen && <Sidebar collapsed={collapsed} onToggle={toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />}
+      {!fullScreen && <Sidebar collapsed={collapsed || short} onToggle={short ? undefined : toggleSidebar} onOpenPalette={() => setPaletteOpen(true)} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* mobile / tablet top bar */}
-        {!fullScreen && <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-bg/90 px-4 pt-safe backdrop-blur md:hidden">
+        {!fullScreen && <header className="sticky top-0 z-30 flex h-topbar items-center justify-between gap-2 border-b border-line bg-bg/90 pl-4 pr-2 pt-safe backdrop-blur md:hidden">
           <Logo />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             {!online && (
-              <span className="mr-1 flex items-center gap-1 rounded-md bg-elevated px-2 py-1 text-[11px] font-semibold text-muted">
+              <span className="mr-1 flex items-center gap-1 rounded-md bg-elevated px-2 py-1 text-2xs font-semibold text-muted">
                 <WifiOff className="h-3.5 w-3.5" /> {tr('Offline')}
               </span>
             )}
-            <button type="button" aria-label={muted ? tr('Unmute audio') : tr('Mute audio')} onClick={() => setMuted(!muted)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+            <button type="button" aria-label={muted ? tr('Unmute audio') : tr('Mute audio')} onClick={() => setMuted(!muted)} className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-elevated">
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
-            <button type="button" aria-label={tr('Search')} onClick={() => setPaletteOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-elevated">
+            <button type="button" aria-label={tr('Search')} onClick={() => setPaletteOpen(true)} className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-elevated">
               <Search className="h-5 w-5" />
             </button>
           </div>
@@ -84,7 +85,7 @@ export function AppLayout() {
           </div>
         )}
         <AudioStatusBanner />
-        <main id="main" className={fullScreen ? 'flex w-full flex-1 flex-col' : 'mx-auto w-full max-w-[1400px] flex-1 px-4 pb-40 pt-4 sm:px-6 sm:pt-6 md:pb-28 lg:px-8'}>
+        <main id="main" className={fullScreen ? 'flex w-full flex-1 flex-col' : 'mx-auto w-full max-w-[1400px] flex-1 px-4 pb-[calc(var(--bottomnav)+var(--mini)+1.5rem)] pt-4 sm:px-6 sm:pt-6 md:pb-[calc(var(--mini)+3rem)] lg:px-8'}>
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />

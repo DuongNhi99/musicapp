@@ -63,7 +63,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[85] flex items-start justify-center p-3 pt-[10vh]" data-modal-open="true">
+    <div className="fixed inset-0 z-[85] flex items-start justify-center p-3 pt-safe-3 sm:pt-[10vh]" data-modal-open="true">
       <div className="absolute inset-0 bg-black/55 animate-fade-in" onClick={onClose} aria-hidden />
       <div role="dialog" aria-modal="true" aria-label={tr('Command palette')} className="relative w-full max-w-lg animate-slide-up overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
         <div className="flex items-center gap-2 border-b border-line px-4">
@@ -87,7 +87,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               }
             }}
             placeholder={tr('Go to a tool or run an action…')}
-            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
+            className="h-12 min-w-0 flex-1 bg-transparent text-field outline-none placeholder:text-subtle"
             aria-label={tr('Search commands')}
             role="combobox"
             aria-expanded="true"
@@ -95,7 +95,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             aria-activedescendant={results[index] ? `cmd-${index}` : undefined}
           />
         </div>
-        <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
+        <ul id="palette-list" role="listbox" className="max-h-[50dvh] overflow-y-auto p-2">
           {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">{tr('No matches')}</li>}
           {results.map((c, i) => (
             <li
@@ -105,7 +105,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-selected={i === index}
               onMouseEnter={() => setIndex(i)}
               onClick={() => run(c)}
-              className={cn('flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2', i === index ? 'bg-elevated' : '')}
+              className={cn('flex cursor-pointer items-center gap-3 min-h-tap-md rounded-lg px-3 py-2', i === index ? 'bg-elevated' : '')}
             >
               <c.icon className="h-4 w-4 text-amber" />
               <span className="flex-1 text-sm font-semibold">{c.label}</span>

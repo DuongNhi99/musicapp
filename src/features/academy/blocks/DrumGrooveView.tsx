@@ -72,7 +72,7 @@ export function DrumGrooveView({ block }: { block: DrumGrooveBlock }) {
       {block.description && <p className="mb-3 text-sm text-muted">{block.description}</p>}
       <div className="scroll-x">
         <div className="min-w-[420px] space-y-1">
-          <div className="flex gap-1 pl-[88px] font-mono text-[10px] text-subtle" aria-hidden>
+          <div className="flex gap-1 pl-[88px] font-mono text-3xs text-subtle" aria-hidden>
             {Array.from({ length: block.steps }, (_, i) => (
               <span key={i} className="flex-1 text-center">
                 {i % perBeat === 0 ? i / perBeat + 1 : perBeat === 2 ? '&' : ['', 'e', '&', 'a'][i % perBeat]}

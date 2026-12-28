@@ -173,6 +173,7 @@ export default function TunerPage() {
   return (
     <div>
       <PageHeader
+        toolFirst
         title={tr('Smart Tuner')}
         subtitle={tr('Chromatic pitch detection from your microphone. Instrument modes pick the nearest string automatically.')}
         icon={<Mic className="h-5 w-5" />}
@@ -256,14 +257,14 @@ export default function TunerPage() {
             <div className="h-1.5 overflow-hidden rounded-full bg-elevated-2">
               <div className="h-full bg-blue transition-[width] duration-75" style={{ width: `${Math.min(100, reading.level * 400)}%` }} />
             </div>
-            <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-subtle">{tr('Input level')}</p>
+            <p className="mt-1 text-center text-3xs uppercase tracking-wider text-subtle">{tr('Input level')}</p>
           </div>
 
           {stringMidis.length > 0 && (
-            <div className="mt-5 w-full">
+            <div className="mt-3 w-full sm:mt-5">
               <div className="mb-2 flex items-center justify-between text-xs text-muted">
                 <span>{targetIdx === 'auto' ? tr('Auto-detecting string') : tr('Manual string target')}</span>
-                <button type="button" className={cn('font-semibold', targetIdx === 'auto' ? 'text-amber' : 'hover:text-fg')} onClick={() => setTargetIdx('auto')}>
+                <button type="button" className={cn('-my-2 -mr-2 min-h-tap-sm px-3 text-sm font-semibold', targetIdx === 'auto' ? 'text-amber' : 'hover:text-fg')} onClick={() => setTargetIdx('auto')}>
                   {tr('Auto')}
                 </button>
               </div>
@@ -281,14 +282,14 @@ export default function TunerPage() {
                       }}
                       aria-pressed={targetIdx === i}
                       className={cn(
-                        'relative flex flex-col items-center rounded-xl border py-2 transition-colors',
+                        'relative flex min-h-16 flex-col items-center justify-center rounded-xl border py-2 transition-colors',
                         isActive ? (status === 'in' ? 'border-green bg-green-soft' : 'border-amber bg-amber-soft') : 'border-line bg-elevated hover:border-line-strong',
                         targetIdx === i && 'ring-2 ring-blue/60',
                       )}
                     >
                       {done && <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-green" />}
-                      <span className="text-lg font-extrabold">{pretty(stringName(i, false))}{lyre && <span className="ml-px font-mono text-xs font-bold text-muted">{Math.floor(m / 12) - 1}</span>}</span>
-                      <span className="font-mono text-[10px] text-muted">{midiToFreq(m, referencePitch).toFixed(1)}</span>
+                      <span className="text-xl font-extrabold">{pretty(stringName(i, false))}{lyre && <span className="ml-px font-mono text-xs font-bold text-muted">{Math.floor(m / 12) - 1}</span>}</span>
+                      <span className="font-mono text-3xs text-muted">{midiToFreq(m, referencePitch).toFixed(1)}</span>
                       <span className="sr-only">{tr(' Hz — {value} ({string}){value2}. Target it and hear the reference.', { value: lyre ? tr('string {i} from the lowest', { i: i + 1 }) : tr('string {count}', { count: stringMidis.length - i }), string: stringName(i), value2: done ? tr(', tuned') : '' })}</span>
                     </button>
                   );

@@ -164,21 +164,21 @@ export default function BackingTracksPage() {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'library', label: <span className="inline-flex items-center gap-1.5"><Library className="h-4 w-4" />{tr('Library')}</span> },
-            { value: 'favorites', label: <span className="inline-flex items-center gap-1.5"><Heart className="h-4 w-4" />{tr('Favorites{value}', { value: favorites.size ? ` (${favorites.size})` : '' })}</span> },
-            { value: 'recent', label: <span className="inline-flex items-center gap-1.5"><History className="h-4 w-4" />{tr('Recent')}</span> },
-            { value: 'playlists', label: <span className="inline-flex items-center gap-1.5"><ListMusic className="h-4 w-4" />{tr('Playlists')}</span> },
+            { value: 'library', label: <span className="inline-flex items-center gap-1.5"><Library className="hidden h-4 w-4 sm:block" />{tr('Library')}</span> },
+            { value: 'favorites', label: <span className="inline-flex items-center gap-1.5"><Heart className="hidden h-4 w-4 sm:block" />{tr('Favorites{value}', { value: favorites.size ? ` (${favorites.size})` : '' })}</span> },
+            { value: 'recent', label: <span className="inline-flex items-center gap-1.5"><History className="hidden h-4 w-4 sm:block" />{tr('Recent')}</span> },
+            { value: 'playlists', label: <span className="inline-flex items-center gap-1.5"><ListMusic className="hidden h-4 w-4 sm:block" />{tr('Playlists')}</span> },
           ]}
         />
       </div>
 
       {tab === 'library' && !query && nFilters === 0 && (
         <section className="mb-6" aria-labelledby="rec-h">
-          <div className="mb-2 flex items-baseline justify-between gap-2">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <h2 id="rec-h" className="text-sm font-bold uppercase tracking-wider text-subtle">
               {tr('Recommended for you')}
             </h2>
-            <Link to="/settings" className="text-xs text-muted hover:text-fg">
+            <Link to="/settings" className="py-1 text-xs text-muted hover:text-fg">
               {tr('Based on your focus instrument ({focus}) & level ({skill})', { focus, skill: tr(skill) })}
             </Link>
           </div>
@@ -193,7 +193,7 @@ export default function BackingTracksPage() {
       {showGrid && (
         <>
           <div className="mb-3 flex flex-wrap items-end gap-2">
-            <TextInput label={tr('Search tracks')} hideLabel value={query} onChange={setQuery} placeholder={tr('Search title, genre, key, chord, tag…')} icon={<Search className="h-4 w-4" />} className="min-w-[220px] flex-1" />
+            <TextInput label={tr('Search tracks')} hideLabel value={query} onChange={setQuery} placeholder={tr('Search title, genre, key, chord, tag…')} icon={<Search className="h-4 w-4" />} className="min-w-full flex-1 sm:min-w-[220px]" />
             <Button variant={showFilters || nFilters ? 'blue' : 'secondary'} icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
               {tr('Filters{value}', { value: nFilters ? ` (${nFilters})` : '' })}
             </Button>
@@ -202,7 +202,7 @@ export default function BackingTracksPage() {
               hideLabel
               value={sort}
               onChange={setSort}
-              className="w-44"
+              className="min-w-0 flex-1 sm:w-44 sm:flex-none"
               options={[
                 { value: 'title', label: tr('Sort: Title A–Z') },
                 { value: 'bpm-asc', label: tr('Sort: BPM (slow → fast)') },
@@ -295,7 +295,7 @@ export default function BackingTracksPage() {
               />
             )
           ) : (
-            <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
               {results.map((t) => (
                 <TrackCard key={t.id} track={t} favorite={favorites.has(t.id)} onAddToPlaylist={setPlaylistTarget} queue={results.map((r) => r.id)} />
               ))}
@@ -320,7 +320,7 @@ export default function BackingTracksPage() {
                   const t = getTrack(r.trackId)!;
                   return (
                     <li key={r.trackId} className="flex items-center gap-3 p-2.5 sm:p-3">
-                      <TrackCover track={t} className="h-11 w-11" rounded="rounded-lg" label={false} />
+                      <TrackCover track={t} className="h-12 w-12" rounded="rounded-lg" label={false} />
                       <Link to={`/backing-tracks/${t.id}`} className="min-w-0 flex-1">
                         <span className="block truncate font-semibold hover:text-amber">{t.title}</span>
                         <span className="block truncate text-xs text-muted">
@@ -356,7 +356,7 @@ function RecommendedRow({ track, reason }: { track: BackingTrack; reason: string
         <span className="block truncate text-xs text-muted">
           {track.genre} · <span className="font-mono">{track.bpm} BPM</span>
         </span>
-        <span className="mt-0.5 block truncate text-[11px] font-semibold text-amber">{reason}</span>
+        <span className="mt-0.5 block truncate text-2xs font-semibold text-amber">{reason}</span>
       </Link>
       <IconButton label={tr('Play {title}', { title: track.title })} variant="primary" onClick={() => void open(track.id, { autoplay: true })}>
         <Play className="h-4 w-4" />

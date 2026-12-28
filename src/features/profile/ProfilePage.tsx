@@ -93,7 +93,7 @@ export default function ProfilePage() {
                   ))}
                 </div>
               </div>
-              <div className="mt-2 flex items-center gap-1 text-[10px] text-subtle" aria-hidden>
+              <div className="mt-2 flex items-center gap-1 text-3xs text-subtle" aria-hidden>
                 {tr('Less')}
                 {[0, 1, 2, 3, 4].map((l) => (
                   <span key={l} className="h-3 w-3 rounded-[3px]" style={{ background: l === 0 ? 'var(--c-elevated-2)' : 'var(--c-amber)', opacity: [1, 0.3, 0.5, 0.75, 1][l] }} />
@@ -105,11 +105,11 @@ export default function ProfilePage() {
 
           <Card>
             <CardHeader title={tr('Course progress')} />
-            <CardBody className="space-y-3">
+            <CardBody>
               {COURSES.map((c) => {
                 const n = c.lessons.filter((l) => done.has(l.id)).length;
                 return (
-                  <Link key={c.id} to={`/learn/${c.id}`} className="block rounded-lg p-1 hover:bg-elevated">
+                  <Link key={c.id} to={`/learn/${c.id}`} className="-mx-2 block rounded-lg px-2 py-2.5 hover:bg-elevated">
                     <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                       <span className="truncate font-semibold">{c.title}</span>
                       <span className="shrink-0 font-mono text-xs text-muted">
@@ -151,7 +151,7 @@ export default function ProfilePage() {
             <CardBody className="space-y-2.5">
               <QuestList quests={progress.dailyQuests} />
               <div className="rounded-xl border border-line bg-elevated p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-blue">{tr('Weekly challenge')}</p>
+                <p className="text-3xs font-bold uppercase tracking-wider text-blue">{tr('Weekly challenge')}</p>
                 <p className="mt-0.5 text-sm font-semibold">{progress.weekly.label}</p>
                 <ProgressBar value={progress.weekly.progress} tone="blue" size="sm" className="mt-2" label={tr('Weekly challenge')} />
               </div>
@@ -163,7 +163,7 @@ export default function ProfilePage() {
               {progress.badges.map((b) => (
                 <div key={b.id}>
                   <BadgeTile badge={b} />
-                  {b.unlocked && unlockDate.get(b.id) && <p className="mt-0.5 pl-12 text-[10px] text-subtle">{tr('Unlocked {time}', { time: formatRelative(unlockDate.get(b.id)!) })}</p>}
+                  {b.unlocked && unlockDate.get(b.id) && <p className="mt-0.5 pl-12 text-3xs text-subtle">{tr('Unlocked {time}', { time: formatRelative(unlockDate.get(b.id)!) })}</p>}
                 </div>
               ))}
             </CardBody>

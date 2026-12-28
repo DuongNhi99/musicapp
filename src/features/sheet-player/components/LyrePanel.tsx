@@ -4,7 +4,7 @@ import { LyreStrings } from '@/components/music/LyreStrings';
 import type { KeyTone } from '@/components/music/PianoKeyboard';
 import { Button } from '@/components/ui/Button';
 import { LyreSetupControls } from '@/features/instruments/lyre/LyreSetupControls';
-import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useHasKeyboard, useIsMobile } from '@/hooks/useMediaQuery';
 import type { LyreString } from '@/utils/music/lyre';
 import { SHEET_KEYS } from './KeyboardPanel';
 import { tr } from '@/i18n';
@@ -35,6 +35,7 @@ interface LyrePanelProps {
 
 export const LyrePanel = memo(function LyrePanel({ strings, mirrored, highlights, activeNotes, baseMidi, onNoteOn, onNoteOff, focusMidi, playable, total, hasUserPart, canImprove, severalStaves, onFit, surfaceSwitch }: LyrePanelProps) {
   const isMobile = useIsMobile();
+  const hasKeyboard = useHasKeyboard();
   const hints = useMemo(() => new Map(Object.entries(SHEET_KEYS).map(([k, off]) => [baseMidi + off, k.toUpperCase()])), [baseMidi]);
   const missing = total - playable;
   return (
@@ -43,7 +44,7 @@ export const LyrePanel = memo(function LyrePanel({ strings, mirrored, highlights
         <LyreSetupControls />
         {surfaceSwitch}
       </div>
-      <LyreStrings strings={strings} mirrored={mirrored} highlights={highlights} activeNotes={activeNotes} keyHints={hints} onPluck={onNoteOn} onRelease={onNoteOff} height={210} minStringWidth={isMobile ? 34 : 26} focusMidi={focusMidi} />
+      <LyreStrings strings={strings} mirrored={mirrored} highlights={highlights} activeNotes={activeNotes} keyHints={hasKeyboard ? hints : undefined} onPluck={onNoteOn} onRelease={onNoteOff} height={210} minStringWidth={isMobile ? 34 : 26} focusMidi={focusMidi} />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <p role="status">
           {missing === 0 ? (

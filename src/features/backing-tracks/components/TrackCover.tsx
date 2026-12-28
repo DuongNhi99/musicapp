@@ -23,7 +23,7 @@ export function TrackCover({ track, className, label = true, rounded = 'rounded-
       </svg>
       {label && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-2 pt-6">
-          <div className="truncate text-[10px] font-bold uppercase tracking-wider text-white/85">{track.genre}</div>
+          <div className="truncate text-3xs font-bold uppercase tracking-wider text-white/85">{track.genre}</div>
         </div>
       )}
     </div>

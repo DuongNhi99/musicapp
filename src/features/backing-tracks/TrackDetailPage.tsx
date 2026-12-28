@@ -47,22 +47,25 @@ export default function TrackDetailPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/backing-tracks" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-fg">
+      <Link to="/backing-tracks" className="-mt-2 inline-flex min-h-tap-sm items-center gap-1.5 text-sm font-semibold text-muted hover:text-fg">
         <ArrowLeft className="h-4 w-4" /> {tr('Backing tracks')}
       </Link>
 
-      <section className="card flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
-        <TrackCover track={track} className="w-full max-w-[220px] self-center sm:w-48 sm:self-start" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="blue">{track.genre}</Badge>
-            <Badge>{track.mood}</Badge>
-            <StemsBadge track={track} />
-            <SampleTag>{tr('Original demo')}</SampleTag>
+      {/* phones: cover beside the title, then Play and the other actions, facts last */}
+      <section className="card grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 p-4 sm:flex sm:gap-4 sm:p-5">
+        <TrackCover track={track} className="h-24 w-24 self-start sm:h-48 sm:w-48" label={false} />
+        <div className="contents sm:block sm:min-w-0 sm:flex-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <Badge tone="blue">{track.genre}</Badge>
+              <Badge>{track.mood}</Badge>
+              <StemsBadge track={track} />
+              <SampleTag>{tr('Original demo')}</SampleTag>
+            </div>
+            <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{track.title}</h1>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{track.title}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">{track.description}</p>
-          <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
+          <p className="col-span-2 max-w-2xl text-sm text-muted sm:mt-1">{track.description}</p>
+          <dl className="order-last col-span-2 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-4 2xl:grid-cols-8">
             {[
               [tr('Key'), formatKey(track)],
               [tr('Tempo'), `${track.bpm} BPM`],
@@ -74,16 +77,17 @@ export default function TrackDetailPage() {
               [tr('Level'), tr(track.skillLevel)],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-line bg-elevated/50 px-2.5 py-2">
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-subtle">{k}</dt>
+                <dt className="text-3xs font-bold uppercase tracking-wider text-subtle">{k}</dt>
                 <dd className={cn('truncate text-sm font-semibold', [tr('Tempo'), tr('Time'), tr('Length'), tr('Bars')].includes(k) && 'font-mono')}>{v}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="primary" icon={isCurrent && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} onClick={() => (isCurrent ? void togglePlay() : void open(track.id, { autoplay: true }))}>
+          <div className="col-span-2 flex flex-wrap gap-2 sm:mt-4 max-sm:[&>*]:basis-full">
+            <Button variant="primary" className="max-sm:flex-1 max-sm:basis-0!" icon={isCurrent && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} onClick={() => (isCurrent ? void togglePlay() : void open(track.id, { autoplay: true }))}>
               {isCurrent && isPlaying ? tr('Pause') : tr('Play')}
             </Button>
             <Button
+              className="max-sm:order-1"
               icon={<Sparkles className="h-4 w-4" />}
               onClick={() => {
                 if (!isCurrent) void open(track.id);
@@ -92,13 +96,15 @@ export default function TrackDetailPage() {
             >
               {tr('Open in Jam Studio')}
             </Button>
-            <Button variant={fav ? 'blue' : 'secondary'} icon={<Heart className={cn('h-4 w-4', fav && 'fill-current')} />} onClick={() => void toggleFavorite(track.id)} aria-pressed={fav}>
-              {fav ? tr('Favorited') : tr('Favorite')}
+            <Button variant={fav ? 'blue' : 'secondary'} className="max-sm:basis-auto! max-sm:px-3" icon={<Heart className={cn('h-4 w-4', fav && 'fill-current')} />} onClick={() => void toggleFavorite(track.id)} aria-pressed={fav}>
+              <span className="max-sm:sr-only">{fav ? tr('Favorited') : tr('Favorite')}</span>
             </Button>
-            <Button icon={<ListPlus className="h-4 w-4" />} onClick={() => setAddOpen(true)}>
+            <Button className="max-sm:order-1" icon={<ListPlus className="h-4 w-4" />} onClick={() => setAddOpen(true)}>
               {tr('Add to playlist')}
             </Button>
-            <OfflineButton track={track} />
+            <div className="max-sm:order-1 max-sm:[&_button]:w-full">
+              <OfflineButton track={track} />
+            </div>
           </div>
         </div>
       </section>
@@ -152,7 +158,7 @@ export default function TrackDetailPage() {
             </ul>
             <div className="mt-3 flex flex-wrap gap-1">
               {track.tags.map((t) => (
-                <span key={t} className="rounded-md bg-elevated px-1.5 py-0.5 text-[11px] text-muted">
+                <span key={t} className="rounded-md bg-elevated px-1.5 py-0.5 text-2xs text-muted">
                   #{t}
                 </span>
               ))}

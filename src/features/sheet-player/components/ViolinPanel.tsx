@@ -62,7 +62,7 @@ export const ViolinPanel = memo(function ViolinPanel({ highlights, pressed, hits
     <section className="card p-3 sm:p-4" aria-label={tr('Violin')}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <Badge tone={position.id === '1' ? 'neutral' : 'amber'}>{tr('{label} position', { label: position.label })}</Badge>
-        <span className="hidden items-center gap-1 sm:flex">
+        <span className="hidden items-center gap-1 desk:flex">
           {trx('Keys {A}–{K} from {note} · {Z}/{X} octave', { A: <Kbd>A</Kbd>, K: <Kbd>K</Kbd>, note: <span className="font-mono">{midiToName(baseMidi)}</span>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd> })}
         </span>
         {surfaceSwitch}

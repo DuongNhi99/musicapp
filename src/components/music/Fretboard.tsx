@@ -76,7 +76,7 @@ export const Fretboard = memo(function Fretboard({
         {/* fret numbers */}
         <div className="flex pl-[64px]">
           {columns.map((w, idx) => (
-            <div key={idx} style={{ width: `${w}%` }} className={cn('pb-1 text-center font-mono text-[10px] text-subtle', (INLAYS.has(idx + 1) || DOUBLE.has(idx + 1)) && 'font-bold text-muted')}>
+            <div key={idx} style={{ width: `${w}%` }} className={cn('pb-1 text-center font-mono text-3xs text-subtle', (INLAYS.has(idx + 1) || DOUBLE.has(idx + 1)) && 'font-bold text-muted')}>
               {idx + 1}
             </div>
           ))}
@@ -209,18 +209,18 @@ function Cell({
           onPlay(stringIndex, fret, midi);
         }
       }}
-      className={cn('group relative flex h-9 w-full items-center justify-center sm:h-10', onPlay ? 'cursor-pointer' : 'cursor-default', open && 'justify-start pl-2')}
+      className={cn('group relative flex h-10 w-full items-center justify-center', onPlay ? 'cursor-pointer' : 'cursor-default', open && 'justify-start pl-2')}
       style={{ touchAction: 'manipulation' }}
     >
       <span className="sr-only">{tr('{note}, {place}, string {string}', { note: midiToName(midi, preferFlats), place: open ? tr('open string') : tr('fret {fret}', { fret }), string: stringCount - stringIndex })}</span>
       {/* string */}
       <span className={cn('pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2', open && 'left-auto right-0 w-3')} style={{ height: px, background: active ? 'var(--c-amber)' : 'var(--c-string)', boxShadow: '0 1px 1px rgba(0,0,0,0.5)' }} />
-      {open && <span aria-hidden className="relative z-10 w-6 text-left font-mono text-[11px] font-bold text-muted">{openLabel ? pretty(openLabel) : pretty(name)}</span>}
+      {open && <span aria-hidden className="relative z-10 w-6 text-left font-mono text-2xs font-bold text-muted">{openLabel ? pretty(openLabel) : pretty(name)}</span>}
       {(tone || active) && (
         <span
           aria-hidden
           className={cn(
-            'relative z-10 grid h-7 min-w-7 place-items-center rounded-full px-1 text-[10px] font-extrabold shadow transition-transform',
+            'relative z-10 grid h-7 min-w-7 place-items-center rounded-full px-1 text-2xs font-extrabold shadow transition-transform',
             active ? 'scale-110 bg-amber text-on-amber ring-2 ring-amber/40' : dot,
             open && 'absolute right-1',
           )}
@@ -228,7 +228,7 @@ function Cell({
           {showLabel || active ? pretty(label) : ''}
         </span>
       )}
-      {!tone && !active && noteLabels === 'all' && !open && <span aria-hidden className="relative z-10 rounded bg-black/40 px-1 text-[9px] font-bold text-white/75">{pretty(name)}</span>}
+      {!tone && !active && noteLabels === 'all' && !open && <span aria-hidden className="relative z-10 rounded bg-black/40 px-1 text-3xs font-bold text-white/75">{pretty(name)}</span>}
       {onPlay && !tone && !active && <span className="pointer-events-none absolute inset-1 rounded-md opacity-0 transition-opacity group-hover:bg-white/8 group-hover:opacity-100" />}
     </button>
   );

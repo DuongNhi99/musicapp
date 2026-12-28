@@ -18,7 +18,7 @@ export function ChordChart({ track, currentBar = -1, display = (s: string) => s 
           className={cn('relative rounded-lg border px-2 py-2.5', i === currentBar ? 'border-amber bg-amber-soft' : 'border-line bg-elevated/60', i % 4 === 0 && 'border-l-2 border-l-line-strong')}
           aria-current={i === currentBar ? 'true' : undefined}
         >
-          <span className="absolute left-1.5 top-1 font-mono text-[9px] text-subtle">{i + 1}</span>
+          <span className="absolute left-1.5 top-1 font-mono text-3xs text-subtle">{i + 1}</span>
           <span className={cn('block pt-1.5 text-center font-bold', b.first ? 'text-fg' : 'text-subtle')}>{b.first ? prettyChord(display(b.symbol)) : '%'}</span>
         </li>
       ))}

@@ -127,11 +127,11 @@ export const ViolinFingerboard = memo(function ViolinFingerboard({ position, mar
                 <span aria-hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2" style={{ height: 1 + (3 - string) * 0.7, background: isActive ? 'var(--c-amber)' : 'var(--c-string)' }} />
                 {offset === 0 && !tone && <span aria-hidden className="relative rounded bg-surface px-1.5 font-mono text-sm font-bold text-fg">{VIOLIN_STRINGS[string]}</span>}
                 {tone && (
-                  <span aria-hidden className={cn('relative grid h-7 min-w-7 place-items-center rounded-full px-1 text-[11px] font-extrabold shadow', DOT[tone], isActive && 'ring-2 ring-amber/50')}>
+                  <span aria-hidden className={cn('relative grid h-7 min-w-7 place-items-center rounded-full px-1 text-2xs font-extrabold shadow', DOT[tone], isActive && 'ring-2 ring-amber/50')}>
                     {labels === 'fingers' ? f.label : name}
                   </span>
                 )}
-                {hint && <span aria-hidden className={cn('absolute bottom-0.5 left-[calc(50%+13px)] hidden font-mono text-[10px] font-bold sm:block', offset === 0 ? 'text-muted' : 'text-white/60')}>{hint}</span>}
+                {hint && <span aria-hidden className={cn('absolute bottom-0.5 left-[calc(50%+13px)] hidden font-mono text-3xs font-bold sm:block', offset === 0 ? 'text-muted' : 'text-white/60')}>{hint}</span>}
                 <span className="sr-only">{tr('{note}, {string} string, {finger}{hint}', { note: `${name}${Math.floor(midi / 12) - 1}`, string: VIOLIN_STRINGS[string], finger: f.name, hint: hint ? tr(' (key {hint})', { hint }) : '' })}</span>
               </div>
             );

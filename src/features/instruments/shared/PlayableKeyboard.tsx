@@ -14,7 +14,7 @@ import type { Instrument } from '@/services/audio/instruments/Instrument';
 import { keyHintsFor, useComputerPiano } from './useComputerPiano';
 import { useRecorder } from './useRecorder';
 import { RecorderPanel } from './RecorderPanel';
-import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useHasKeyboard, useIsMobile } from '@/hooks/useMediaQuery';
 import { tr } from '@/i18n';
 import { trx } from '@/i18n/rich';
 
@@ -40,8 +40,9 @@ function rangeFor(size: KeyRange, startC: number): [number, number] {
  */
 export function PlayableKeyboard({ instrument, instrumentId, presetId, extraControls, defaultRange = '49' }: { instrument: Instrument | null; instrumentId: string; presetId: string; extraControls?: ReactNode; defaultRange?: KeyRange }) {
   const isMobile = useIsMobile();
+  const hasKeyboard = useHasKeyboard();
   const preferFlats = useSettings((s) => s.preferFlats);
-  const showHints = useSettings((s) => s.showKeyboardHints);
+  const showHints = useSettings((s) => s.showKeyboardHints) && hasKeyboard;
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const [size, setSize] = useState<KeyRange>(isMobile ? '25' : defaultRange);
   const [startC, setStartC] = useState(36); // C2
@@ -118,24 +119,24 @@ export function PlayableKeyboard({ instrument, instrumentId, presetId, extraCont
   return (
     <div className="space-y-4">
       <div className="card overflow-hidden p-3 sm:p-4">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="min-w-0 rounded-xl border border-line bg-elevated px-3 py-2" aria-live="polite">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">{tr('Notes')}</div>
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <div className="min-w-0 flex-1 rounded-xl sm:flex-none border border-line bg-elevated px-3 py-2" aria-live="polite">
+              <div className="text-3xs font-bold uppercase tracking-wider text-subtle">{tr('Notes')}</div>
               <div className="h-6 truncate font-mono text-sm font-semibold">{sounding.length ? sounding.map((m) => pretty(midiToName(m, preferFlats))).join(' ') : '—'}</div>
             </div>
-            <div className="rounded-xl border border-line bg-elevated px-3 py-2" aria-live="polite">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-subtle">{tr('Chord')}</div>
+            <div className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 sm:flex-none" aria-live="polite">
+              <div className="text-3xs font-bold uppercase tracking-wider text-subtle">{tr('Chord')}</div>
               <div className="h-6 min-w-[4rem] font-mono text-sm font-bold text-amber">{recentChord ? pretty(recentChord) : '—'}</div>
             </div>
           </div>
           <div className="flex items-center gap-1">
             <IconButton label={tr('Octave down (Z)')} variant="secondary" onClick={() => shiftOctave(-1)} disabled={size === '88' && kbOctave <= 1}>
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </IconButton>
-            <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted">{tr('Keys C{kbOctave}', { kbOctave })}</span>
+            <span className="min-w-[4.5rem] flex-1 text-center font-mono text-xs text-muted sm:flex-none">{tr('Keys C{kbOctave}', { kbOctave })}</span>
             <IconButton label={tr('Octave up (X)')} variant="secondary" onClick={() => shiftOctave(1)}>
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </IconButton>
             <Button
               variant={sustainOn ? 'primary' : 'secondary'}
@@ -157,11 +158,11 @@ export function PlayableKeyboard({ instrument, instrumentId, presetId, extraCont
           preferFlats={preferFlats}
           onNoteOn={noteOn}
           onNoteOff={noteOff}
-          height={isMobile ? 170 : 210}
-          minWhiteWidth={isMobile ? 40 : 30}
+          height={isMobile ? 200 : 210}
+          minWhiteWidth={isMobile ? 44 : 30}
           focusMidi={baseMidi}
         />
-        <p className="mt-2 hidden text-xs text-subtle sm:block">
+        <p className="mt-2 hidden text-xs text-subtle desk:block">
           {trx('Computer keys: {A}–{key} play notes ({W} {E} {T} {Y} {U} black keys) · {Z}/{X} octave · hold {space} for sustain. Press lower on a key to play louder.', { A: <Kbd>A</Kbd>, key: <Kbd>'</Kbd>, W: <Kbd>W</Kbd>, E: <Kbd>E</Kbd>, T: <Kbd>T</Kbd>, Y: <Kbd>Y</Kbd>, U: <Kbd>U</Kbd>, Z: <Kbd>Z</Kbd>, X: <Kbd>X</Kbd>, space: <Kbd>Space</Kbd> })}
         </p>
       </div>

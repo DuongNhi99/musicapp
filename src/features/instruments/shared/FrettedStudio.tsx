@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Square, Plus, X, Volume2, Hand } from 'lucide-react';
 import { Fretboard, posKey, type FretMark } from '@/components/music/Fretboard';
 import { ChordDiagram } from '@/components/music/ChordDiagram';
-import { Button, IconButton } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Disclosure, Panel } from '@/components/ui/Card';
 import { Segmented, Select, Slider } from '@/components/ui/controls';
 import { Badge } from '@/components/ui/display';
@@ -22,6 +22,7 @@ import { StrumEngine } from './StrumEngine';
 import { useRecorder } from './useRecorder';
 import { RecorderPanel } from './RecorderPanel';
 import { LoadStateBadge } from './StudioHeader';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import { tr } from '@/i18n';
 import { trx } from '@/i18n/rich';
 
@@ -229,6 +230,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
   /* ----- scales ----- */
   const scalePcs = useMemo(() => new Set(scaleNotes(scaleRoot, scaleId).map(pitchClass)), [scaleRoot, scaleId]);
 
+  const shapesRow = useScrollRow(`${chord.symbol}:${voicingIdx}`);
   const marks = mode === 'chords' ? voicingMarks(sequence.length && currentSlot !== null ? sequence[currentSlot]?.voicing : voicing) : undefined;
 
   const tuningOptions = tuningGroups.flatMap((g) => tuningsFor(g)).map((t) => ({ value: t.id, label: t.name }));
@@ -243,7 +245,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
             onChange={setMode}
             options={[...(withChords ? [{ value: 'chords' as Mode, label: tr('Chords') }] : []), { value: 'play' as Mode, label: tr('Free play') }, { value: 'scales' as Mode, label: tr('Scales') }]}
           />
-          <div className="ml-auto flex items-center gap-2 text-xs text-muted" aria-live="polite">
+          <div className="ml-auto hidden items-center gap-2 text-xs text-muted sm:flex" aria-live="polite">
             <Hand className="h-4 w-4" />
             <span className="font-mono">{lastNote ?? tr('Tap a string or fret')}</span>
           </div>
@@ -262,11 +264,19 @@ export function FrettedStudio(props: FrettedStudioProps) {
           stringNames={stringNames}
           ariaLabel={tr('{instrumentId} fretboard', { instrumentId })}
         />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
-          <span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs text-subtle max-sm:-mb-2">
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-muted sm:hidden" aria-live="polite">
+            <Hand className="h-4 w-4 shrink-0" />
+            {lastNote ? <span className="font-mono">{lastNote}</span> : tr('Tap a string or fret')}
+          </span>
+          {/* phones show where the sound comes from under "Sound & setup" */}
+          <span className={cn(loadState === 'ready' && 'max-sm:hidden')}>
             <LoadStateBadge state={loadState} readyLabel={`${PRESET_META[preset].name} · ${PRESET_META[preset].engine}`} />
           </span>
           {capo > 0 && <Badge tone="amber">{tr('Capo on fret {capo}', { capo })}</Badge>}
+          <Button size="sm" variant="ghost" className="-mr-2 ml-auto" icon={<Square className="h-3.5 w-3.5" />} onClick={() => instrument?.releaseAll()}>
+            {tr('Stop all notes')}
+          </Button>
         </div>
       </div>
 
@@ -286,7 +296,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
             }
           >
             {props.quickChords && (
-              <div className="mb-3 flex flex-wrap gap-1.5">
+              <div className="mb-3 grid grid-cols-6 gap-1.5 sm:flex sm:flex-wrap">
                 {props.quickChords.map((sym) => {
                   const m = /^([A-G][b#]?)(m?)(7?)$/.exec(sym)!;
                   const type = m[2] && m[3] ? 'm7' : m[2] ? 'min' : m[3] ? '7' : 'maj';
@@ -299,13 +309,13 @@ export function FrettedStudio(props: FrettedStudioProps) {
                         setRoot(m[1]);
                         setChordType(type);
                       }}
-                      className={cn('h-8 rounded-lg border px-3 font-mono text-sm font-bold', isSel ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated hover:border-line-strong')}
+                      className={cn('h-tap-md rounded-lg border font-mono text-sm font-bold sm:h-tap-sm sm:px-3', isSel ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated hover:border-line-strong')}
                     >
                       {pretty(sym)}
                     </button>
                   );
                 })}
-                <button type="button" aria-expanded={allChords} onClick={() => setAllChords((o) => !o)} className="h-8 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-elevated hover:text-fg">
+                <button type="button" aria-expanded={allChords} onClick={() => setAllChords((o) => !o)} className="col-span-6 h-tap-sm rounded-lg border border-line px-2 text-xs font-semibold text-muted hover:bg-elevated hover:text-fg sm:border-transparent">
                   {allChords ? tr('Fewer') : tr('All chords…')}
                 </button>
               </div>
@@ -319,7 +329,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
             {voicings.length === 0 ? (
               <p className="rounded-lg bg-elevated p-3 text-sm text-muted">{tr('No playable shape found for {symbol} in this tuning within reach. Try another tuning or capo.', { symbol: pretty(chord.symbol) })}</p>
             ) : (
-              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              <div ref={shapesRow} className="scroll-row -mx-1 flex gap-2 px-1 pb-1">
                 {voicings.map((v, i) => (
                   <button
                     key={v.frets.join(',')}
@@ -347,7 +357,7 @@ export function FrettedStudio(props: FrettedStudioProps) {
               <Select label={tr('Pattern')} value={patternId} onChange={setPatternId} options={STRUM_PATTERNS.map((p) => ({ value: p.id, label: `${p.kind === 'pick' ? tr('Pick · ') : ''}${p.name}` }))} />
               <div className="flex flex-wrap gap-1" aria-label={tr('Pattern steps')}>
                 {pattern.steps.map((s, i) => (
-                  <span key={i} className={cn('grid h-7 w-7 place-items-center rounded-md border font-mono text-xs font-bold', s === '-' ? 'border-line text-subtle' : 'border-line-strong bg-elevated text-fg', i % pattern.stepsPerBeat === 0 && 'ring-1 ring-amber/40')}>
+                  <span key={i} className={cn('grid h-8 w-8 place-items-center rounded-md border font-mono text-xs font-bold', s === '-' ? 'border-line text-subtle' : 'border-line-strong bg-elevated text-fg', i % pattern.stepsPerBeat === 0 && 'ring-1 ring-amber/40')}>
                     {s === '-' ? '·' : s}
                   </span>
                 ))}
@@ -372,10 +382,10 @@ export function FrettedStudio(props: FrettedStudioProps) {
                 ) : (
                   <ol className="flex flex-wrap gap-1.5">
                     {sequence.map((s, i) => (
-                      <li key={i} className={cn('flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-sm font-bold', currentSlot === i ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
+                      <li key={i} className={cn('flex items-center gap-1 rounded-lg border pl-3 font-mono text-sm font-bold', currentSlot === i ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated')}>
                         {pretty(buildChord(s.root, s.type).symbol)}
-                        <button type="button" aria-label={tr('Remove chord')} onClick={() => setSequence((q) => q.filter((_, j) => j !== i))} className="text-subtle hover:text-fg">
-                          <X className="h-3.5 w-3.5" />
+                        <button type="button" aria-label={tr('Remove chord')} onClick={() => setSequence((q) => q.filter((_, j) => j !== i))} className="grid h-tap-sm w-8 place-items-center text-subtle hover:text-fg">
+                          <X className="h-4 w-4" />
                         </button>
                       </li>
                     ))}
@@ -418,15 +428,11 @@ export function FrettedStudio(props: FrettedStudioProps) {
             <Select label={tr('Note names')} value={labels} onChange={setLabels} options={[{ value: 'marked', label: tr('On highlighted notes') }, { value: 'all', label: tr('Everywhere') }, { value: 'none', label: tr('Hidden') }]} />
             <Slider label={tr('Volume')} icon={<Volume2 className="h-3.5 w-3.5" />} value={volume} min={0} max={1} step={0.01} onChange={setVolume} format={(v) => `${Math.round(v * 100)}%`} />
           </div>
+          <p className="mt-2 text-xs text-subtle sm:hidden">{PRESET_META[preset].engine}</p>
         </Disclosure>
         <Disclosure title={tr('Record')} hint={api.isRecording ? <span className="font-semibold text-red">{tr('● Recording')}</span> : api.isPlaying ? tr('Playing take') : tr('Save what you play')}>
           <RecorderPanel api={api} instrument={instrumentId} preset={preset} elapsed={elapsed} />
         </Disclosure>
-      </div>
-      <div className="flex justify-end">
-        <IconButton label={tr('Stop all notes')} variant="ghost" onClick={() => instrument?.releaseAll()}>
-          <Square className="h-4 w-4" />
-        </IconButton>
       </div>
     </div>
   );

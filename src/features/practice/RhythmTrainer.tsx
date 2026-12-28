@@ -7,6 +7,7 @@ import { audioEngine } from '@/services/audio/AudioEngine';
 import { db, localDay } from '@/services/storage/db';
 import { useAudio } from '@/stores/audioStore';
 import { useGlobalKeys } from '@/hooks/useKeyboard';
+import { useHasKeyboard } from '@/hooks/useMediaQuery';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Card';
 import { Select, Slider } from '@/components/ui/controls';
@@ -23,6 +24,7 @@ type Phase = 'idle' | 'listening' | 'countin' | 'playing' | 'done' | 'calibratin
 const BARS = 2;
 
 export function RhythmTrainer() {
+  const hasKeyboard = useHasKeyboard();
   const ensureStarted = useAudio((s) => s.ensureStarted);
   const [exId, setExId] = useState(RHYTHM_EXERCISES[0].id);
   const ex = RHYTHM_EXERCISES.find((e) => e.id === exId)!;
@@ -175,14 +177,14 @@ export function RhythmTrainer() {
           <span className="text-sm text-muted">{ex.description}</span>
         </div>
         {/* pattern preview: one bar of 16 sixteenth slots with exact onset placement */}
-        <div className="relative mb-2 h-14 rounded-xl border border-line bg-elevated" aria-label={tr('Pattern: claps on beats {notes}', { notes: ex.onsets.map((o) => (o + 1).toFixed(2).replace(/\.00$/, '')).join(', ') })} role="img">
+        <div className="relative mb-2 h-16 rounded-xl border border-line bg-elevated" aria-label={tr('Pattern: claps on beats {notes}', { notes: ex.onsets.map((o) => (o + 1).toFixed(2).replace(/\.00$/, '')).join(', ') })} role="img">
           {[0, 1, 2, 3].map((b) => (
             <div key={b} className="absolute top-0 h-full border-l border-line-strong" style={{ left: `${(b / 4) * 100}%` }}>
-              <span className="ml-1 font-mono text-[10px] text-subtle">{b + 1}</span>
+              <span className="ml-1 font-mono text-3xs text-subtle">{b + 1}</span>
             </div>
           ))}
           {ex.onsets.map((o, i) => (
-            <span key={i} className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber" style={{ left: `${(o / 4) * 100 + 1.5}%` }} />
+            <span key={i} className="absolute bottom-2.5 h-5 w-5 rounded-full bg-amber" style={{ left: `calc(${(o / 4) * 100}% + 3px)` }} />
           ))}
         </div>
         <p className="mb-4 text-xs text-subtle">{tr("One bar shown. You'll hear a 1-bar count-in, then play the pattern for {BARS} bars.", { BARS })}</p>
@@ -193,7 +195,7 @@ export function RhythmTrainer() {
             <div key={b} className={cn('absolute top-0 h-full border-l', b % 4 === 0 ? 'border-line-strong' : 'border-line')} style={{ left: `${(b / totalBeats) * 100}%` }} />
           ))}
           <div className="absolute inset-y-0 left-0 bg-blue-soft" style={{ width: `${(4 / totalBeats) * 100}%` }}>
-            <span className="ml-1 text-[10px] font-bold uppercase text-blue">{tr('count-in')}</span>
+            <span className="ml-1 text-3xs font-bold uppercase text-blue">{tr('count-in')}</span>
           </div>
           {r?.targets.map((t, i) => {
             const res = score?.results[i];
@@ -203,8 +205,8 @@ export function RhythmTrainer() {
             <span key={i} className="absolute bottom-4 h-5 w-1 -translate-x-1/2 rounded-full bg-fg" style={{ left: `${posOf(t)}%` }} />
           ))}
           {active && <span className="absolute inset-y-0 w-0.5 bg-blue" style={{ left: `${progress * 100}%` }} />}
-          <span className="absolute bottom-0.5 right-1 text-[10px] text-subtle">{tr('amber = target · white = your taps')}</span>
         </div>
+        <p className="-mt-3 mb-4 text-xs text-subtle">{tr('amber = target · white = your taps')}</p>
 
         <button
           type="button"
@@ -213,10 +215,10 @@ export function RhythmTrainer() {
             e.preventDefault();
             registerTap(e.timeStamp);
           }}
-          className={cn('touch-none-select flex h-28 w-full flex-col items-center justify-center rounded-2xl border-2 text-lg font-bold transition-colors active:scale-[0.99]', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
+          className={cn('touch-none-select flex h-36 w-full flex-col items-center justify-center rounded-2xl border-2 text-lg sm:h-28 font-bold transition-colors active:scale-[0.99]', active ? 'border-amber bg-amber-soft text-amber' : 'border-line bg-elevated text-subtle')}
         >
           <Hand className="mb-1 h-7 w-7" />
-          {phase === 'countin' ? tr('Get ready…') : phase === 'playing' ? tr('Tap here (or Space)') : phase === 'calibrating' ? tr('Tap with every click') : tr('Tap pad')}
+          {phase === 'countin' ? tr('Get ready…') : phase === 'playing' ? hasKeyboard ? tr('Tap here (or Space)') : tr('Tap here') : phase === 'calibrating' ? tr('Tap with every click') : tr('Tap pad')}
         </button>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -259,7 +261,7 @@ export function RhythmTrainer() {
             <Select label={tr('Pattern')} value={exId} onChange={setExId} options={RHYTHM_EXERCISES.map((e) => ({ value: e.id, label: `L${e.level} · ${e.name}` }))} />
             <Slider label={tr('Tempo')} value={bpm} min={40} max={160} onChange={setBpm} format={(v) => `${v} BPM`} disabled={active} />
             <p className="text-xs text-muted">
-              {trx('Timing is measured against the audio clock with output-latency compensation. Tap with {space}, {J}, or the pad.', { space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
+              {!hasKeyboard ? tr('Timing is measured against the audio clock with output-latency compensation.') : trx('Timing is measured against the audio clock with output-latency compensation. Tap with {space}, {J}, or the pad.', { space: <Kbd>Space</Kbd>, J: <Kbd>J</Kbd> })}
             </p>
           </div>
         </Panel>

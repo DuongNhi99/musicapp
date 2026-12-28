@@ -228,7 +228,7 @@ export function StemMixer({ track }: { track: BackingTrack }) {
         );
       })}
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-subtle">{tr('Real stems rendered separately; all start on the same audio-clock time (sample-aligned).')}</p>
+        <p className="text-2xs text-subtle">{tr('Real stems rendered separately; all start on the same audio-clock time (sample-aligned).')}</p>
         <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={resetMixer}>
           {tr('Reset')}
         </Button>
@@ -334,7 +334,7 @@ export function PracticePanel({ track }: { track: BackingTrack }) {
 function RampStepper({ label, value, min, max, step, suffix, onChange }: { label: string; value: number; min: number; max: number; step: number; suffix: string; onChange: (v: number) => void }) {
   return (
     <div>
-      <span className="mb-0.5 block text-[11px] font-semibold text-subtle">{label}</span>
+      <span className="mb-0.5 block text-2xs font-semibold text-subtle">{label}</span>
       <Stepper label={tr('Ramp {label}', { label: label.toLowerCase() })} value={value} min={min} max={max} step={step} onChange={onChange} format={(v) => `${v}${suffix}`} />
     </div>
   );
@@ -362,13 +362,13 @@ export function PlayAlongDisplay({ track, clock }: { track: BackingTrack; clock:
     <section className="card p-4" aria-label={tr('Play along')}>
       <div className="flex items-stretch gap-3">
         <div className="flex-1 rounded-xl bg-amber-soft p-3 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber">{tr('Now')}</div>
+          <div className="text-2xs font-bold uppercase tracking-wider text-amber">{tr('Now')}</div>
           <div className="text-4xl font-extrabold tracking-tight sm:text-5xl" aria-live="polite">
             {show(cur.symbol)}
           </div>
         </div>
         <div className="flex w-[38%] flex-col justify-center rounded-xl bg-elevated p-3 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">{tr('Next · in {beatsLeft}', { beatsLeft })}</div>
+          <div className="text-2xs font-bold uppercase tracking-wider text-subtle">{tr('Next · in {beatsLeft}', { beatsLeft })}</div>
           <div className="text-2xl font-bold text-muted sm:text-3xl">{show(next.symbol)}</div>
         </div>
       </div>
@@ -411,7 +411,7 @@ export function QueuePanel() {
                 <TrackCover track={t} className="h-9 w-9" rounded="rounded-md" label={false} />
                 <span className="min-w-0">
                   <span className={cn('block truncate text-sm font-semibold', current && 'text-amber')}>{t.title}</span>
-                  <span className="block truncate font-mono text-[11px] text-muted">
+                  <span className="block truncate font-mono text-2xs text-muted">
                     {t.bpm} BPM · {formatTime(t.durationSec)}
                   </span>
                 </span>

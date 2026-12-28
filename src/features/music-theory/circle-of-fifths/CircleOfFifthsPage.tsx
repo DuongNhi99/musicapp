@@ -181,12 +181,12 @@ export default function CircleOfFifthsPage() {
           </div>
 
           <Panel title={tr('Diatonic chords')} action={<Toggle label={tr('7ths')} checked={sevenths} onChange={setSevenths} />}>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            <div className="grid grid-cols-3 gap-2 min-[360px]:grid-cols-4 sm:grid-cols-7 sm:gap-1">
               {chords.map((d) => (
                 <button key={d.degree} type="button" onClick={() => playChord(chordMidiNotes(d.chord, 3))} className="flex flex-col items-center rounded-xl border border-line bg-elevated py-2 hover:border-line-strong">
-                  <span className="font-mono text-[11px] text-muted">{d.roman}</span>
+                  <span className="font-mono text-2xs text-muted">{d.roman}</span>
                   <span className="font-mono text-sm font-bold">{pretty(d.chord.symbol)}</span>
-                  <span className="mt-0.5 text-[9px] uppercase tracking-wider text-subtle">{tr(d.function)}</span>
+                  <span className="mt-0.5 text-3xs text-subtle">{tr(d.function)}</span>
                 </button>
               ))}
             </div>
@@ -196,21 +196,21 @@ export default function CircleOfFifthsPage() {
           <Panel title={tr('Neighbouring keys')}>
             <ul className="space-y-2 text-sm">
               <li>
-                <button type="button" className="font-bold text-amber hover:underline" onClick={() => select(dom.index, mode)}>
+                <button type="button" className="mr-1 min-h-tap-xs min-w-tap-md rounded-lg border border-line bg-elevated px-2 font-bold text-amber hover:border-line-strong" onClick={() => select(dom.index, mode)}>
                   {pretty(mode === 'major' ? dom.major : dom.minor)}
                   {mode === 'minor' ? 'm' : ''}
                 </button>{' '}
                 {tr('— dominant (one step clockwise): adds one sharp / removes one flat. Its tonic is the V chord of {tonic}.', { tonic: pretty(tonic) })}
               </li>
               <li>
-                <button type="button" className="font-bold text-amber hover:underline" onClick={() => select(sub.index, mode)}>
+                <button type="button" className="mr-1 min-h-tap-xs min-w-tap-md rounded-lg border border-line bg-elevated px-2 font-bold text-amber hover:border-line-strong" onClick={() => select(sub.index, mode)}>
                   {pretty(mode === 'major' ? sub.major : sub.minor)}
                   {mode === 'minor' ? 'm' : ''}
                 </button>{' '}
                 {tr('— subdominant (counter-clockwise): adds one flat. Its tonic is the IV chord.')}
               </li>
               <li>
-                <button type="button" className="font-bold text-blue hover:underline" onClick={() => select(index, mode === 'major' ? 'minor' : 'major')}>
+                <button type="button" className="mr-1 min-h-tap-xs min-w-tap-md rounded-lg border border-line bg-elevated px-2 font-bold text-blue hover:border-line-strong" onClick={() => select(index, mode === 'major' ? 'minor' : 'major')}>
                   {pretty(mode === 'major' ? key.minor : key.major)}
                   {mode === 'major' ? 'm' : ''}
                 </button>{' '}

@@ -71,7 +71,7 @@ export default function DashboardPage() {
           </h1>
         </div>
         {progress && (
-          <Link to="/profile" className={cn('flex items-center gap-1.5 rounded-xl border px-3 py-2', progress.streak ? 'border-amber/30 bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} title={tr('Days in a row with a finished lesson or at least 1 minute of practice. Open your progress.')}>
+          <Link to="/profile" className={cn('flex min-h-tap-md items-center gap-1.5 rounded-xl border px-3 py-2', progress.streak ? 'border-amber/30 bg-amber-soft text-amber' : 'border-line bg-surface text-muted hover:text-fg')} title={tr('Days in a row with a finished lesson or at least 1 minute of practice. Open your progress.')}>
             <Flame className="h-4 w-4" />
             <span className="font-mono text-sm font-bold">{progress.streak}</span>
             <span className="text-xs font-semibold">{tr('day streak')}</span>
@@ -82,7 +82,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* continue learning */}
         <Card className="lg:col-span-2">
-          <CardHeader title={tr('Continue learning')} subtitle={continueCourse ? tr('Pick up where you left off') : tr('Recommended starting point')} icon={<GraduationCap className="h-4 w-4" />} action={<Link to={`/learn/${course.id}`} className="text-xs font-semibold text-muted hover:text-fg">{tr('Open path')}</Link>} />
+          <CardHeader title={tr('Continue learning')} subtitle={continueCourse ? tr('Pick up where you left off') : tr('Recommended starting point')} icon={<GraduationCap className="h-4 w-4" />} action={<Link to={`/learn/${course.id}`} className="-my-2 -mr-2 flex min-h-tap-sm shrink-0 items-center px-2 text-xs font-semibold text-muted hover:text-fg">{tr('Open path')}</Link>} />
           <CardBody>
             {!loading ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -103,7 +103,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </div>
-                <ButtonLink to={`/learn/${course.id}/${nextUp.id}`} variant="primary" icon={<ArrowRight className="h-4 w-4" />}>
+                <ButtonLink to={`/learn/${course.id}/${nextUp.id}`} variant="primary" size="lg" icon={<ArrowRight className="h-4 w-4" />}>
                   {continueCourse ? tr('Continue') : tr('Start')}
                 </ButtonLink>
               </div>
@@ -115,14 +115,14 @@ export default function DashboardPage() {
 
         {/* daily goal */}
         <Card>
-          <CardHeader title={tr("Today's goal")} subtitle={tr('{goalMin} minutes of active practice', { goalMin })} icon={<Target className="h-4 w-4" />} action={<Link to="/settings" className="text-xs font-semibold text-muted hover:text-fg">{tr('Edit')}</Link>} />
+          <CardHeader title={tr("Today's goal")} subtitle={tr('{goalMin} minutes of active practice', { goalMin })} icon={<Target className="h-4 w-4" />} action={<Link to="/settings" className="-my-2 -mr-2 flex min-h-tap-sm shrink-0 items-center px-2 text-xs font-semibold text-muted hover:text-fg">{tr('Edit')}</Link>} />
           <CardBody className="flex items-center gap-5">
             {progress ? (
               <>
                 <ProgressRing value={progress.todaySeconds / progress.goalSeconds} size={104} stroke={9} tone={progress.goalMetToday ? 'green' : 'amber'} label={tr('{percent}% of daily goal', { percent: Math.round((progress.todaySeconds / progress.goalSeconds) * 100) })}>
                   <div className="text-center">
                     <div className="font-mono text-xl font-bold">{Math.floor(progress.todaySeconds / 60)}</div>
-                    <div className="text-[10px] font-semibold uppercase text-subtle">{tr('of {goalMin} min', { goalMin })}</div>
+                    <div className="text-3xs font-semibold uppercase text-subtle">{tr('of {goalMin} min', { goalMin })}</div>
                   </div>
                 </ProgressRing>
                 <div className="min-w-0 flex-1 space-y-2 text-sm">
@@ -141,13 +141,13 @@ export default function DashboardPage() {
       </div>
 
       {/* tools */}
-      <nav aria-label={tr('Guitar tools')} className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+      <nav aria-label={tr('Guitar tools')} className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
         {TOOLS.map((t) => (
           <Link key={t.to} to={t.to} className="card flex flex-col items-center gap-2 px-2 py-4 text-center hover:border-line-strong">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-elevated text-amber">
-              <t.icon className="h-5 w-5" />
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-elevated text-amber">
+              <t.icon className="h-6 w-6" />
             </span>
-            <span className="text-xs font-bold sm:text-sm">{t.label}</span>
+            <span className="text-sm font-bold leading-tight">{t.label}</span>
           </Link>
         ))}
       </nav>
@@ -160,7 +160,7 @@ export default function DashboardPage() {
             <ul className="space-y-1">
               {practiceItems.map((it) => (
                 <li key={it.id} className="flex items-center gap-2">
-                  <button type="button" aria-label={it.done ? tr('Mark {label} not done', { label: it.label }) : tr('Mark {label} done', { label: it.label })} onClick={() => it.id && db.practiceItems.update(it.id, { done: !it.done })} className="shrink-0">
+                  <button type="button" aria-label={it.done ? tr('Mark {label} not done', { label: it.label }) : tr('Mark {label} done', { label: it.label })} onClick={() => it.id && db.practiceItems.update(it.id, { done: !it.done })} className="-ml-2 grid h-tap-md w-tap-md shrink-0 place-items-center">
                     {it.done ? <CheckCircle2 className="h-5 w-5 text-green" /> : <Circle className="h-5 w-5 text-subtle" />}
                   </button>
                   <span className={cn('min-w-0 flex-1 truncate text-sm', it.done && 'text-muted line-through')}>{pretty(it.label)}</span>

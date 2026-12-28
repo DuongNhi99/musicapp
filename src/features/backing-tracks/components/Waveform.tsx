@@ -135,7 +135,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
               key={i}
               className={cn(
                 'absolute top-0 flex h-full items-center overflow-hidden rounded-md border font-bold transition-colors',
-                compact ? 'justify-center px-0.5 text-[10px]' : 'px-1.5 text-xs',
+                compact ? 'justify-center px-0.5 text-3xs' : 'px-1.5 text-xs',
                 active ? 'border-amber bg-amber text-on-amber' : 'border-line bg-elevated text-muted',
               )}
               style={{ left: `calc(${pct(s)} + 1px)`, width: `calc(${pct(e - s)} - 2px)` }}
@@ -174,7 +174,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
         <div ref={headRef} className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-fg shadow-[0_0_6px_rgba(0,0,0,0.5)]" style={{ left: '0%' }} />
         {drag !== null && (
           <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-blue" style={{ left: `${drag * 100}%` }}>
-            <span className="absolute -top-0 left-1 rounded bg-blue px-1 font-mono text-[10px] font-bold text-white">{formatTime(drag * dur)}</span>
+            <span className="absolute -top-0 left-1 rounded bg-blue px-1 font-mono text-3xs font-bold text-white">{formatTime(drag * dur)}</span>
           </div>
         )}
       </div>
@@ -185,7 +185,7 @@ export function Waveform({ track, peaks, clock, height = 96, compact = false }: 
 function Marker({ at, label }: { at: string; label: string }) {
   return (
     <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-amber" style={{ left: at }}>
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-amber px-1 font-mono text-[10px] font-extrabold text-on-amber">{label}</span>
+      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-amber px-1 font-mono text-3xs font-extrabold text-on-amber">{label}</span>
     </div>
   );
 }

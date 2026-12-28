@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
-import { Layers, SlidersHorizontal, Compass, ListMusic, Ear, ArrowRight } from 'lucide-react';
+import { Layers, SlidersHorizontal, Compass, ListMusic, Ear } from 'lucide-react';
 import { PageHeader, Badge } from '@/components/ui/display';
+import { LinkCard } from '@/components/ui/Card';
 import { CHORD_TYPES } from '@/utils/music/chords';
 import { SCALE_TYPES } from '@/utils/music/scales';
 import { tr } from '@/i18n';
@@ -17,19 +17,9 @@ export default function TheoryHome() {
   return (
     <div>
       <PageHeader title={tr('Music Theory')} subtitle={tr('Everything here works offline and is computed from first principles — correct note spelling in every key.')} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
         {SECTIONS.map((s) => (
-          <Link key={s.to} to={s.to} className="card group flex flex-col p-5 hover:border-line-strong">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-xl bg-elevated text-amber">
-                <s.icon className="h-5 w-5" />
-              </div>
-              <Badge tone="blue">{s.badge}</Badge>
-            </div>
-            <h2 className="font-bold">{s.title}</h2>
-            <p className="mt-1 flex-1 text-sm text-muted">{s.desc}</p>
-            <ArrowRight className="mt-3 h-4 w-4 self-end text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-amber" />
-          </Link>
+          <LinkCard key={s.to} to={s.to} title={s.title} desc={s.desc} icon={s.icon} badge={<Badge tone="blue">{s.badge}</Badge>} />
         ))}
       </div>
     </div>

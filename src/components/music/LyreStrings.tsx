@@ -192,7 +192,7 @@ export const LyreStrings = memo(function LyreStrings({
                       {pretty(s.name.startsWith('C') ? s.name : s.name.replace(/\d+$/, ''))}
                     </span>
                   )}
-                  {hint && <span className="hidden rounded bg-black/30 px-1 font-mono text-[10px] font-bold leading-4 text-white sm:block">{hint}</span>}
+                  {hint && <span className="hidden rounded bg-black/30 px-1 font-mono text-3xs font-bold leading-4 text-white sm:block">{hint}</span>}
                 </span>
               </div>
             );

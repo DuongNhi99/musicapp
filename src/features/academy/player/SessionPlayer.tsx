@@ -139,8 +139,8 @@ export function SessionPlayer({ title, steps, initial, exitTo, challenge, repeat
   return (
     <InstrumentBankProvider>
       <header className="sticky top-0 z-30 bg-bg pt-safe">
-        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-3 px-4">
-          <Link to={exitTo} aria-label={tr('Leave the lesson')} title={tr('Leave the lesson')} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-elevated hover:text-fg">
+        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-3 px-4 short:h-12">
+          <Link to={exitTo} aria-label={tr('Leave the lesson')} title={tr('Leave the lesson')} className="-ml-2 grid h-tap-md w-tap-md shrink-0 place-items-center rounded-xl text-muted hover:bg-elevated hover:text-fg">
             <X className="h-6 w-6" />
           </Link>
           <ProgressBar value={sessionProgress(session)} tone="green" size="lg" label={tr('Lesson progress')} />
@@ -161,7 +161,7 @@ export function SessionPlayer({ title, steps, initial, exitTo, challenge, repeat
 
       <footer className={cn('sticky bottom-0 z-30 border-t-2 pb-safe', tone === 'green' ? 'border-green/40' : tone === 'red' ? 'border-red/40' : tone === 'amber' ? 'border-amber/40' : 'border-line', 'bg-surface')}>
         <div className={cn(tone === 'green' ? 'bg-green-soft' : tone === 'red' ? 'bg-red-soft' : tone === 'amber' && 'bg-amber-soft')}>
-          <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3 sm:min-h-24 sm:flex-row sm:items-center sm:justify-between sm:py-4">
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3 sm:min-h-24 sm:flex-row sm:items-center sm:justify-between sm:py-4 short:min-h-0 short:flex-row short:items-center short:py-2">
             <div role="status" className="min-w-0 flex-1">
               {step.kind === 'question' && checked && (
                 <Verdict tone={correct ? 'green' : 'red'} title={!correct ? tr('Not quite') : run >= 3 ? tr('{n} in a row!', { n: run }) : tr('Correct!')}>

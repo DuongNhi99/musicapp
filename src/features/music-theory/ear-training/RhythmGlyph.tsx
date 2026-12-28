@@ -22,7 +22,7 @@ export function RhythmGlyph({ pattern, activeBeat = -1, className }: { pattern: 
             key={i}
             style={{ flexGrow: c.units, flexBasis: 0 }}
             className={cn(
-              'relative flex min-w-0 items-center justify-center overflow-hidden rounded-md text-[11px] font-bold',
+              'relative flex min-w-0 items-center justify-center overflow-hidden rounded-md text-2xs font-bold',
               c.rest ? 'border border-dashed border-line-strong text-subtle' : 'border-l-4 border-amber bg-amber-soft text-amber',
             )}
             title={cellName(c)}
@@ -31,7 +31,7 @@ export function RhythmGlyph({ pattern, activeBeat = -1, className }: { pattern: 
           </div>
         ))}
       </div>
-      <div className="mt-1 grid grid-cols-8 text-center font-mono text-[10px] text-subtle" aria-hidden>
+      <div className="mt-1 grid grid-cols-8 text-center font-mono text-3xs text-subtle" aria-hidden>
         {COUNTS.map((c, i) => (
           <span key={i} className={cn(i % 2 === 0 && 'font-bold text-muted', activeBeat >= 4 && (activeBeat - 4) * 2 === i && 'text-amber')}>
             {c}

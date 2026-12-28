@@ -19,7 +19,7 @@ export function WeekChart({ week, goalSeconds }: { week: { day: string; label: s
         {/* recessive baseline + goal line */}
         <div className="absolute inset-x-0 bottom-0 h-px bg-line" />
         <div className="absolute inset-x-0 border-t border-dashed border-line-strong" style={{ top: goalY }}>
-          <span className="absolute -top-4 right-0 bg-surface px-1 text-[10px] font-semibold text-subtle">{tr('goal {minutes}m', { minutes: Math.round(goalSeconds / 60) })}</span>
+          <span className="absolute -top-4 right-0 bg-surface px-1 text-3xs font-semibold text-subtle">{tr('goal {minutes}m', { minutes: Math.round(goalSeconds / 60) })}</span>
         </div>
         <div className="absolute inset-0 flex items-end gap-[2px] px-1">
           {week.map((d, i) => {
@@ -45,7 +45,7 @@ export function WeekChart({ week, goalSeconds }: { week: { day: string; label: s
       </div>
       <div className="mt-1 flex gap-[2px] px-1" aria-hidden>
         {week.map((d, i) => (
-          <span key={d.day} className={`flex-1 text-center text-[10px] font-semibold ${i === week.length - 1 ? 'text-fg' : 'text-subtle'}`}>
+          <span key={d.day} className={`flex-1 text-center text-3xs font-semibold ${i === week.length - 1 ? 'text-fg' : 'text-subtle'}`}>
             {d.label}
           </span>
         ))}

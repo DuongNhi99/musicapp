@@ -75,7 +75,7 @@ function PianoVoicing({ chord }: { chord: ProgChord }) {
     <div className="w-full">
       <div className="mb-1 text-center text-sm font-bold">{pretty(chord.symbol)}</div>
       <PianoKeyboard startMidi={start} endMidi={end} highlights={highlights} labels="none" showMinimap={false} minWhiteWidth={9} height={60} ariaLabel={tr('{symbol} piano voicing', { symbol: chord.symbol })} />
-      <div className="mt-1 truncate text-center font-mono text-[10px] text-muted">{chord.chord.notes.map(pretty).join(' ')}</div>
+      <div className="mt-1 truncate text-center font-mono text-3xs text-muted">{chord.chord.notes.map(pretty).join(' ')}</div>
     </div>
   );
 }

@@ -86,13 +86,13 @@ export function AudioExampleView({ block }: { block: AudioExampleBlock }) {
                 )}
               >
                 <span className={cn('text-lg font-extrabold', l === '–' ? 'text-subtle' : step === i ? 'text-amber' : 'text-fg')}>{l === 'D' ? '↓' : l === 'U' ? '↑' : '–'}</span>
-                <span className="font-mono text-[10px] text-subtle">{countLabels[i]}</span>
+                <span className="font-mono text-3xs text-subtle">{countLabels[i]}</span>
               </div>
             ))}
           </div>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-subtle">{tr('Sound: {name} ({engine})', { name: PRESET_META[block.preset].name, engine: PRESET_META[block.preset].engine })}</p>
+      <p className="mt-2 text-2xs text-subtle">{tr('Sound: {name} ({engine})', { name: PRESET_META[block.preset].name, engine: PRESET_META[block.preset].engine })}</p>
     </BlockShell>
   );
 }

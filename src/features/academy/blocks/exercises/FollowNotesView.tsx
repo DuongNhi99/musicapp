@@ -5,6 +5,7 @@ import type { KeyTone } from '@/components/music/PianoKeyboard';
 import { posKey, type FretMark } from '@/components/music/Fretboard';
 import { cn } from '@/utils/cn';
 import { midiToName, pretty } from '@/utils/music/notes';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import { useSettings } from '@/stores/settingsStore';
 import type { FollowNotesBlock } from '@/data/courses';
 import { SURFACE_TUNING } from '@/data/courses/shapes';
@@ -31,6 +32,7 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
   const stateRef = useRef({ index, misses });
   stateRef.current = { index, misses };
   const sw = useStopwatch();
+  const notesRow = useScrollRow(index);
   const targets = block.targets;
   const done = index >= targets.length;
   const target = targets[Math.min(index, targets.length - 1)];
@@ -133,8 +135,8 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
       </div>
 
       {/* upcoming notes strip */}
-      <div className="scroll-x mb-3">
-        <ol className="inline-flex gap-1.5" aria-label={tr('Notes to play')}>
+      <div ref={notesRow} className="scroll-row mb-3">
+        <ol className="flex w-max gap-1.5" aria-label={tr('Notes to play')}>
           {targets.map((t, i) => {
             const isCur = i === index && !done;
             const past = i < index;
@@ -149,7 +151,7 @@ export function FollowNotesView({ block, challenge = false, onResult }: { block:
                 )}
               >
                 <span className={cn('font-mono text-sm font-bold', isCur ? 'text-blue' : past ? 'text-green' : 'text-fg')}>{hidden ? '?' : name(t.midi)}</span>
-                {t.label && !challenge && <span className="text-[10px] font-semibold text-subtle">{/^\d$/.test(t.label) ? tr('fing. {label}', { label: t.label }) : t.label}</span>}
+                {t.label && !challenge && <span className="whitespace-nowrap text-3xs font-semibold text-subtle">{/^\d$/.test(t.label) ? tr('fing. {label}', { label: t.label }) : t.label}</span>}
               </li>
             );
           })}

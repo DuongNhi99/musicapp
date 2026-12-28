@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import { tr } from '@/i18n';
 
 export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'amber' | 'blue' | 'green' | 'red'; className?: string }) {
@@ -11,7 +12,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
     green: 'bg-green-soft text-green border-green/25',
     red: 'bg-red-soft text-red border-red/25',
   };
-  return <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[11px] font-bold', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-2xs font-bold', tones[tone], className)}>{children}</span>;
 }
 
 export function ProgressBar({ value, max = 1, tone = 'amber', label, className, size = 'md' }: { value: number; max?: number; tone?: 'amber' | 'blue' | 'green'; label?: string; className?: string; size?: 'sm' | 'md' | 'lg' }) {
@@ -47,14 +48,15 @@ export function ProgressRing({ value, size = 64, stroke = 6, children, tone = 'a
   );
 }
 
-export function PageHeader({ title, subtitle, icon, actions, className }: { title: ReactNode; subtitle?: ReactNode; icon?: ReactNode; actions?: ReactNode; className?: string }) {
+/** `toolFirst`: phones skip the subtitle, so the tool itself starts higher up. */
+export function PageHeader({ title, subtitle, icon, actions, className, toolFirst }: { title: ReactNode; subtitle?: ReactNode; icon?: ReactNode; actions?: ReactNode; className?: string; toolFirst?: boolean }) {
   return (
     <header className={cn('mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6', className)}>
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-surface text-amber sm:grid">{icon}</div>}
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-extrabold tracking-tight text-fg sm:text-2xl">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+          <h1 className="text-balance text-2xl font-extrabold leading-tight tracking-tight text-fg sm:truncate">{title}</h1>
+          {subtitle && <p className={cn('mt-0.5 text-sm text-muted', toolFirst && 'max-sm:hidden')}>{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -63,8 +65,9 @@ export function PageHeader({ title, subtitle, icon, actions, className }: { titl
 }
 
 export function SubNav({ items, label }: { items: { to: string; label: string; icon?: ReactNode; end?: boolean }[]; label: string }) {
+  const row = useScrollRow<HTMLElement>(useLocation().pathname);
   return (
-    <nav aria-label={label} className="-mx-4 mb-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+    <nav ref={row} aria-label={label} className="scroll-row -mx-4 mb-4 px-4 sm:mx-0 sm:px-0">
       <div className="inline-flex gap-1 rounded-xl border border-line bg-surface p-1">
         {items.map((it) => (
           <NavLink
@@ -72,7 +75,7 @@ export function SubNav({ items, label }: { items: { to: string; label: string; i
             to={it.to}
             end={it.end}
             className={({ isActive }) =>
-              cn('flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors', isActive ? 'bg-elevated text-fg ring-1 ring-line-strong' : 'text-muted hover:text-fg')
+              cn('flex h-tap-sm shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors', isActive ? 'bg-elevated text-fg ring-1 ring-line-strong' : 'text-muted hover:text-fg')
             }
           >
             {it.icon}
@@ -84,14 +87,15 @@ export function SubNav({ items, label }: { items: { to: string; label: string; i
   );
 }
 
+/** A key on the computer keyboard. Hidden on touch devices, so never make a sentence depend on it there. */
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-elevated px-1 font-mono text-[10px] font-semibold text-muted">{children}</kbd>;
+  return <kbd className="hidden h-5 desk:inline-flex min-w-5 items-center justify-center rounded border border-line-strong bg-elevated px-1 font-mono text-3xs font-semibold text-muted">{children}</kbd>;
 }
 
 export function Stat({ label, value, hint, icon, mono = true }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; mono?: boolean }) {
   return (
     <div className="min-w-0 rounded-xl border border-line bg-elevated/50 p-3">
-      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-subtle">
+      <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-subtle">
         {icon}
         {label}
       </div>

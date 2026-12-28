@@ -56,7 +56,7 @@ export function SessionHistory() {
                 </div>
                 <div className="shrink-0 text-right">
                   <Badge tone={pct >= 80 ? 'green' : pct >= 50 ? 'amber' : 'red'}>{pct}%</Badge>
-                  <p className="mt-0.5 font-mono text-[11px] text-subtle tabular">
+                  <p className="mt-0.5 font-mono text-2xs text-subtle tabular">
                     {r.correct}/{r.total}
                   </p>
                 </div>
