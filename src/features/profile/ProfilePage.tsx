@@ -174,6 +174,7 @@ export default function ProfilePage() {
               <ul className="space-y-1 text-sm text-muted">
                 <li>{tr('+{perPracticeMinute} XP per minute of active practice', { perPracticeMinute: XP_RULES.perPracticeMinute })}</li>
                 <li>{tr('+{perLesson} XP per completed lesson', { perLesson: XP_RULES.perLesson })}</li>
+                <li>{tr('+{perPerfectLesson} XP when every answer in a lesson is right first time', { perPerfectLesson: XP_RULES.perPerfectLesson })}</li>
                 <li>{tr('+{perExercisePass} XP per lesson exercise passed at ≥ 80%', { perExercisePass: XP_RULES.perExercisePass })}</li>
                 <li>{tr('+{perReviewCorrect} XP per question right first time in a review or checkpoint', { perReviewCorrect: XP_RULES.perReviewCorrect })}</li>
                 <li>{tr('+{perEarCorrect} XP per correct ear-training answer', { perEarCorrect: XP_RULES.perEarCorrect })}</li>

@@ -108,7 +108,7 @@ Tested in a real browser engine on **Chromium (Edge)** and **WebKit** (Safari's 
 - Rhythm feedback accuracy depends on device input/output latency; calibrate on each device (especially Bluetooth audio).
 - Time-stretch/transposition of backing tracks uses granular synthesis and has audible artefacts at extreme settings (labelled in the UI).
 - No video content ships with the sample courses. The planned videos stay in the course data but are not shown in lessons. Exercise results (best, challenge best, fastest time, completions) and quiz scores are stored per lesson.
-- The learning path has no hearts, leagues or friends: there are no accounts, so any leaderboard would be made up.
+- The learning path has no leagues or friends: there are no accounts, so any leaderboard would be made up. It has no hearts either, by choice: mistakes never block practice.
 - Sheet player: repeats, n-th endings and D.C./D.S./Segno/Coda/Fine navigation are expanded (the cursor follows each pass; after a D.C./D.S. repeats are not retaken and the last ending is played, per common convention). Grace notes play as quick ornaments just before the beat. Percussion staves are skipped, and transpose changes audio and Wait-mode targets but does not re-engrave the notation.
 - Backing tracks are short (30–48 s) seamless loops; 7 of 11 are full-mix only and say so (no fake stem controls).
 - No cloud sync or accounts by design; use Export/Import in Settings to move data between devices.

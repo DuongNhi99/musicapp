@@ -168,6 +168,7 @@ function LessonStop({ node, courseId, position, open, onToggle }: { node: Lesson
     >
       <p className="font-extrabold">{lesson.title}</p>
       <p className="mt-1 text-sm text-muted">{status === 'locked' ? tr('Finish the lessons above to open this one, or show that you already know them.') : lesson.summary}</p>
+      {status === 'done' && (row?.score ?? 0) < 1 && <p className="mt-2 text-sm font-semibold text-amber">{tr('Get every answer right first time for +{xp} XP. Try as often as you like.', { xp: XP_RULES.perPerfectLesson })}</p>}
       <div className="mt-3 space-y-2.5">
         {status === 'locked' ? (
           <ButtonLink to={`/learn/${courseId}/jump/${lesson.id}`} variant="secondary" className="w-full">

@@ -30,6 +30,12 @@ describe('progress', () => {
   it('awards XP for questions answered right in reviews', () => {
     expect(computeProgress({ sessions: [], lessons: [], ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0, reviewCorrect: 7 }, NOW).xp).toBe(14);
   });
+  it('awards a bonus for a perfect lesson only', () => {
+    const lesson = (lessonId: string, score?: number) => ({ lessonId, courseId: 'c', status: 'completed' as const, score, updatedAt: 0 });
+    const xp = (...lessons: ReturnType<typeof lesson>[]) => computeProgress({ sessions: [], lessons, ear: [], rhythm: [], dailyGoalMinutes: 5, completedCourses: 0 }, NOW).xp;
+    expect(xp(lesson('a', 1))).toBe(60);
+    expect(xp(lesson('a', 0.75), lesson('b'))).toBe(100);
+  });
   it('awards XP for passed lesson exercises', () => {
     const ex = (best: number) => ({ kind: 'follow-notes' as const, best, last: best, attempts: 1, updatedAt: 0 });
     const p = computeProgress(

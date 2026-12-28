@@ -52,6 +52,8 @@ export function SessionPlayer({ title, steps, initial, exitTo, challenge, repeat
   const [chosen, setChosen] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<number | null>(null);
+  /** right answers in a row; a miss only restarts the count */
+  const [run, setRun] = useState(0);
   const stepStart = useRef(performance.now());
   const stepRef = useRef<HTMLDivElement>(null);
   const finished = isFinished(session);
@@ -88,6 +90,7 @@ export function SessionPlayer({ title, steps, initial, exitTo, challenge, repeat
     practiceTracker.markActivity();
     void playFeedback(correct ? 'correct' : 'wrong');
     if (!(step.key in session.firstTry)) onAnswer?.(step, correct);
+    setRun(correct ? run + 1 : 0);
     setSession(answerQuestion(session, step.key, correct, repeatMissed));
     setChecked(true);
   };
@@ -161,7 +164,7 @@ export function SessionPlayer({ title, steps, initial, exitTo, challenge, repeat
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3 sm:min-h-24 sm:flex-row sm:items-center sm:justify-between sm:py-4">
             <div role="status" className="min-w-0 flex-1">
               {step.kind === 'question' && checked && (
-                <Verdict tone={correct ? 'green' : 'red'} title={correct ? tr('Correct!') : tr('Not quite')}>
+                <Verdict tone={correct ? 'green' : 'red'} title={!correct ? tr('Not quite') : run >= 3 ? tr('{n} in a row!', { n: run }) : tr('Correct!')}>
                   <RichText text={step.question.explanation} />
                 </Verdict>
               )}

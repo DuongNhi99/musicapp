@@ -10,6 +10,7 @@ import { locale, tr } from '@/i18n';
 export const XP_RULES = {
   perPracticeMinute: 2,
   perLesson: 50,
+  perPerfectLesson: 10, // every question right at the first attempt, in any run of the lesson
   perExercisePass: 5, // lesson exercise with best score ≥ 80%
   perEarCorrect: 2,
   perReviewCorrect: 2, // question right at the first attempt in a review or checkpoint
@@ -126,11 +127,12 @@ export function computeProgress(input: ProgressInput, now = Date.now()): Progres
   const goalSeconds = input.dailyGoalMinutes * 60;
   const goalDays = [...perDay.values()].filter((s) => s >= goalSeconds).length;
   const lessonsCompleted = input.lessons.filter((l) => l.status === 'completed').length;
+  const perfectLessons = input.lessons.filter((l) => l.status === 'completed' && l.score === 1).length;
   const earCorrect = input.ear.reduce((a, r) => a + r.correct, 0);
   const rhythmPasses = input.rhythm.filter((r) => r.accuracy >= 0.8).length;
   const exercisePasses = input.lessons.reduce((a, l) => a + Object.values(l.exercises ?? {}).filter((e) => e.best >= 0.8).length, 0);
 
-  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay + (input.reviewCorrect ?? 0) * XP_RULES.perReviewCorrect;
+  const xp = Math.floor(totalSeconds / 60) * XP_RULES.perPracticeMinute + lessonsCompleted * XP_RULES.perLesson + perfectLessons * XP_RULES.perPerfectLesson + earCorrect * XP_RULES.perEarCorrect + rhythmPasses * XP_RULES.perRhythmPass + exercisePasses * XP_RULES.perExercisePass + goalDays * XP_RULES.perGoalDay + (input.reviewCorrect ?? 0) * XP_RULES.perReviewCorrect;
   const level = levelForXp(xp);
 
   const instrumentsPlayed = new Set(input.sessions.filter((s) => ['piano', 'guitar', 'bass', 'drums', 'ukulele', 'lyre', 'violin', 'synth'].includes(s.activity)).map((s) => s.activity));

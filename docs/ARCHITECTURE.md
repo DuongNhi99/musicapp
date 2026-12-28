@@ -38,6 +38,7 @@ Answering a quiz question also counts as activity (`practiceTracker.markActivity
 - Course files stay lists of blocks. `buildLessonSteps` groups them into screens, so a new course needs no UI code. Every lesson needs a quiz: reviews, checkpoints and jump tests draw on it. Group lessons with `units`.
 - Results are measured: accuracy counts first attempts only, XP on the finish screen is the stored total now minus the total at the start, and a passed jump test opens lessons without marking them as done.
 - `questionStats` holds the review schedule (`review.ts`). Its keys contain block and question positions, so reordering a lesson's quiz resets those questions.
+- No hearts or lives: a mistake never stops or costs the learner anything. Accuracy is rewarded instead (answers in a row, perfect-lesson XP, which any replay can still earn).
 - No leaderboards or friends: without accounts they would be fake data (see Honesty rules).
 
 ## Keyboard shortcuts

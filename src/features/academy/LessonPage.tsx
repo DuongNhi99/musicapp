@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Check, Crown, GraduationCap } from 'lucide-react';
+import { Check, Crown, GraduationCap, Star } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState, LoadingBlock } from '@/components/feedback/States';
 import { toast } from '@/components/feedback/toast';
@@ -81,12 +81,13 @@ function LessonRun({ course, lesson, challenge }: { course: Course; lesson: Less
     >
       {(s) => {
         const mastered = isMastered(lesson, row);
+        const perfect = !challenge && firstTryScore(s) === 1;
         const missed = Object.values(s.firstTry).filter((ok) => !ok).length;
         return (
           <FinishScreen
-            icon={challenge ? <Crown className="h-14 w-14" /> : <Check className="h-14 w-14" strokeWidth={3} />}
-            tone={challenge ? 'amber' : 'green'}
-            title={challenge ? (mastered ? tr('Lesson mastered!') : tr('Challenge finished')) : tr('Lesson complete!')}
+            icon={challenge ? <Crown className="h-14 w-14" /> : perfect ? <Star className="h-14 w-14 fill-current" /> : <Check className="h-14 w-14" strokeWidth={3} />}
+            tone={challenge || perfect ? 'amber' : 'green'}
+            title={challenge ? (mastered ? tr('Lesson mastered!') : tr('Challenge finished')) : perfect ? tr('Perfect lesson!') : tr('Lesson complete!')}
             subtitle={challenge && !mastered ? tr('Pass every exercise at 80% without hints to earn the crown.') : lesson.title}
             session={s}
             xp={xp}

@@ -1810,4 +1810,8 @@ export const ui: Dictionary = {
   "+{perReviewCorrect} XP per question right first time in a review or checkpoint": "+{perReviewCorrect} XP cho mỗi câu đúng ngay lần đầu khi ôn tập",
   "Lesson sounds": "Âm thanh bài học",
   "Short sounds for right and wrong answers": "Âm báo ngắn khi trả lời đúng hoặc sai",
+  "{n} in a row!": "Đúng {n} câu liên tiếp!",
+  "Perfect lesson!": "Bài học hoàn hảo!",
+  "Get every answer right first time for +{xp} XP. Try as often as you like.": "Trả lời đúng mọi câu ngay lần đầu để nhận +{xp} XP. Bạn có thể thử bao nhiêu lần tùy thích.",
+  "+{perPerfectLesson} XP when every answer in a lesson is right first time": "+{perPerfectLesson} XP khi trả lời đúng mọi câu trong bài ngay lần đầu",
 };
